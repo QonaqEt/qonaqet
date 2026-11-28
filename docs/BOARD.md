@@ -21,13 +21,13 @@ Mənbə: `docs/epics/Exx.md`. Dəyişmək üçün: `scripts/epic.py claim|releas
 | [E11](epics/E11.md) | Leaderboard & gamification | ✅ done | @zahid2000 | 8/8 | — |
 | [E12](epics/E12.md) | QONAQET Plus | ✅ done | @zahid2000 | 4/4 | — |
 | [E13](epics/E13.md) | Integration platform | ✅ done | @zahid2000 | 12/12 | — |
-| [E14](epics/E14.md) | Mobile foundation | 🔄 in-progress | @Tapdiq49 | 9/10 | — |
-| [E15](epics/E15.md) | Mobile user features | ⬜ todo | — | 0/10 | E14 |
-| [E16](epics/E16.md) | Mobile business mode | ⬜ todo | — | 0/5 | E14 |
+| [E14](epics/E14.md) | Mobile foundation | ✅ done | @Tapdiq49 | 10/10 | — |
+| [E15](epics/E15.md) | Mobile user features | ⬜ todo · 🟢 götürülə bilər | — | 0/10 | — |
+| [E16](epics/E16.md) | Mobile business mode | ⬜ todo · 🟢 götürülə bilər | — | 0/5 | — |
 | [E17](epics/E17.md) | Business portal (web) | ⬜ todo · 🟢 götürülə bilər | — | 0/9 | — |
 | [E18](epics/E18.md) | Admin & corporate portal (web) | ⬜ todo · 🟢 götürülə bilər | — | 0/6 | — |
 | [E19](epics/E19.md) | Landing website (web) | ⬜ todo · 🟢 götürülə bilər | — | 0/11 | — |
-| [E20](epics/E20.md) | Production readiness | ⬜ todo | — | 0/7 | E14, E15, E16, E17, E18, E19 |
+| [E20](epics/E20.md) | Production readiness | ⬜ todo | — | 0/7 | E15, E16, E17, E18, E19 |
 
 ## Hazırda işlənən task-lar
 
@@ -255,7 +255,7 @@ Yoxdur.
 
 ## E14 — Mobile foundation
 
-🔄 in-progress · @Tapdiq49 · 9/10 task
+✅ done · @Tapdiq49 · 10/10 task
 
 | | Task | Ad | Area | Priority | Size |
 |---|---|---|---|---|---|
@@ -268,7 +268,7 @@ Yoxdur.
 | ✅ | E14-T07 | Plugin: share_sheet `parallel-ok` | mobile | p1 | M |
 | ✅ | E14-T08 | Auth axını və routing `parallel-ok` | mobile | p0 | M |
 | ✅ | E14-T09 | Push və deep link-lər `parallel-ok` | mobile | p0 | M |
-| ⬜ | E14-T10 | QR painter `parallel-ok` | mobile | p0 | S |
+| ✅ | E14-T10 | QR painter `parallel-ok` | mobile | p0 | S |
 
 ## E15 — Mobile user features
 

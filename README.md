@@ -231,6 +231,19 @@ Ayrıca host `Qonaqet.Integration.Api` (`/partner/v1`, OAuth2 `POST /oauth/token
   təsir yoxdur.
 - **OpenAPI:** "QONAQET Partner API v1" — CI artefaktı `partner-openapi` (Postman/Insomnia import, OAuth2 sxemi daxil).
 
+### Mobil tətbiqin özülü (E14)
+
+Flutter, `mobile/` — quraşdırma, flavor-lar, push və deep link-lər: **[`mobile/README.md`](mobile/README.md)**.
+
+- **Flavor-lar:** `dev` · `staging` · `prod` (Android productFlavors, iOS sxemləri), hər birinin öz app id-si və API URL-i.
+- **Arxitektura:** feature-first (`data` / `domain` / `presentation`), öz service locator-umuz, `ChangeNotifier` + `InheritedNotifier`;
+  qaydaları öz mənbə-skan testlərimiz yoxlayır. Theme yalnız design token-lərdən, şriftlər tətbiqə daxildir.
+- **Şəbəkə:** öz `ApiClient` (`http`): avtomatik refresh (tək-uçuşlu), `Idempotency-Key`, ProblemDetails → tipli xəta, offline mesajları.
+- **Öz plugin-lərimiz:** `secure_store` (Keychain/Keystore — token-lər yalnız burada), `code_scanner` (Google Code Scanner / VisionKit +
+  əl ilə kod), `share_sheet` (`ACTION_SEND` / `UIActivityViewController`).
+- **Auth və routing:** email → 6 rəqəmli kod → ad; `go_router` guard-ları; FCM push (token qeydiyyatı, ön/fon/bağlı rejim),
+  App Links / Universal Links `{PublicBaseUrl}/g/:token`; QR server matrisindən `CustomPainter` ilə, parlaqlıq artımı ilə.
+
 ## Vəziyyət
 
 Backend təməli (E01), hesab/giriş (E02: OTP, JWT + refresh rotasiyası, rollar, profil, FCM token-ləri, bloklama) və
@@ -245,7 +258,8 @@ korporativ (E10: şirkətlər, toplu sifarişlər + CSV, kart/bank ödənişi, f
 reytinq (E11: təhvildə xal, anti-gaming, Postgres aqreqatları + Valkey, lövhə API-si, səviyyələr/nişanlar, yenidən hesablama) və
 QONAQET Plus (E12: brendlər, kuponlar, atomik kod açılışı, brend yoxlaması, demo seed) və
 inteqrasiya platforması (E13: Partner API host-u, client credentials + scope-lar, kod/təhvil/geri alma, kataloq sinxronu, issuer hədiyyələri +
-partnyor balansı, webhook-lar, sandbox, OpenAPI + təlimat, sahibin öz client-ləri) hazırdır.
+partnyor balansı, webhook-lar, sandbox, OpenAPI + təlimat, sahibin öz client-ləri) və
+mobil özül (E14: flavor-lar, arxitektura + DI, token theme, ApiClient, öz plugin-lər, auth + routing, push + deep link-lər, QR) hazırdır.
 İş `docs/epics/*.md`-də izlənir; ümumi görünüş **[`docs/BOARD.md`](docs/BOARD.md)**. Hər PR bir task-a aiddir (`Task: Exx-Tnn`),
 hər developer eyni anda bir epic saxlayır (`scripts/epic.py status`).
 
