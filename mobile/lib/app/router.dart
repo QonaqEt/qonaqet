@@ -1,16 +1,23 @@
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/navigation/app_paths.dart';
+import '../core/state/notifier_scope.dart';
+import '../features/auth/domain/entities/current_user.dart';
 import '../features/auth/presentation/pages/code_page.dart';
 import '../features/auth/presentation/pages/email_page.dart';
 import '../features/auth/presentation/pages/name_page.dart';
 import '../features/auth/presentation/providers/session_store.dart';
 import '../features/gifts/presentation/pages/gift_details_page.dart';
 import '../features/gifts/presentation/pages/gift_link_page.dart';
-import 'pages/home_placeholder_page.dart';
+import '../features/home/presentation/pages/home_page.dart';
+import '../features/profile/presentation/pages/profile_page.dart';
+import 'pages/coming_soon_page.dart';
 import 'pages/not_found_page.dart';
 import 'pages/splash_page.dart';
+import 'shell.dart';
 
-/// Marşrutlar (E14-T08). Feature ekranları E15/E16-da bura əlavə olunur.
+/// Marşrutlar (E14-T08, E15). Feature-lər bir-birinə [AppPaths] ilə keçir.
 abstract final class Routes {
   static const splash = '/splash';
   static const home = '/';
@@ -73,7 +80,34 @@ GoRouter createRouter(SessionStore session, {String initialLocation = Routes.hom
       redirect: (context, state) => authRedirect(session.status, state.uri),
       routes: [
         GoRoute(path: Routes.splash, builder: (_, _) => const SplashPage()),
-        GoRoute(path: Routes.home, builder: (_, _) => const HomePlaceholderPage()),
+        StatefulShellRoute.indexedStack(
+          builder: (_, _, navigation) => AppShell(navigation: navigation),
+          branches: [
+            StatefulShellBranch(routes: [GoRoute(path: AppPaths.home, builder: (context, _) => HomePage(firstName: _user(context)?.firstName ?? ''))]),
+            StatefulShellBranch(
+              routes: [GoRoute(path: AppPaths.discover, builder: (_, _) => const ComingSoonPage(title: 'Kəşf et'))],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: AppPaths.gifts,
+                  builder: (_, _) => const ComingSoonPage(title: 'Hədiyyələrim'),
+                  routes: [
+                    GoRoute(path: ':id', builder: (_, state) => GiftDetailsPage(giftId: state.pathParameters['id']!)),
+                  ],
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: AppPaths.profile,
+                  builder: (context, _) => ProfilePage(user: _user(context), onLogout: session.logout),
+                ),
+              ],
+            ),
+          ],
+        ),
         GoRoute(path: Routes.authEmail, builder: (_, _) => const EmailPage()),
         GoRoute(
           path: Routes.authCode,
@@ -84,11 +118,22 @@ GoRouter createRouter(SessionStore session, {String initialLocation = Routes.hom
           path: Routes.giftLink,
           builder: (_, state) => GiftLinkPage(token: state.pathParameters['token']!),
         ),
-        GoRoute(
-          path: Routes.giftDetails,
-          builder: (_, state) => GiftDetailsPage(giftId: state.pathParameters['id']!),
-        ),
+        for (final (path, title) in _comingSoon) GoRoute(path: path, builder: (_, _) => ComingSoonPage(title: title)),
       ],
       errorBuilder: (_, _) => const NotFoundPage(),
     );
+
+/// Sessiya dəyişəndə səhifə yenidən qurulsun deyə `NotifierScope.of` (feature-lər SessionStore-u import etmir).
+CurrentUser? _user(BuildContext context) => NotifierScope.of<SessionStore>(context).user;
+
+/// Növbəti E15 task-larında dolan ekranlar.
+const _comingSoon = [
+  ('/businesses/:idOrSlug', 'Biznes'),
+  ('/send', 'Hədiyyə et'),
+  ('/social/treat', 'Ismarla'),
+  (AppPaths.claims, 'Aldıqlarım'),
+  (AppPaths.leaderboard, 'Reytinq'),
+  (AppPaths.status, 'Status'),
+  (AppPaths.plus, 'QONAQET Plus'),
+];
 

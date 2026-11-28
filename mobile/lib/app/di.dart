@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../core/di/service_locator.dart';
 import '../core/network/api_client.dart';
+import '../core/platform/device_location.dart';
 import '../core/push/firebase_push_messaging.dart';
 import '../core/push/push_messaging.dart';
 import '../core/storage/secure_token_storage.dart';
@@ -9,6 +10,12 @@ import '../core/storage/token_storage.dart';
 import '../features/auth/data/repositories/api_auth_repository.dart';
 import '../features/auth/domain/repositories/auth_repository.dart';
 import '../features/auth/presentation/providers/session_store.dart';
+import '../features/business/data/repositories/api_business_repository.dart';
+import '../features/business/domain/repositories/business_repository.dart';
+import '../features/leaderboard/data/repositories/api_leaderboard_repository.dart';
+import '../features/leaderboard/domain/repositories/leaderboard_repository.dart';
+import '../features/social/data/repositories/api_social_repository.dart';
+import '../features/social/domain/repositories/social_repository.dart';
 import 'config/app_config.dart';
 import 'push_registrar.dart';
 
@@ -20,6 +27,7 @@ ServiceLocator configureDependencies(
   TokenStorage? tokenStorage,
   ApiClient? apiClient,
   PushMessaging? push,
+  DeviceLocation? location,
 }) {
   final sl = locator ?? ServiceLocator.instance;
   sl
@@ -29,6 +37,10 @@ ServiceLocator configureDependencies(
     ..registerSingleton<ApiClient>(
       apiClient ?? ApiClient(baseUrl: config.apiBaseUrl, tokens: sl.get<TokenStorage>()),
     )
+    ..registerSingleton<DeviceLocation>(location ?? const DeviceLocation())
+    ..registerLazySingleton<BusinessRepository>(() => ApiBusinessRepository(sl.get<ApiClient>()))
+    ..registerLazySingleton<SocialRepository>(() => ApiSocialRepository(sl.get<ApiClient>()))
+    ..registerLazySingleton<LeaderboardRepository>(() => ApiLeaderboardRepository(sl.get<ApiClient>()))
     ..registerLazySingleton<AuthRepository>(() => ApiAuthRepository(sl.get<ApiClient>(), sl.get<TokenStorage>()))
     ..registerLazySingleton<SessionStore>(() {
       final session = SessionStore(sl.get<AuthRepository>());
