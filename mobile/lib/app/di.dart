@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:share_sheet/share_sheet.dart';
 
 import '../core/di/service_locator.dart';
 import '../core/network/api_client.dart';
@@ -52,6 +53,7 @@ ServiceLocator configureDependencies(
     ..registerSingleton<DeviceLocation>(location ?? const DeviceLocation())
     ..registerSingleton<MapRenderer>(maps ?? const GoogleMapRenderer())
     ..registerSingleton<WebPageRenderer>(web ?? const WebViewRenderer())
+    ..registerSingleton<ShareSheet>(const ShareSheet())
     ..registerLazySingleton<PaymentRepository>(() => ApiPaymentRepository(sl.get<ApiClient>()))
     ..registerLazySingleton<GiftRepository>(() => ApiGiftRepository(sl.get<ApiClient>()))
     ..registerLazySingleton<CategoryRepository>(() => ApiCategoryRepository(sl.get<ApiClient>()))

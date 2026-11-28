@@ -22,7 +22,7 @@ Mənbə: `docs/epics/Exx.md`. Dəyişmək üçün: `scripts/epic.py claim|releas
 | [E12](epics/E12.md) | QONAQET Plus | ✅ done | @zahid2000 | 4/4 | — |
 | [E13](epics/E13.md) | Integration platform | ✅ done | @zahid2000 | 12/12 | — |
 | [E14](epics/E14.md) | Mobile foundation | ✅ done | @Tapdiq49 | 10/10 | — |
-| [E15](epics/E15.md) | Mobile user features | 🔄 in-progress | @Tapdiq49 | 4/10 | — |
+| [E15](epics/E15.md) | Mobile user features | 🔄 in-progress | @Tapdiq49 | 5/10 | — |
 | [E16](epics/E16.md) | Mobile business mode | ⬜ todo · 🟢 götürülə bilər | — | 0/5 | — |
 | [E17](epics/E17.md) | Business portal (web) | ⬜ todo · 🟢 götürülə bilər | — | 0/9 | — |
 | [E18](epics/E18.md) | Admin & corporate portal (web) | ⬜ todo · 🟢 götürülə bilər | — | 0/6 | — |
@@ -272,7 +272,7 @@ Yoxdur.
 
 ## E15 — Mobile user features
 
-🔄 in-progress · @Tapdiq49 · 4/10 task
+🔄 in-progress · @Tapdiq49 · 5/10 task
 
 | | Task | Ad | Area | Priority | Size |
 |---|---|---|---|---|---|
@@ -280,7 +280,7 @@ Yoxdur.
 | ✅ | E15-T02 | Kəşf et: siyahı və xəritə `parallel-ok` | mobile | p0 | L |
 | ✅ | E15-T03 | Biznes səhifəsi `parallel-ok` | mobile | p0 | M |
 | ✅ | E15-T04 | "Hədiyyə et" axını `parallel-ok` | mobile | p0 | L |
-| ⬜ | E15-T05 | Ödənişdən sonra uğur ekranı və paylaşım `parallel-ok` | mobile | p0 | M |
+| ✅ | E15-T05 | Ödənişdən sonra uğur ekranı və paylaşım `parallel-ok` | mobile | p0 | M |
 | ⬜ | E15-T06 | Hədiyyələrim: alınan və göndərilən `parallel-ok` | mobile | p0 | L |
 | ⬜ | E15-T07 | Sosial: Ismarla və claim-lərim `parallel-ok` | mobile | p0 | L |
 | ⬜ | E15-T08 | Status: dinamik təsdiq sihirbazı `parallel-ok` | mobile | p0 | L |

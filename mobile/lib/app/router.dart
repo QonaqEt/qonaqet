@@ -13,6 +13,7 @@ import '../features/discover/presentation/pages/discover_page.dart';
 import '../features/gifts/presentation/pages/gift_details_page.dart';
 import '../features/gifts/presentation/pages/gift_flow_page.dart';
 import '../features/gifts/presentation/pages/gift_link_page.dart';
+import '../features/gifts/presentation/pages/gift_sent_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
 import '../features/payments/domain/entities/payment.dart';
 import '../features/payments/presentation/pages/payment_page.dart';
@@ -141,7 +142,7 @@ GoRouter createRouter(SessionStore session, {String initialLocation = Routes.hom
             _ => const NotFoundPage(),
           },
         ),
-        GoRoute(path: '/gifts/:id/sent', builder: (_, _) => const ComingSoonPage(title: 'Hədiyyə göndərildi')),
+        GoRoute(path: '/gifts/:id/sent', builder: (_, state) => GiftSentPage(giftId: state.pathParameters['id']!)),
         for (final (path, title) in _comingSoon) GoRoute(path: path, builder: (_, _) => ComingSoonPage(title: title)),
       ],
       errorBuilder: (_, _) => const NotFoundPage(),

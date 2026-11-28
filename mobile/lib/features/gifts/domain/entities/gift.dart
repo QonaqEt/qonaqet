@@ -83,3 +83,58 @@ final class GiftStarted {
   final DateTime deliverAt;
   final DateTime expiresAt;
 }
+
+/// Göndərənin gördüyü hədiyyə (backend `SentGiftDto`): status zaman xətti, ləğv və link əməliyyatları.
+final class SentGift {
+  const SentGift({
+    required this.id,
+    required this.kind,
+    required this.scope,
+    required this.items,
+    required this.amountQepik,
+    required this.remainingQepik,
+    required this.status,
+    required this.theme,
+    required this.senderDisplay,
+    required this.recipientName,
+    required this.createdAt,
+    required this.deliverAt,
+    required this.expiresAt,
+    required this.expiryAction,
+    required this.refundedQepik,
+    required this.canCancel,
+    required this.canTakeLink,
+    required this.canReissueLink,
+    this.businessId,
+    this.message,
+    this.recipientEmail,
+    this.paidAt,
+    this.deliveredAt,
+    this.openedAt,
+  });
+
+  final String id;
+  final GiftKind kind;
+  final GiftScope scope;
+  final String? businessId;
+  final List<GiftLine> items;
+  final int amountQepik;
+  final int remainingQepik;
+  final GiftStatus status;
+  final GiftTheme theme;
+  final String? message;
+  final SenderDisplay senderDisplay;
+  final String recipientName;
+  final String? recipientEmail;
+  final DateTime createdAt;
+  final DateTime? paidAt;
+  final DateTime deliverAt;
+  final DateTime? deliveredAt;
+  final DateTime? openedAt;
+  final DateTime expiresAt;
+  final GiftExpiryAction expiryAction;
+  final int refundedQepik;
+  final bool canCancel;
+  final bool canTakeLink;
+  final bool canReissueLink;
+}
