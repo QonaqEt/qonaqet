@@ -1,4 +1,7 @@
+import 'package:flutter/material.dart';
+
 import 'package:qonaqet/core/platform/device_location.dart';
+import 'package:qonaqet/core/widgets/geo_map.dart';
 
 /// Testlərdə platforma kanalı yoxdur: sabit nöqtə (default — icazə rədd edilib, Bakı mərkəzi).
 class FixedLocation extends DeviceLocation {
@@ -8,4 +11,25 @@ class FixedLocation extends DeviceLocation {
 
   @override
   Future<LocationFix> current() async => fix;
+}
+
+/// Platforma görünüşü olmayan xəritə: pin-lər düymə kimi.
+class FakeMapRenderer extends MapRenderer {
+  const FakeMapRenderer();
+
+  @override
+  Widget build(
+    BuildContext context, {
+    required GeoPoint center,
+    required List<MapPin> pins,
+    required void Function(String id) onOpen,
+    bool showMyLocation = false,
+    double zoom = 13,
+  }) => ListView(
+    key: const Key('fake-map'),
+    children: [
+      Text('Xəritə ${center.latitude},${center.longitude}'),
+      for (final p in pins) TextButton(onPressed: () => onOpen(p.id), child: Text('📍 ${p.title}')),
+    ],
+  );
 }

@@ -48,6 +48,14 @@ flutter run --flavor dev -t lib/main_dev.dart \
 
 iOS-da APNs açarı Firebase layihəsinə yüklənməli və imzalama profilində Push Notifications aktiv olmalıdır.
 
+## Xəritə (Google Maps)
+
+`google_maps_flutter` açarı repoda deyil. Android: `flutter build apk … -PMAPS_API_KEY=…` və ya `MAPS_API_KEY` mühit dəyişəni
+(`manifestPlaceholders["mapsApiKey"]`). iOS: Xcode build ayarı `MAPS_API_KEY` → `Info.plist` → `GMSApiKey`.
+Açar verilməsə xəritə boş görünür; siyahı rejimi və tətbiqin qalanı işləyir.
+
+Yerləşmə tətbiqin öz kanalı ilə (`az.qonaqet/location`, paket yoxdur); icazə rədd edilsə Bakı mərkəzi götürülür.
+
 ## Deep link-lər
 
 `{PublicBaseUrl}/g/:token` → tətbiqdə `/g/:token`. Host-lar və `.well-known` şablonları: [deep-links/](deep-links/README.md).

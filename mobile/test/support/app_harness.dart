@@ -96,6 +96,7 @@ Future<ServiceLocator> pumpApp(
     locator: ServiceLocator(),
     tokenStorage: storage,
     location: location,
+    maps: const FakeMapRenderer(),
     apiClient: ApiClient(baseUrl: Uri.parse('https://api.test'), tokens: storage, httpClient: MockClient(api.handle)),
   );
   configure?.call(sl);

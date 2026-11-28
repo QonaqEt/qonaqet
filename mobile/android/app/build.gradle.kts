@@ -26,6 +26,9 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // Google Maps açarı (E15-T02): sirr repoda deyil. Verilməsə xəritə boş görünür, tətbiqin qalanı işləyir.
+        manifestPlaceholders["mapsApiKey"] =
+            (project.findProperty("MAPS_API_KEY") as String?) ?: System.getenv("MAPS_API_KEY") ?: ""
     }
 
     // Flavor-lar (E14-T01): dev · staging · prod. Dart tərəfdə hər birinin öz giriş nöqtəsi var
