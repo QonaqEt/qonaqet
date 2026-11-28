@@ -13,6 +13,8 @@ import 'package:qonaqet/core/network/api_client.dart';
 import 'package:qonaqet/core/storage/token_storage.dart';
 import 'package:qonaqet/features/auth/presentation/providers/session_store.dart';
 
+import '../../support/fakes.dart';
+
 /// Backend-in auth hissəsini təqlid edən fake server.
 class _FakeBackend {
   String? firstName;
@@ -76,6 +78,7 @@ void main() {
       AppConfig.dev(),
       locator: ServiceLocator(),
       tokenStorage: storage,
+      location: const FixedLocation(),
       apiClient: ApiClient(
         baseUrl: Uri.parse('https://api.test'),
         tokens: storage,
@@ -126,6 +129,8 @@ void main() {
     await start(tester);
     expect(find.text('Salam, Leyla!'), findsOneWidget);
 
+    await tester.tap(find.text('Profil'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Çıxış'));
     await tester.pumpAndSettle();
     expect(find.text('Xoş gəldin!'), findsOneWidget);

@@ -1,3 +1,4 @@
+import CoreLocation
 import Flutter
 import UIKit
 
@@ -14,6 +15,9 @@ import UIKit
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ScreenBrightnessPlugin") {
       ScreenBrightnessPlugin.register(with: registrar)
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "LocationPlugin") {
+      LocationPlugin.register(with: registrar)
     }
   }
 }
@@ -69,5 +73,69 @@ final class ScreenBrightnessPlugin: NSObject, FlutterPlugin {
 
   @objc private func becomeActive() {
     if boosted { apply() }
+  }
+}
+
+/// Cari yerləşmə (E15): yalnız "istifadə zamanı" icazəsi, bir dəfəlik oxu. Rədd ediləndə Dart tərəfi Bakı mərkəzini götürür.
+final class LocationPlugin: NSObject, FlutterPlugin, CLLocationManagerDelegate {
+  private let manager = CLLocationManager()
+  private var pending: [FlutterResult] = []
+
+  static func register(with registrar: FlutterPluginRegistrar) {
+    let channel = FlutterMethodChannel(name: "az.qonaqet/location", binaryMessenger: registrar.messenger())
+    let instance = LocationPlugin()
+    instance.manager.delegate = instance
+    instance.manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
+    registrar.addMethodCallDelegate(instance, channel: channel)
+  }
+
+  func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    guard call.method == "current" else {
+      result(FlutterMethodNotImplemented)
+      return
+    }
+    pending.append(result)
+    guard pending.count == 1 else { return }
+    switch manager.authorizationStatus {
+    case .notDetermined:
+      manager.requestWhenInUseAuthorization()
+    case .authorizedWhenInUse, .authorizedAlways:
+      manager.requestLocation()
+    default:
+      finish(error: "denied")
+    }
+  }
+
+  func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+    guard !pending.isEmpty else { return }
+    switch manager.authorizationStatus {
+    case .notDetermined:
+      return
+    case .authorizedWhenInUse, .authorizedAlways:
+      manager.requestLocation()
+    default:
+      finish(error: "denied")
+    }
+  }
+
+  func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+    guard let location = locations.last else {
+      finish(error: "unavailable")
+      return
+    }
+    let value: [String: Double] = ["latitude": location.coordinate.latitude, "longitude": location.coordinate.longitude]
+    let results = pending
+    pending.removeAll()
+    results.forEach { $0(value) }
+  }
+
+  func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+    finish(error: "unavailable")
+  }
+
+  private func finish(error code: String) {
+    let results = pending
+    pending.removeAll()
+    results.forEach { $0(FlutterError(code: code, message: nil, details: nil)) }
   }
 }
