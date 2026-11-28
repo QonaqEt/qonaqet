@@ -33,3 +33,21 @@ URL-i dəyişmək (məs. fiziki cihaz): `--dart-define=QONAQET_API_BASE_URL=http
 flutter analyze --fatal-infos
 flutter test
 ```
+
+## Push (FCM)
+
+Firebase konfiqurasiyası repoda deyil; `--dart-define` ilə verilir (CI/release mühitindən). Verilməsə push sönülüdür,
+tətbiqin qalanı işləyir:
+
+```bash
+flutter run --flavor dev -t lib/main_dev.dart \
+  --dart-define=FIREBASE_PROJECT_ID=… --dart-define=FIREBASE_SENDER_ID=… \
+  --dart-define=FIREBASE_API_KEY_ANDROID=… --dart-define=FIREBASE_APP_ID_ANDROID=… \
+  --dart-define=FIREBASE_API_KEY_IOS=… --dart-define=FIREBASE_APP_ID_IOS=…
+```
+
+iOS-da APNs açarı Firebase layihəsinə yüklənməli və imzalama profilində Push Notifications aktiv olmalıdır.
+
+## Deep link-lər
+
+`{PublicBaseUrl}/g/:token` → tətbiqdə `/g/:token`. Host-lar və `.well-known` şablonları: [deep-links/](deep-links/README.md).

@@ -384,6 +384,8 @@
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = az.qonaqet.app;
+				APP_LINK_HOST = qonaqet.az;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				APP_DISPLAY_NAME = QONAQET;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
@@ -566,6 +568,8 @@
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = az.qonaqet.app;
+				APP_LINK_HOST = qonaqet.az;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				APP_DISPLAY_NAME = QONAQET;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
@@ -589,6 +593,8 @@
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = az.qonaqet.app;
+				APP_LINK_HOST = qonaqet.az;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				APP_DISPLAY_NAME = QONAQET;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
@@ -770,6 +776,8 @@
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = az.qonaqet.app.dev;
+				APP_LINK_HOST = dev.qonaqet.az;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				APP_DISPLAY_NAME = "QONAQET Dev";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
@@ -792,6 +800,8 @@
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = az.qonaqet.app.staging;
+				APP_LINK_HOST = staging.qonaqet.az;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				APP_DISPLAY_NAME = "QONAQET Test";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
@@ -814,6 +824,8 @@
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = az.qonaqet.app;
+				APP_LINK_HOST = qonaqet.az;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				APP_DISPLAY_NAME = "QONAQET";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
@@ -1316,6 +1328,8 @@
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = az.qonaqet.app.dev;
+				APP_LINK_HOST = dev.qonaqet.az;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				APP_DISPLAY_NAME = "QONAQET Dev";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
@@ -1339,6 +1353,8 @@
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = az.qonaqet.app.staging;
+				APP_LINK_HOST = staging.qonaqet.az;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				APP_DISPLAY_NAME = "QONAQET Test";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
@@ -1362,6 +1378,8 @@
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = az.qonaqet.app;
+				APP_LINK_HOST = qonaqet.az;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				APP_DISPLAY_NAME = "QONAQET";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
@@ -1385,6 +1403,8 @@
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = az.qonaqet.app.dev;
+				APP_LINK_HOST = dev.qonaqet.az;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				APP_DISPLAY_NAME = "QONAQET Dev";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
@@ -1407,6 +1427,8 @@
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = az.qonaqet.app.staging;
+				APP_LINK_HOST = staging.qonaqet.az;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				APP_DISPLAY_NAME = "QONAQET Test";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
@@ -1429,6 +1451,8 @@
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = az.qonaqet.app;
+				APP_LINK_HOST = qonaqet.az;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				APP_DISPLAY_NAME = "QONAQET";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";

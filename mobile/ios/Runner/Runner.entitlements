@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Push (APNs → FCM). Xcode paylanma (App Store) imzasında production-a keçirir. -->
+	<key>aps-environment</key>
+	<string>development</string>
+	<!-- Universal Links (E14-T09): {PublicBaseUrl}/g/:token. APP_LINK_HOST flavor-a görə build setting-dir. -->
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:$(APP_LINK_HOST)</string>
+	</array>
+</dict>
+</plist>

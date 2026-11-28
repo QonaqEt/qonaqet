@@ -37,6 +37,7 @@ android {
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
             manifestPlaceholders["appLabel"] = "QONAQET Dev"
+            manifestPlaceholders["appLinkHost"] = "dev.qonaqet.az"
             // Lokal backend (emulator → 10.0.2.2) HTTP-dir; yalnız dev-də icazəlidir.
             manifestPlaceholders["usesCleartextTraffic"] = "true"
         }
@@ -45,11 +46,13 @@ android {
             applicationIdSuffix = ".staging"
             versionNameSuffix = "-staging"
             manifestPlaceholders["appLabel"] = "QONAQET Test"
+            manifestPlaceholders["appLinkHost"] = "staging.qonaqet.az"
             manifestPlaceholders["usesCleartextTraffic"] = "false"
         }
         create("prod") {
             dimension = "env"
             manifestPlaceholders["appLabel"] = "QONAQET"
+            manifestPlaceholders["appLinkHost"] = "qonaqet.az"
             manifestPlaceholders["usesCleartextTraffic"] = "false"
         }
     }

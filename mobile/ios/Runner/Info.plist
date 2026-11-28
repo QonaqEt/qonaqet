@@ -6,6 +6,12 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>Hədiyyə və ısmarlama QR kodlarını skan etmək üçün kamera lazımdır.</string>
+	<key>FlutterDeepLinkingEnabled</key>
+	<true/>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
