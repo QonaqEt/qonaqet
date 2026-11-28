@@ -1,5 +1,7 @@
 import '../../../../core/network/json.dart';
+import '../../../../core/widgets/qr/qr_matrix.dart';
 import '../../domain/entities/campaign.dart';
+import '../../domain/entities/claim.dart';
 import '../../domain/entities/offer.dart';
 
 abstract final class SocialDtos {
@@ -29,4 +31,23 @@ abstract final class SocialDtos {
     availableFrom: j.strOrNull('availableFrom'),
     availableTo: j.strOrNull('availableTo'),
   );
+
+  static Claim claim(Json j) {
+    final codes = j.objOrNull('codes');
+    return Claim(
+      id: j.str('id'),
+      businessId: j.str('businessId'),
+      businessName: j.strOrNull('businessName') ?? '',
+      title: j.str('title'),
+      status: j.enumValue('status', ClaimStatus.values, ClaimStatus.expired),
+      donorDisplayText: j.strOrNull('donorDisplayText') ?? '',
+      createdAt: j.date('createdAt'),
+      expiresAt: j.date('expiresAt'),
+      redeemedAt: j.dateOrNull('redeemedAt'),
+      codes: codes == null ? null : redemptionCodes(codes),
+    );
+  }
+
+  static RedemptionCodes redemptionCodes(Json j) =>
+      RedemptionCodes(qr: QrMatrix.fromJson(j['qr']), shortCode: j.str('shortCode'));
 }
