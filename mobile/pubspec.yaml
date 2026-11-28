@@ -17,6 +17,8 @@ dependencies:
     path: packages/code_scanner
   secure_store:
     path: packages/secure_store
+  share_sheet:
+    path: packages/share_sheet
 
 dev_dependencies:
   flutter_test:

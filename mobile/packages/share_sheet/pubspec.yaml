@@ -1,0 +1,21 @@
+name: share_sheet
+description: "QONAQET öz plugin-i: paylaşım — Android ACTION_SEND, iOS UIActivityViewController (E14-T07)."
+version: 1.0.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.13.0
+  flutter: '>=3.47.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: az.qonaqet.share_sheet
+        pluginClass: ShareSheetPlugin
+      ios:
+        pluginClass: ShareSheetPlugin
