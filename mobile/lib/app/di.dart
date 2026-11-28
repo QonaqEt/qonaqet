@@ -4,6 +4,7 @@ import 'package:share_sheet/share_sheet.dart';
 import '../core/di/service_locator.dart';
 import '../core/network/api_client.dart';
 import '../core/platform/device_location.dart';
+import '../core/platform/document_picker.dart';
 import '../core/push/firebase_push_messaging.dart';
 import '../core/push/push_messaging.dart';
 import '../core/storage/secure_token_storage.dart';
@@ -41,6 +42,7 @@ ServiceLocator configureDependencies(
   DeviceLocation? location,
   MapRenderer? maps,
   WebPageRenderer? web,
+  DocumentPicker? documents,
 }) {
   final sl = locator ?? ServiceLocator.instance;
   sl
@@ -54,6 +56,7 @@ ServiceLocator configureDependencies(
     ..registerSingleton<MapRenderer>(maps ?? const GoogleMapRenderer())
     ..registerSingleton<WebPageRenderer>(web ?? const WebViewRenderer())
     ..registerSingleton<ShareSheet>(const ShareSheet())
+    ..registerSingleton<DocumentPicker>(documents ?? const DocumentPicker())
     ..registerLazySingleton<PaymentRepository>(() => ApiPaymentRepository(sl.get<ApiClient>()))
     ..registerLazySingleton<GiftRepository>(() => ApiGiftRepository(sl.get<ApiClient>()))
     ..registerLazySingleton<CategoryRepository>(() => ApiCategoryRepository(sl.get<ApiClient>()))

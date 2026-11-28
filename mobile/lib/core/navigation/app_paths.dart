@@ -39,6 +39,9 @@ abstract final class AppPaths {
 
   static const leaderboard = '/reytinq';
   static const status = '/status';
+
+  /// Kateqoriya üçün təsdiq sihirbazı.
+  static String verification(String categoryId) => '/status/${Uri.encodeComponent(categoryId)}';
   static const plus = '/plus';
 
   static Map<String, String>? _q(Map<String, String?> values) {
