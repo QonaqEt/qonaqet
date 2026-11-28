@@ -19,6 +19,10 @@ import '../features/home/presentation/pages/home_page.dart';
 import '../features/payments/domain/entities/payment.dart';
 import '../features/payments/presentation/pages/payment_page.dart';
 import '../features/profile/presentation/pages/profile_page.dart';
+import '../features/social/presentation/pages/claim_page.dart';
+import '../features/social/presentation/pages/claims_page.dart';
+import '../features/social/presentation/pages/offers_page.dart';
+import '../features/social/presentation/pages/treat_page.dart';
 import 'pages/coming_soon_page.dart';
 import 'pages/not_found_page.dart';
 import 'pages/splash_page.dart';
@@ -148,6 +152,24 @@ GoRouter createRouter(SessionStore session, {String initialLocation = Routes.hom
           },
         ),
         GoRoute(path: '/gifts/:id/sent', builder: (_, state) => GiftSentPage(giftId: state.pathParameters['id']!)),
+        GoRoute(
+          path: '/social/treat',
+          builder: (_, state) => TreatPage(
+            category: state.uri.queryParameters['category'],
+            campaign: state.uri.queryParameters['campaign'],
+            businessId: state.uri.queryParameters['businessId'],
+            itemId: state.uri.queryParameters['itemId'],
+          ),
+        ),
+        GoRoute(
+          path: AppPaths.claims,
+          builder: (_, state) => ClaimsPage(showDonations: state.uri.queryParameters['tab'] == 'donations'),
+          routes: [GoRoute(path: ':id', builder: (_, state) => ClaimPage(claimId: state.pathParameters['id']!))],
+        ),
+        GoRoute(
+          path: '/social/offers',
+          builder: (_, state) => OffersPage(businessId: state.uri.queryParameters['businessId']),
+        ),
         for (final (path, title) in _comingSoon) GoRoute(path: path, builder: (_, _) => ComingSoonPage(title: title)),
       ],
       errorBuilder: (_, _) => const NotFoundPage(),
@@ -158,9 +180,6 @@ CurrentUser? _user(BuildContext context) => NotifierScope.of<SessionStore>(conte
 
 /// Növbəti E15 task-larında dolan ekranlar.
 const _comingSoon = [
-  ('/social/claims/:id', 'Claim'),
-  ('/social/treat', 'Ismarla'),
-  (AppPaths.claims, 'Aldıqlarım'),
   (AppPaths.leaderboard, 'Reytinq'),
   (AppPaths.status, 'Status'),
   (AppPaths.plus, 'QONAQET Plus'),
