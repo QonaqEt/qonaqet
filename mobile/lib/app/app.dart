@@ -1,23 +1,41 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
+import '../core/state/notifier_scope.dart';
+import '../features/auth/presentation/providers/session_store.dart';
 import 'config/app_config.dart';
+import 'router.dart';
 import 'theme/app_theme.dart';
 
-/// Kök widget. Routing (E14-T08) və DI (E14-T02) bura qoşulur.
-class QonaqetApp extends StatelessWidget {
-  const QonaqetApp({required this.config, super.key});
+/// Kök widget: theme, sessiya scope-u və router.
+class QonaqetApp extends StatefulWidget {
+  const QonaqetApp({required this.config, required this.session, this.initialLocation, super.key});
 
   final AppConfig config;
+  final SessionStore session;
+  final String? initialLocation;
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: config.appName,
-      debugShowCheckedModeBanner: !config.isProduction,
-      theme: AppTheme.light(),
-      home: Scaffold(
-        body: Center(child: Text(config.appName)),
-      ),
-    );
+  State<QonaqetApp> createState() => _QonaqetAppState();
+}
+
+class _QonaqetAppState extends State<QonaqetApp> {
+  late final GoRouter _router = createRouter(widget.session, initialLocation: widget.initialLocation ?? Routes.home);
+
+  @override
+  void dispose() {
+    _router.dispose();
+    super.dispose();
   }
+
+  @override
+  Widget build(BuildContext context) => NotifierScope<SessionStore>(
+        notifier: widget.session,
+        child: MaterialApp.router(
+          title: widget.config.appName,
+          debugShowCheckedModeBanner: !widget.config.isProduction,
+          theme: AppTheme.light(),
+          routerConfig: _router,
+        ),
+      );
 }

@@ -19,6 +19,7 @@ dependencies:
     path: packages/secure_store
   share_sheet:
     path: packages/share_sheet
+  go_router: ^18.1.4
 
 dev_dependencies:
   flutter_test:
