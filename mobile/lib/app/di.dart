@@ -18,7 +18,9 @@ import '../features/leaderboard/domain/repositories/leaderboard_repository.dart'
 import '../features/social/data/repositories/api_social_repository.dart';
 import '../features/social/domain/repositories/social_repository.dart';
 import '../features/verification/data/repositories/api_category_repository.dart';
+import '../features/verification/data/repositories/api_verification_repository.dart';
 import '../features/verification/domain/repositories/category_repository.dart';
+import '../features/verification/domain/repositories/verification_repository.dart';
 import 'config/app_config.dart';
 import 'push_registrar.dart';
 
@@ -44,6 +46,7 @@ ServiceLocator configureDependencies(
     ..registerSingleton<DeviceLocation>(location ?? const DeviceLocation())
     ..registerSingleton<MapRenderer>(maps ?? const GoogleMapRenderer())
     ..registerLazySingleton<CategoryRepository>(() => ApiCategoryRepository(sl.get<ApiClient>()))
+    ..registerLazySingleton<VerificationRepository>(() => ApiVerificationRepository(sl.get<ApiClient>()))
     ..registerLazySingleton<BusinessRepository>(() => ApiBusinessRepository(sl.get<ApiClient>()))
     ..registerLazySingleton<SocialRepository>(() => ApiSocialRepository(sl.get<ApiClient>()))
     ..registerLazySingleton<LeaderboardRepository>(() => ApiLeaderboardRepository(sl.get<ApiClient>()))
