@@ -38,6 +38,10 @@
                 <data android:scheme="https" android:host="${appLinkHost}" android:pathPrefix="/g/"/>
             </intent-filter>
         </activity>
+        <!-- Google Maps (E15-T02): açar repoda deyil — `-PMAPS_API_KEY=…` və ya MAPS_API_KEY mühit dəyişəni. -->
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="${mapsApiKey}" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

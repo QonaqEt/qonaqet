@@ -8,6 +8,7 @@ import '../features/auth/presentation/pages/code_page.dart';
 import '../features/auth/presentation/pages/email_page.dart';
 import '../features/auth/presentation/pages/name_page.dart';
 import '../features/auth/presentation/providers/session_store.dart';
+import '../features/discover/presentation/pages/discover_page.dart';
 import '../features/gifts/presentation/pages/gift_details_page.dart';
 import '../features/gifts/presentation/pages/gift_link_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
@@ -85,7 +86,7 @@ GoRouter createRouter(SessionStore session, {String initialLocation = Routes.hom
           branches: [
             StatefulShellBranch(routes: [GoRoute(path: AppPaths.home, builder: (context, _) => HomePage(firstName: _user(context)?.firstName ?? ''))]),
             StatefulShellBranch(
-              routes: [GoRoute(path: AppPaths.discover, builder: (_, _) => const ComingSoonPage(title: 'Kəşf et'))],
+              routes: [GoRoute(path: AppPaths.discover, builder: (_, _) => const DiscoverPage())],
             ),
             StatefulShellBranch(
               routes: [

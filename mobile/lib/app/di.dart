@@ -7,6 +7,7 @@ import '../core/push/firebase_push_messaging.dart';
 import '../core/push/push_messaging.dart';
 import '../core/storage/secure_token_storage.dart';
 import '../core/storage/token_storage.dart';
+import '../core/widgets/geo_map.dart';
 import '../features/auth/data/repositories/api_auth_repository.dart';
 import '../features/auth/domain/repositories/auth_repository.dart';
 import '../features/auth/presentation/providers/session_store.dart';
@@ -16,6 +17,8 @@ import '../features/leaderboard/data/repositories/api_leaderboard_repository.dar
 import '../features/leaderboard/domain/repositories/leaderboard_repository.dart';
 import '../features/social/data/repositories/api_social_repository.dart';
 import '../features/social/domain/repositories/social_repository.dart';
+import '../features/verification/data/repositories/api_category_repository.dart';
+import '../features/verification/domain/repositories/category_repository.dart';
 import 'config/app_config.dart';
 import 'push_registrar.dart';
 
@@ -28,6 +31,7 @@ ServiceLocator configureDependencies(
   ApiClient? apiClient,
   PushMessaging? push,
   DeviceLocation? location,
+  MapRenderer? maps,
 }) {
   final sl = locator ?? ServiceLocator.instance;
   sl
@@ -38,6 +42,8 @@ ServiceLocator configureDependencies(
       apiClient ?? ApiClient(baseUrl: config.apiBaseUrl, tokens: sl.get<TokenStorage>()),
     )
     ..registerSingleton<DeviceLocation>(location ?? const DeviceLocation())
+    ..registerSingleton<MapRenderer>(maps ?? const GoogleMapRenderer())
+    ..registerLazySingleton<CategoryRepository>(() => ApiCategoryRepository(sl.get<ApiClient>()))
     ..registerLazySingleton<BusinessRepository>(() => ApiBusinessRepository(sl.get<ApiClient>()))
     ..registerLazySingleton<SocialRepository>(() => ApiSocialRepository(sl.get<ApiClient>()))
     ..registerLazySingleton<LeaderboardRepository>(() => ApiLeaderboardRepository(sl.get<ApiClient>()))

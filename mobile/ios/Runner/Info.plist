@@ -4,6 +4,8 @@
 <dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>GMSApiKey</key>
+	<string>$(MAPS_API_KEY)</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Yaxınlıqdakı kafe və bizneslər göstərilsin deyə. İcazə verməsəniz, Bakı mərkəzi götürülür.</string>
 	<key>NSCameraUsageDescription</key>
