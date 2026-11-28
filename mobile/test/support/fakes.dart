@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:qonaqet/core/platform/device_location.dart';
 import 'package:qonaqet/core/widgets/geo_map.dart';
+import 'package:qonaqet/core/widgets/web_page_view.dart';
 
 /// Testlərdə platforma kanalı yoxdur: sabit nöqtə (default — icazə rədd edilib, Bakı mərkəzi).
 class FixedLocation extends DeviceLocation {
@@ -32,4 +33,12 @@ class FakeMapRenderer extends MapRenderer {
       for (final p in pins) TextButton(onPressed: () => onOpen(p.id), child: Text('📍 ${p.title}')),
     ],
   );
+}
+
+/// Webview əvəzinə URL-i göstərir.
+class FakeWebRenderer extends WebPageRenderer {
+  const FakeWebRenderer();
+
+  @override
+  Widget build(BuildContext context, Uri url) => Center(child: Text('web: $url'));
 }
