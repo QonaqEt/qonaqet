@@ -18,6 +18,12 @@ abstract final class AppPaths {
     queryParameters: _q({'category': category, 'campaign': campaign, 'businessId': businessId, 'itemId': itemId}),
   ).toString();
 
+  /// Hədiyyə ödənildikdən sonra: uğur ekranı və paylaşım.
+  static String giftSent(String id) => '/gifts/${Uri.encodeComponent(id)}/sent';
+
+  /// Ödəniş səhifəsi; `extra` = `PaymentRequest`, nəticə `PaymentOutcome`.
+  static const payment = '/payment';
+
   static const claims = '/social/claims';
 
   static String claim(String id) => '/social/claims/${Uri.encodeComponent(id)}';

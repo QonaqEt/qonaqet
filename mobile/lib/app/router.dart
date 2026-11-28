@@ -11,8 +11,11 @@ import '../features/auth/presentation/providers/session_store.dart';
 import '../features/business/presentation/pages/business_page.dart';
 import '../features/discover/presentation/pages/discover_page.dart';
 import '../features/gifts/presentation/pages/gift_details_page.dart';
+import '../features/gifts/presentation/pages/gift_flow_page.dart';
 import '../features/gifts/presentation/pages/gift_link_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
+import '../features/payments/domain/entities/payment.dart';
+import '../features/payments/presentation/pages/payment_page.dart';
 import '../features/profile/presentation/pages/profile_page.dart';
 import 'pages/coming_soon_page.dart';
 import 'pages/not_found_page.dart';
@@ -124,6 +127,21 @@ GoRouter createRouter(SessionStore session, {String initialLocation = Routes.hom
           path: '/businesses/:idOrSlug',
           builder: (_, state) => BusinessDetailsPage(idOrSlug: state.pathParameters['idOrSlug']!),
         ),
+        GoRoute(
+          path: '/send',
+          builder: (_, state) => GiftFlowPage(
+            businessId: state.uri.queryParameters['businessId'],
+            theme: state.uri.queryParameters['theme'],
+          ),
+        ),
+        GoRoute(
+          path: AppPaths.payment,
+          builder: (_, state) => switch (state.extra) {
+            final PaymentRequest request => PaymentPage(request: request),
+            _ => const NotFoundPage(),
+          },
+        ),
+        GoRoute(path: '/gifts/:id/sent', builder: (_, _) => const ComingSoonPage(title: 'Hədiyyə göndərildi')),
         for (final (path, title) in _comingSoon) GoRoute(path: path, builder: (_, _) => ComingSoonPage(title: title)),
       ],
       errorBuilder: (_, _) => const NotFoundPage(),
@@ -135,7 +153,6 @@ CurrentUser? _user(BuildContext context) => NotifierScope.of<SessionStore>(conte
 /// Növbəti E15 task-larında dolan ekranlar.
 const _comingSoon = [
   ('/social/claims/:id', 'Claim'),
-  ('/send', 'Hədiyyə et'),
   ('/social/treat', 'Ismarla'),
   (AppPaths.claims, 'Aldıqlarım'),
   (AppPaths.leaderboard, 'Reytinq'),

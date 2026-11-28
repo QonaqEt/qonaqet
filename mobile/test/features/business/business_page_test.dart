@@ -108,6 +108,8 @@ void main() {
     await pumpApp(tester, _api(), initialLocation: '/businesses/cay-evi');
     await tester.tap(find.text('Hədiyyə et'));
     await tester.pumpAndSettle();
-    expect(find.text('Çay Evi'), findsNothing);
+    expect(find.text('Hədiyyə et · 1/6'), findsOneWidget);
+    expect(find.text('Çay Evi'), findsOneWidget);
+    expect(find.text('Dəyiş'), findsNothing, reason: 'biznes səhifəsindən gələndə biznes sabitdir');
   });
 }
