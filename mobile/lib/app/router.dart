@@ -4,6 +4,8 @@ import '../features/auth/presentation/pages/code_page.dart';
 import '../features/auth/presentation/pages/email_page.dart';
 import '../features/auth/presentation/pages/name_page.dart';
 import '../features/auth/presentation/providers/session_store.dart';
+import '../features/gifts/presentation/pages/gift_details_page.dart';
+import '../features/gifts/presentation/pages/gift_link_page.dart';
 import 'pages/home_placeholder_page.dart';
 import 'pages/not_found_page.dart';
 import 'pages/splash_page.dart';
@@ -16,7 +18,11 @@ abstract final class Routes {
   static const authCode = '/auth/code';
   static const authName = '/auth/name';
 
-  /// Girişsiz açılan yollar (məs. `/g/:token` — E14-T09).
+  /// Public hədiyyə linki — tətbiq quraşdırılıbsa `{PublicBaseUrl}/g/:token` buraya açılır.
+  static const giftLink = '/g/:token';
+  static const giftDetails = '/gifts/:id';
+
+  /// Girişsiz açılan yollar.
   static final publicPrefixes = <String>['/g/'];
 }
 
@@ -74,6 +80,14 @@ GoRouter createRouter(SessionStore session, {String initialLocation = Routes.hom
           builder: (_, state) => CodePage(email: state.uri.queryParameters['email'] ?? ''),
         ),
         GoRoute(path: Routes.authName, builder: (_, _) => const NamePage()),
+        GoRoute(
+          path: Routes.giftLink,
+          builder: (_, state) => GiftLinkPage(token: state.pathParameters['token']!),
+        ),
+        GoRoute(
+          path: Routes.giftDetails,
+          builder: (_, state) => GiftDetailsPage(giftId: state.pathParameters['id']!),
+        ),
       ],
       errorBuilder: (_, _) => const NotFoundPage(),
     );

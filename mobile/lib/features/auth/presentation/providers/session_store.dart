@@ -44,7 +44,11 @@ class SessionStore extends ChangeNotifier {
     _set(user);
   }
 
+  /// Çıxışdan əvvəl, sessiya hələ etibarlıyken (məs. push token-in backend-dən silinməsi).
+  Future<void> Function()? beforeLogout;
+
   Future<void> logout() async {
+    await beforeLogout?.call();
     await _auth.logout();
     _set(null);
   }
