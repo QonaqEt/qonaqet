@@ -1,4 +1,5 @@
 import '../../../../core/network/json.dart';
+import '../../../../core/widgets/qr/qr_matrix.dart';
 import '../../domain/entities/gift.dart';
 import '../../domain/entities/gift_draft.dart';
 
@@ -64,4 +65,38 @@ abstract final class GiftDtos {
     canTakeLink: j.flag('canTakeLink'),
     canReissueLink: j.flag('canReissueLink'),
   );
+
+  static PublicGift publicGift(Json j) {
+    final codes = j.objOrNull('codes');
+    return PublicGift(
+      theme: j.enumValue('theme', GiftTheme.values, GiftTheme.justBecause),
+      senderName: j.strOrNull('senderName') ?? 'Anonim dost',
+      recipientName: j.strOrNull('recipientName') ?? '',
+      message: j.strOrNull('message'),
+      kind: j.enumValue('kind', GiftKind.values, GiftKind.voucher),
+      scope: j.enumValue('scope', GiftScope.values, GiftScope.business),
+      items: j.list('items', line),
+      amountQepik: j.intOrNull('amountQepik') ?? 0,
+      remainingQepik: j.intOrNull('remainingQepik') ?? 0,
+      status: j.enumValue('status', GiftStatus.values, GiftStatus.delivered),
+      deliveredAt: j.date('deliveredAt'),
+      expiresAt: j.date('expiresAt'),
+      isRedeemable: j.flag('isRedeemable'),
+      isClaimedToAccount: j.flag('isClaimedToAccount'),
+      codes: codes == null ? null : GiftCodes(qr: QrMatrix.fromJson(codes['qr']), shortCode: codes.str('shortCode')),
+      businesses: j.list(
+        'businesses',
+        (b) => GiftBusiness(
+          id: b.str('id'),
+          name: b.str('name'),
+          slug: b.strOrNull('slug') ?? b.str('id'),
+          address: b.strOrNull('address') ?? '',
+          latitude: b.number('latitude'),
+          longitude: b.number('longitude'),
+        ),
+      ),
+    );
+  }
+
+  static ReceivedGift received(Json j) => ReceivedGift(id: j.str('id'), gift: publicGift(j.obj('gift')));
 }

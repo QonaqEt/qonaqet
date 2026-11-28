@@ -14,6 +14,7 @@ import '../features/gifts/presentation/pages/gift_details_page.dart';
 import '../features/gifts/presentation/pages/gift_flow_page.dart';
 import '../features/gifts/presentation/pages/gift_link_page.dart';
 import '../features/gifts/presentation/pages/gift_sent_page.dart';
+import '../features/gifts/presentation/pages/my_gifts_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
 import '../features/payments/domain/entities/payment.dart';
 import '../features/payments/presentation/pages/payment_page.dart';
@@ -97,7 +98,7 @@ GoRouter createRouter(SessionStore session, {String initialLocation = Routes.hom
               routes: [
                 GoRoute(
                   path: AppPaths.gifts,
-                  builder: (_, _) => const ComingSoonPage(title: 'Hədiyyələrim'),
+                  builder: (_, _) => const MyGiftsPage(),
                   routes: [
                     GoRoute(path: ':id', builder: (_, state) => GiftDetailsPage(giftId: state.pathParameters['id']!)),
                   ],
@@ -122,7 +123,11 @@ GoRouter createRouter(SessionStore session, {String initialLocation = Routes.hom
         GoRoute(path: Routes.authName, builder: (_, _) => const NamePage()),
         GoRoute(
           path: Routes.giftLink,
-          builder: (_, state) => GiftLinkPage(token: state.pathParameters['token']!),
+          builder: (context, state) => GiftLinkPage(
+            token: state.pathParameters['token']!,
+            signedIn: NotifierScope.of<SessionStore>(context).status == SessionStatus.signedIn,
+            onSignIn: () => context.go(Uri(path: Routes.authEmail, queryParameters: {'from': state.uri.path}).toString()),
+          ),
         ),
         GoRoute(
           path: '/businesses/:idOrSlug',
