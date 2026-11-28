@@ -1,10 +1,14 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Qonaqet.Application.Abstractions.Services;
+using Qonaqet.Application.Features.Users.Common;
 using Qonaqet.Domain.Gifts;
 using Qonaqet.Domain.Leaderboard;
 using Qonaqet.Domain.Social;
+using Qonaqet.Domain.Users;
 using Qonaqet.Infrastructure.Messaging.Inbox;
 using Qonaqet.Infrastructure.Messaging.Outbox;
 using Qonaqet.Infrastructure.Persistence.Postgres;
@@ -35,7 +39,13 @@ public sealed class LeaderboardOptions
 /// Eyni tranzaksiyada <c>leaderboard_entries</c> aqreqatları upsert olunur (<see cref="LeaderboardAggregates"/>); commit-dən sonra Valkey
 /// lövhələrindəki xal mütləq dəyərlə yenilənir (yalnız keşdə olan lövhələr — qalanını oxu Postgres-dən qurur).
 /// </summary>
-public sealed class ScoreConsumer(IOptions<LeaderboardOptions> options, ILeaderboardStore store) : IIntegrationEventConsumer, IAfterCommitConsumer
+/// <remarks>
+/// <paramref name="scopes"/> verilibsə (host-da həmişə), commit-dən sonra xal qazanan istifadəçiyə push göndərilir ("+N xal").
+/// Push xətası xalı və keşi təsir etmir.
+/// </remarks>
+public sealed partial class ScoreConsumer(
+    IOptions<LeaderboardOptions> options, ILeaderboardStore store, IServiceScopeFactory? scopes = null, ILogger<ScoreConsumer>? logger = null)
+    : IIntegrationEventConsumer, IAfterCommitConsumer
 {
     public static readonly string GiftRedeemedType = typeof(GiftRedeemed).FullName!;
 
@@ -105,7 +115,57 @@ public sealed class ScoreConsumer(IOptions<LeaderboardOptions> options, ILeaderb
                 await store.SetIfCachedAsync(board, score, cancellationToken).ConfigureAwait(false);
             }
         }
+
+        await NotifyPointsAsync(awards, context, cancellationToken).ConfigureAwait(false);
     }
+
+    /// <summary>Push mətni: qazanılan (limitdən sonra qalan) xal; 0 xal üçün push yoxdur.</summary>
+    public static PushMessage PointsMessage(int points) =>
+        new($"+{points} xal 🎉", "Ismarladığın təhvil alındı. Reytinqdə yerinə bax!", new Dictionary<string, string> { ["type"] = "score" });
+
+    /// <summary>
+    /// Yalnız mesaj ilk dəfə emal olunanda çağırılır (inbox), ona görə push təkrarlanmır. Xal yazılmış hadisədən oxunur (gündəlik limit tətbiq olunub).
+    /// </summary>
+    private async Task NotifyPointsAsync(IReadOnlyList<ScoreAward> awards, QonaqetDbContext context, CancellationToken cancellationToken)
+    {
+        if (scopes is null)
+        {
+            return;
+        }
+
+        var users = awards.Where(a => a.SubjectType == ScoreSubjectType.User).ToList();
+        foreach (var award in users)
+        {
+            try
+            {
+                var points = await context.Set<ScoreEvent>().AsNoTracking()
+                    .Where(e => e.SubjectType == ScoreSubjectType.User && e.SubjectId == award.SubjectId && e.SourceType == award.SourceType && e.SourceId == award.SourceId)
+                    .SumAsync(e => e.Points, cancellationToken).ConfigureAwait(false);
+                if (points <= 0)
+                {
+                    continue;
+                }
+
+                var scope = scopes.CreateAsyncScope();
+                await using (scope.ConfigureAwait(false))
+                {
+                    var push = scope.ServiceProvider.GetRequiredService<UserPushNotifier>();
+                    await push.NotifyAsync(UserId.From(award.SubjectId), NotificationType.Leaderboard, PointsMessage(points), cancellationToken).ConfigureAwait(false);
+                }
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                // Push ən yaxşı cəhddir: xal artıq commit olunub.
+                if (logger is not null)
+                {
+                    LogPushFailed(logger, ex, award.SourceType);
+                }
+            }
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Reytinq xalı push-u göndərilmədi ({SourceType})")]
+    private static partial void LogPushFailed(ILogger logger, Exception exception, string sourceType);
 
     /// <summary>Xal dəyərləri təhvil anında qüvvədə olan versiyadır (təkrar çatdırılma eyni nəticəni verir).</summary>
     private async Task<(IReadOnlyList<ScoreAward> Awards, DateTimeOffset At)> AwardsAsync(

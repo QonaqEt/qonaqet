@@ -16,6 +16,7 @@ import '../features/gifts/presentation/pages/gift_link_page.dart';
 import '../features/gifts/presentation/pages/gift_sent_page.dart';
 import '../features/gifts/presentation/pages/my_gifts_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
+import '../features/leaderboard/presentation/pages/leaderboard_page.dart';
 import '../features/payments/domain/entities/payment.dart';
 import '../features/payments/presentation/pages/payment_page.dart';
 import '../features/profile/presentation/pages/profile_page.dart';
@@ -179,6 +180,7 @@ GoRouter createRouter(SessionStore session, {String initialLocation = Routes.hom
             GoRoute(path: ':categoryId', builder: (_, state) => VerificationWizardPage(categoryId: state.pathParameters['categoryId']!)),
           ],
         ),
+        GoRoute(path: AppPaths.leaderboard, builder: (_, _) => const LeaderboardPage()),
         for (final (path, title) in _comingSoon) GoRoute(path: path, builder: (_, _) => ComingSoonPage(title: title)),
       ],
       errorBuilder: (_, _) => const NotFoundPage(),
@@ -189,7 +191,6 @@ CurrentUser? _user(BuildContext context) => NotifierScope.of<SessionStore>(conte
 
 /// Növbəti E15 task-larında dolan ekranlar.
 const _comingSoon = [
-  (AppPaths.leaderboard, 'Reytinq'),
   (AppPaths.plus, 'QONAQET Plus'),
 ];
 

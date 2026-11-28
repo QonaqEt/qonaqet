@@ -1,6 +1,7 @@
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/json.dart';
 import '../../domain/entities/leaderboard.dart';
+import '../../domain/entities/my_score.dart';
 import '../../domain/repositories/leaderboard_repository.dart';
 import '../dtos/leaderboard_dtos.dart';
 
@@ -17,4 +18,7 @@ final class ApiLeaderboardRepository implements LeaderboardRepository {
     );
     return LeaderboardDtos.board(asJson(json), subject, period);
   }
+
+  @override
+  Future<MyScore> myScore() async => LeaderboardDtos.myScore(asJson(await _api.get('me/score')));
 }
