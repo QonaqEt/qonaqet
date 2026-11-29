@@ -1,12 +1,15 @@
+import 'package:code_scanner/code_scanner.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/app_scope.dart';
 import '../../../../core/navigation/app_paths.dart';
 import '../../../../core/widgets/async_view.dart';
+import '../../../../core/widgets/code_entry.dart';
 import '../../domain/entities/staff_business.dart';
 import '../providers/business_mode_store.dart';
 import '../widgets/business_switcher.dart';
+import 'redeem_page.dart';
 
 /// Biznes rejiminin ana ekranı (piştaxta): biznes seçicisi, təhvil girişi və qısa yollar.
 /// İstifadəçi rejiminə qayıtmaq üçün AppBar-da düymə var.
@@ -70,5 +73,25 @@ class _BusinessHomePageState extends State<BusinessHomePage> {
 
   List<Widget> _sections(BuildContext context, StaffBusiness business) => [
     Text(BusinessSwitcher.roleLabel(business.role), style: Theme.of(context).textTheme.labelLarge),
+    const SizedBox(height: 8),
+    Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Kod yoxla / Təhvil ver', style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 12),
+            CodeEntry(
+              scanner: context.get<CodeScanner>(),
+              onCode: (code, _) => context.push(
+                AppPaths.businessRedeem,
+                extra: RedeemRequest(businessId: business.id, code: code),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
   ];
 }
