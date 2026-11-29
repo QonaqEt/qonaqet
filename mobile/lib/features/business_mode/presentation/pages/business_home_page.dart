@@ -100,11 +100,6 @@ class _BusinessHomePageState extends State<BusinessHomePage> {
               icon: const Icon(Icons.keyboard_outlined),
               label: const Text('Kodu əl ilə yaz və ya skanerlə oxut'),
             ),
-            TextButton.icon(
-              onPressed: () => context.push(AppPaths.businessManualCode(business.id)),
-              icon: const Icon(Icons.keyboard_outlined),
-              label: const Text('Kodu əl ilə yaz və ya skanerlə oxut'),
-            ),
           ],
         ),
       ),
