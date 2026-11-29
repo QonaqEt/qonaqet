@@ -1,3 +1,4 @@
+import 'package:code_scanner/code_scanner.dart';
 import 'package:flutter/foundation.dart';
 import 'package:share_sheet/share_sheet.dart';
 
@@ -52,6 +53,7 @@ ServiceLocator configureDependencies(
   MapRenderer? maps,
   WebPageRenderer? web,
   DocumentPicker? documents,
+  CodeScanner? scanner,
 }) {
   final sl = locator ?? ServiceLocator.instance;
   sl
@@ -66,6 +68,7 @@ ServiceLocator configureDependencies(
     ..registerSingleton<WebPageRenderer>(web ?? const WebViewRenderer())
     ..registerSingleton<ShareSheet>(const ShareSheet())
     ..registerSingleton<DocumentPicker>(documents ?? const DocumentPicker())
+    ..registerSingleton<CodeScanner>(scanner ?? const CodeScanner())
     ..registerLazySingleton<PaymentRepository>(() => ApiPaymentRepository(sl.get<ApiClient>()))
     ..registerLazySingleton<GiftRepository>(() => ApiGiftRepository(sl.get<ApiClient>()))
     ..registerLazySingleton<CategoryRepository>(() => ApiCategoryRepository(sl.get<ApiClient>()))

@@ -50,6 +50,9 @@ abstract final class AppPaths {
   /// Biznes rejimi (piştaxta) — yalnız biznes rollarında açılır.
   static const businessMode = '/biz';
 
+  /// Önizləmə → təhvil; `extra` = `RedeemRequest` (kod URL-ə düşmür).
+  static const businessRedeem = '/biz/redeem';
+
   /// "Şikayət et" — [targetType] `business` və ya `user`.
   static String report({required String targetType, required String targetId, String? name}) => Uri(
     path: '/report',
