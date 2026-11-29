@@ -1,3 +1,4 @@
+import '../entities/day_redemptions.dart';
 import '../entities/redemption.dart';
 import '../entities/staff_business.dart';
 
@@ -13,4 +14,7 @@ abstract interface class BusinessModeRepository {
   /// `POST business/{id}/redeem`. Xətalar: `already_redeemed`, `claim_expired`, `gift_expired`, `gift_insufficient_balance`,
   /// `gift_selection_invalid`, `gift_changed`. Eyni [idempotencyKey] təkrar cəhddə eyni təhvili göstərir.
   Future<RedemptionPreview> redeem(String businessId, String code, RedemptionSelection selection, {required String idempotencyKey});
+
+  /// `GET business/{id}/redemptions` — bugünkü (Bakı günü) təhvillər və sürətli statistika; işçi də görür.
+  Future<DayRedemptions> today(String businessId);
 }

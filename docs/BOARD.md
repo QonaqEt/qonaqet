@@ -23,7 +23,7 @@ Mənbə: `docs/epics/Exx.md`. Dəyişmək üçün: `scripts/epic.py claim|releas
 | [E13](epics/E13.md) | Integration platform | ✅ done | @zahid2000 | 12/12 | — |
 | [E14](epics/E14.md) | Mobile foundation | ✅ done | @Tapdiq49 | 10/10 | — |
 | [E15](epics/E15.md) | Mobile user features | ✅ done | @Tapdiq49 | 10/10 | — |
-| [E16](epics/E16.md) | Mobile business mode | 🔄 in-progress | @Tapdiq49 | 3/5 | — |
+| [E16](epics/E16.md) | Mobile business mode | 🔄 in-progress | @Tapdiq49 | 4/5 | — |
 | [E17](epics/E17.md) | Business portal (web) | ⬜ todo · 🟢 götürülə bilər | — | 0/9 | — |
 | [E18](epics/E18.md) | Admin & corporate portal (web) | ⬜ todo · 🟢 götürülə bilər | — | 0/6 | — |
 | [E19](epics/E19.md) | Landing website (web) | ⬜ todo · 🟢 götürülə bilər | — | 0/11 | — |
@@ -289,14 +289,14 @@ Yoxdur.
 
 ## E16 — Mobile business mode
 
-🔄 in-progress · @Tapdiq49 · 3/5 task
+🔄 in-progress · @Tapdiq49 · 4/5 task
 
 | | Task | Ad | Area | Priority | Size |
 |---|---|---|---|---|---|
 | ✅ | E16-T01 | Rejim keçidi və biznes naviqasiyası `parallel-ok` | mobile | p1 | S |
 | ✅ | E16-T02 | Skan → önizləmə → təhvil `parallel-ok` | mobile | p1 | L |
 | ✅ | E16-T03 | Əl ilə kod girişi `parallel-ok` | mobile | p1 | S |
-| ⬜ | E16-T04 | Bugünkü təhvillər və sürətli statistika `parallel-ok` | mobile | p2 | M |
+| ✅ | E16-T04 | Bugünkü təhvillər və sürətli statistika `parallel-ok` | mobile | p2 | M |
 | ⬜ | E16-T05 | Askıda girişi `parallel-ok` | mobile | p1 | M |
 
 ## E17 — Business portal (web)

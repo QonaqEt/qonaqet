@@ -6,9 +6,12 @@ import '../../../../core/di/app_scope.dart';
 import '../../../../core/navigation/app_paths.dart';
 import '../../../../core/widgets/async_view.dart';
 import '../../../../core/widgets/code_entry.dart';
+import '../../domain/entities/day_redemptions.dart';
 import '../../domain/entities/staff_business.dart';
+import '../../domain/repositories/business_mode_repository.dart';
 import '../providers/business_mode_store.dart';
 import '../widgets/business_switcher.dart';
+import '../widgets/quick_stats.dart';
 import 'redeem_page.dart';
 
 /// Biznes rejiminin ana ekranı (piştaxta): biznes seçicisi, təhvil girişi və qısa yollar.
@@ -84,13 +87,16 @@ class _BusinessHomePageState extends State<BusinessHomePage> {
             const SizedBox(height: 12),
             CodeEntry(
               scanner: context.get<CodeScanner>(),
-              onCode: (code, _) => context.push(
-                AppPaths.businessRedeem,
-                extra: RedeemRequest(businessId: business.id, code: code),
-              ),
+              onCode: (code, _) async {
+                await context.push(AppPaths.businessRedeem, extra: RedeemRequest(businessId: business.id, code: code));
+                _refreshStats();
+              },
             ),
             TextButton.icon(
-              onPressed: () => context.push(AppPaths.businessManualCode(business.id)),
+              onPressed: () async {
+                await context.push(AppPaths.businessManualCode(business.id));
+                _refreshStats();
+              },
               icon: const Icon(Icons.keyboard_outlined),
               label: const Text('Kodu əl ilə yaz və ya skanerlə oxut'),
             ),
@@ -98,5 +104,28 @@ class _BusinessHomePageState extends State<BusinessHomePage> {
         ),
       ),
     ),
+    SectionHeader(
+      'Bu gün',
+      action: 'Təhvillər',
+      onAction: () async {
+        await context.push(AppPaths.businessToday(business.id));
+        _refreshStats();
+      },
+    ),
+    AsyncView<DayRedemptions>(
+      key: ValueKey('stats-${business.id}-$_statsVersion'),
+      compact: true,
+      load: () => context.get<BusinessModeRepository>().today(business.id),
+      builder: (context, day, _) => QuickStats(day: day),
+    ),
   ];
+
+  /// Təhvildən sonra ana ekrana qayıdanda statistika yenilənir.
+  int _statsVersion = 0;
+
+  void _refreshStats() {
+    if (mounted) {
+      setState(() => _statsVersion++);
+    }
+  }
 }
