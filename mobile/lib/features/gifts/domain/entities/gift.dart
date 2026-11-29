@@ -138,3 +138,51 @@ final class SentGift {
   final bool canTakeLink;
   final bool canReissueLink;
 }
+
+/// Alıcının gördüyü hədiyyə (backend `PublicGiftDto`; `/g/:token` və "Alınanlar"). Göndərənin kimliyi yalnız `senderName`
+/// (anonimdirsə "Anonim dost").
+final class PublicGift {
+  const PublicGift({
+    required this.theme,
+    required this.senderName,
+    required this.recipientName,
+    required this.kind,
+    required this.scope,
+    required this.items,
+    required this.amountQepik,
+    required this.remainingQepik,
+    required this.status,
+    required this.deliveredAt,
+    required this.expiresAt,
+    required this.isRedeemable,
+    required this.isClaimedToAccount,
+    required this.businesses,
+    this.message,
+    this.codes,
+  });
+
+  final GiftTheme theme;
+  final String senderName;
+  final String recipientName;
+  final String? message;
+  final GiftKind kind;
+  final GiftScope scope;
+  final List<GiftLine> items;
+  final int amountQepik;
+  final int remainingQepik;
+  final GiftStatus status;
+  final DateTime deliveredAt;
+  final DateTime expiresAt;
+  final bool isRedeemable;
+  final bool isClaimedToAccount;
+  final GiftCodes? codes;
+  final List<GiftBusiness> businesses;
+}
+
+/// "Alınanlar" siyahısının elementi.
+final class ReceivedGift {
+  const ReceivedGift({required this.id, required this.gift});
+
+  final String id;
+  final PublicGift gift;
+}

@@ -50,7 +50,11 @@ class _EmailPageState extends State<EmailPage> {
     try {
       await context.get<AuthRepository>().sendCode(email);
       if (mounted) {
-        unawaited(context.push(Uri(path: '/auth/code', queryParameters: {'email': email}).toString()));
+        // `from` saxlanır ki, girişdən sonra açılan səhifəyə (məs. `/g/:token`) qayıdılsın.
+        final from = GoRouterState.of(context).uri.queryParameters['from'];
+        unawaited(
+          context.push(Uri(path: '/auth/code', queryParameters: {'email': email, 'from': ?from}).toString()),
+        );
       }
     } on ApiException catch (e) {
       setState(() => _error = e.userMessage);

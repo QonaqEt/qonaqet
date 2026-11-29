@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -145,7 +146,7 @@ void main() {
       child: QonaqetApp(config: AppConfig.dev(), session: session, push: registrar),
     ));
     await tester.pumpAndSettle();
-    expect(find.text('Hədiyyə məlumatı tezliklə burada olacaq.'), findsOneWidget, reason: 'terminated → /gifts/g1');
+    expect(find.widgetWithText(AppBar, 'Hədiyyə'), findsOneWidget, reason: 'terminated → /gifts/g1');
 
     push.foreground$.add(const PushMessage(title: 'Sizə hədiyyə gəldi 🎁', body: 'Leyla sizə hədiyyə göndərdi.', data: {'type': 'gift', 'giftId': 'g2'}));
     await tester.pumpAndSettle();
