@@ -51,6 +51,14 @@ class ProfilePage extends StatelessWidget {
           title: Text(user?.firstName ?? ''),
           subtitle: Text(user?.email ?? ''),
         ),
+        if (user?.hasBusinessRole ?? false)
+          ListTile(
+            key: const Key('business-mode'),
+            leading: const Icon(Icons.point_of_sale_outlined),
+            title: const Text('Biznes rejiminə keç'),
+            subtitle: const Text('Kod yoxla, təhvil ver, askıda əlavə et'),
+            onTap: () => context.go(AppPaths.businessMode),
+          ),
         const Divider(),
         const _LeaderboardSettingsTile(),
         const Divider(),
