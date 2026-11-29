@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -153,18 +154,25 @@ final class ApiClient {
     SessionTokens? session,
     String? idempotencyKey,
   ) async {
-    final request = http.Request(method, uri)
-      ..headers['Accept'] = 'application/json'
-      ..headers['Accept-Language'] = 'az';
+    final request = http.Request(method, uri);
+    if (body is MultipartBody) {
+      // Gövdə əl ilə qurulur (RFC 7578) ki, faylın Content-Type-ı əlavə paket olmadan getsin.
+      final boundary = 'qonaqet-${newIdempotencyKey()}';
+      request
+        ..headers['Content-Type'] = 'multipart/form-data; boundary=$boundary'
+        ..bodyBytes = body.encode(boundary);
+    } else if (body != null) {
+      request.headers['Content-Type'] = 'application/json; charset=utf-8';
+      request.body = jsonEncode(body);
+    }
+    request.headers
+      ..['Accept'] = 'application/json'
+      ..['Accept-Language'] = 'az';
     if (session != null) {
       request.headers['Authorization'] = 'Bearer ${session.accessToken}';
     }
     if (idempotencyKey != null) {
       request.headers['Idempotency-Key'] = idempotencyKey;
-    }
-    if (body != null) {
-      request.headers['Content-Type'] = 'application/json; charset=utf-8';
-      request.body = jsonEncode(body);
     }
     try {
       final streamed = await _http.send(request).timeout(timeout);
@@ -217,4 +225,44 @@ final class ApiClient {
   }
 
   void close() => _http.close();
+}
+
+/// `multipart/form-data` gövdəsi (məs. təsdiq sənədləri). Məzmun loglanmır.
+final class MultipartBody {
+  const MultipartBody({this.fields = const {}, this.files = const []});
+
+  final Map<String, String> fields;
+  final List<MultipartFilePart> files;
+
+  List<int> encode(String boundary) {
+    final out = BytesBuilder(copy: false);
+    void line(String text) => out.add(utf8.encode('$text\r\n'));
+    for (final MapEntry(:key, :value) in fields.entries) {
+      line('--$boundary');
+      line('Content-Disposition: form-data; name="${_quote(key)}"');
+      line('');
+      line(value);
+    }
+    for (final f in files) {
+      line('--$boundary');
+      line('Content-Disposition: form-data; name="${_quote(f.field)}"; filename="${_quote(f.filename)}"');
+      line('Content-Type: ${f.contentType}');
+      line('');
+      out.add(f.bytes);
+      line('');
+    }
+    line('--$boundary--');
+    return out.takeBytes();
+  }
+
+  static String _quote(String value) => value.replaceAll(RegExp(r'[\r\n"]'), '_');
+}
+
+final class MultipartFilePart {
+  const MultipartFilePart({required this.field, required this.filename, required this.contentType, required this.bytes});
+
+  final String field;
+  final String filename;
+  final String contentType;
+  final List<int> bytes;
 }
