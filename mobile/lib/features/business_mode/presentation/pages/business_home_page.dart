@@ -104,6 +104,16 @@ class _BusinessHomePageState extends State<BusinessHomePage> {
         ),
       ),
     ),
+    const SizedBox(height: 8),
+    Card(
+      child: ListTile(
+        leading: const Icon(Icons.coffee_outlined),
+        title: const Text('Askıda əlavə et'),
+        subtitle: const Text('Müştəri kassada başqası üçün ödəyib'),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.push(AppPaths.businessSuspended(business.id)),
+      ),
+    ),
     SectionHeader(
       'Bu gün',
       action: 'Təhvillər',

@@ -57,6 +57,10 @@ abstract final class AppPaths {
   static String businessToday(String businessId) =>
       Uri(path: '/biz/today', queryParameters: {'businessId': businessId}).toString();
 
+  /// Askıda girişi.
+  static String businessSuspended(String businessId) =>
+      Uri(path: '/biz/suspended', queryParameters: {'businessId': businessId}).toString();
+
   /// Əl ilə kod girişi (kamera işləmədikdə, klaviatura kimi yazan skaner).
   static String businessManualCode(String businessId) =>
       Uri(path: '/biz/code', queryParameters: {'businessId': businessId}).toString();

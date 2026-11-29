@@ -3,6 +3,7 @@ import '../../../../core/network/json.dart';
 import '../../domain/entities/day_redemptions.dart';
 import '../../domain/entities/redemption.dart';
 import '../../domain/entities/staff_business.dart';
+import '../../domain/entities/suspended_entry.dart';
 import '../../domain/repositories/business_mode_repository.dart';
 
 final class ApiBusinessModeRepository implements BusinessModeRepository {
@@ -75,6 +76,56 @@ final class ApiBusinessModeRepository implements BusinessModeRepository {
       ),
     );
   }
+
+  @override
+  Future<List<CounterCatalogItem>> catalog(String businessId) async => asItems(
+    await _api.get('business/${Uri.encodeComponent(businessId)}/catalog'),
+    (j) => CounterCatalogItem(
+      id: j.str('id'),
+      title: j.str('title'),
+      priceQepik: j.intOrNull('priceQepik') ?? 0,
+      isActive: j.flag('isActive', fallback: true),
+      group: j.strOrNull('group'),
+    ),
+  );
+
+  @override
+  Future<List<SuspendedOffer>> suspendedOffers(String businessId) async {
+    final all = await _api.get('business/${Uri.encodeComponent(businessId)}/offers');
+    return [
+      for (final j in asItems(all, (j) => j))
+        if (j.strOrNull('type') == 'Suspended') _offer(j),
+    ];
+  }
+
+  @override
+  Future<SuspendedOffer> addSuspended(String businessId, SuspendedEntry entry) async => _offer(
+    asJson(
+      await _api.post(
+        'business/${Uri.encodeComponent(businessId)}/offers/suspended',
+        body: {
+          'categoryId': entry.categoryId,
+          'title': entry.title,
+          'catalogItemId': entry.catalogItemId,
+          'quantity': entry.quantity,
+          'donorDisplay': enumWire(entry.donorDisplay),
+          'donorName': entry.donorName,
+          'donorEmail': entry.donorEmail,
+        },
+      ),
+    ),
+  );
+
+  static SuspendedOffer _offer(Json j) => SuspendedOffer(
+    id: j.str('id'),
+    title: j.str('title'),
+    categoryLabel: j.strOrNull('categoryLabel') ?? '',
+    totalQuantity: j.intOrNull('totalQuantity') ?? 0,
+    remaining: j.intOrNull('remaining') ?? 0,
+    donorDisplay: j.enumValue('donorDisplay', DonorDisplayMode.values, DonorDisplayMode.anonymous),
+    donorName: j.strOrNull('donorName'),
+    createdAt: j.date('createdAt'),
+  );
 
   static RedemptionPreview _preview(Json j) {
     final gift = j.objOrNull('gift');
