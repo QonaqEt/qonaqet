@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/errors/api_exception.dart';
 import '../../../../core/widgets/async_view.dart';
+import 'redemption_errors.dart';
 
 /// Təhvil/önizləmə xətası: backend-in Azərbaycan dilində mesajı və sabit xəta kodu (məs. `already_redeemed`), ki işçi müştəriyə
 /// və ya dəstəyə dəqiq desin.
@@ -32,6 +33,10 @@ class RedemptionErrorView extends StatelessWidget {
             child: Text(errorMessage(error), textAlign: TextAlign.center, style: theme.textTheme.titleMedium),
           ),
           if (code != null) ...[
+            if (redemptionErrorHint(code) case final hint?) ...[
+              const SizedBox(height: 8),
+              Text(hint, key: const Key('error-hint'), textAlign: TextAlign.center, style: theme.textTheme.bodyMedium),
+            ],
             const SizedBox(height: 4),
             Text('Xəta kodu: $code', key: const Key('error-code'), textAlign: TextAlign.center, style: theme.textTheme.bodySmall),
           ],

@@ -11,6 +11,7 @@ import '../features/auth/presentation/providers/session_store.dart';
 import '../features/business/presentation/pages/business_apply_page.dart';
 import '../features/business/presentation/pages/business_page.dart';
 import '../features/business_mode/presentation/pages/business_home_page.dart';
+import '../features/business_mode/presentation/pages/manual_code_page.dart';
 import '../features/business_mode/presentation/pages/redeem_page.dart';
 import '../features/discover/presentation/pages/discover_page.dart';
 import '../features/gifts/presentation/pages/gift_details_page.dart';
@@ -195,6 +196,13 @@ GoRouter createRouter(SessionStore session, {String initialLocation = Routes.hom
         GoRoute(path: AppPaths.leaderboard, builder: (_, _) => const LeaderboardPage()),
         GoRoute(path: AppPaths.plus, builder: (_, _) => const PlusPage()),
         GoRoute(path: AppPaths.businessMode, builder: (_, _) => const BusinessHomePage()),
+        GoRoute(
+          path: '/biz/code',
+          builder: (_, state) => switch (state.uri.queryParameters['businessId']) {
+            final String id when id.isNotEmpty => ManualCodePage(businessId: id),
+            _ => const NotFoundPage(),
+          },
+        ),
         GoRoute(
           path: AppPaths.businessRedeem,
           builder: (_, state) => switch (state.extra) {
