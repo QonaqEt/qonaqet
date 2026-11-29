@@ -59,3 +59,18 @@ Yerləşmə tətbiqin öz kanalı ilə (`az.qonaqet/location`, paket yoxdur); ic
 ## Deep link-lər
 
 `{PublicBaseUrl}/g/:token` → tətbiqdə `/g/:token`. Host-lar və `.well-known` şablonları: [deep-links/](deep-links/README.md).
+
+## Biznes rejimi (E16)
+
+Biznes rolu (`BusinessOwner` / `BusinessStaff`) olan istifadəçi profildə **"Biznes rejiminə keç"** görür (`/biz`; digərləri guard ilə
+profilə qaytarılır). Şəbəkə sahibi AppBar-dan biznesi seçir.
+
+- **Təhvil:** QR skanı (`code_scanner` plugin-i) və ya kod → önizləmə → təhvil. Seçim default olaraq bütün qalıqdır (adi təhvil =
+  skan + bir toxunuş); məhsulda sətir-sətir miqdar, vauçerdə məbləğ azaldıla bilər (qismən təhvil). Kod yalnız body-də və route
+  `extra`-da gedir, URL-də yox.
+- **Əl ilə kod:** `/biz/code` — kamera işləmədikdə və klaviatura kimi yazan USB/Bluetooth skanerlə; xətalar sabit kodla
+  (`already_redeemed`, `gift_expired`, ...) və izahla göstərilir.
+- **Bu gün:** `GET business/{id}/redemptions` — say, dəyər və mənbəyə görə qruplanmış siyahı.
+- **Askıda:** `/biz/suspended` — məhsul, say, kateqoriya (yalnız `Public`), adlı/anonim donor.
+
+İşçi heç vaxt alıcının, göndərənin və ya ianəçinin şəxsi məlumatını görmür; həssas kateqoriyanın adı göstərilmir.
