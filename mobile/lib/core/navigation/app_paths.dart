@@ -53,6 +53,10 @@ abstract final class AppPaths {
   /// Önizləmə → təhvil; `extra` = `RedeemRequest` (kod URL-ə düşmür).
   static const businessRedeem = '/biz/redeem';
 
+  /// Bugünkü təhvillər və statistika.
+  static String businessToday(String businessId) =>
+      Uri(path: '/biz/today', queryParameters: {'businessId': businessId}).toString();
+
   /// Əl ilə kod girişi (kamera işləmədikdə, klaviatura kimi yazan skaner).
   static String businessManualCode(String businessId) =>
       Uri(path: '/biz/code', queryParameters: {'businessId': businessId}).toString();

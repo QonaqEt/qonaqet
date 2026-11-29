@@ -4,6 +4,7 @@ using Qonaqet.Application.Features.Businesses.Commands.AddStaff;
 using Qonaqet.Application.Features.Businesses.Commands.ChangeBusinessSettings;
 using Qonaqet.Application.Features.Businesses.Commands.RemoveStaff;
 using Qonaqet.Application.Features.Businesses.Queries.GetMyBusiness;
+using Qonaqet.Application.Features.Businesses.Queries.ListBusinessRedemptions;
 using Qonaqet.Application.Features.Businesses.Queries.ListStaff;
 using Qonaqet.Application.Features.Catalog.Commands.CreateCatalogItem;
 using Qonaqet.Application.Features.Catalog.Commands.DeleteCatalogItem;
@@ -55,6 +56,11 @@ public sealed class BusinessPanelController(ISender sender) : ControllerBase
     [HttpDelete("staff/{userId:guid}")]
     public async Task<IActionResult> RemoveStaff(Guid businessId, Guid userId, [FromQuery] string? reason, CancellationToken cancellationToken) =>
         (await sender.Send(new RemoveStaffCommand(BusinessId.From(businessId), userId, reason), cancellationToken)).ToActionResult();
+
+    /// <summary>Bir Bakı günündəki təhvillər (default bu gün) və mənbəyə görə say/dəyər; sahib və işçi.</summary>
+    [HttpGet("redemptions")]
+    public async Task<IActionResult> Redemptions(Guid businessId, [FromQuery] DateOnly? date, CancellationToken cancellationToken) =>
+        (await sender.Send(new ListBusinessRedemptionsQuery(BusinessId.From(businessId), date), cancellationToken)).ToActionResult();
 
     /// <summary>Balans (ledger-dən) və yazılar; yalnız sahib.</summary>
     [HttpGet("ledger")]

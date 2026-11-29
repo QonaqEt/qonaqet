@@ -1,5 +1,6 @@
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/json.dart';
+import '../../domain/entities/day_redemptions.dart';
 import '../../domain/entities/redemption.dart';
 import '../../domain/entities/staff_business.dart';
 import '../../domain/repositories/business_mode_repository.dart';
@@ -44,6 +45,34 @@ final class ApiBusinessModeRepository implements BusinessModeRepository {
     };
     return _preview(
       asJson(await _api.post('business/${Uri.encodeComponent(businessId)}/redeem', body: body, idempotencyKey: idempotencyKey)),
+    );
+  }
+
+  @override
+  Future<DayRedemptions> today(String businessId) async {
+    final j = asJson(await _api.get('business/${Uri.encodeComponent(businessId)}/redemptions'));
+    RedemptionSource source(Json x) => x.enumValue('source', RedemptionSource.values, RedemptionSource.gift);
+    return DayRedemptions(
+      date: j.strOrNull('date') ?? '',
+      count: j.intOrNull('count') ?? 0,
+      valueQepik: j.intOrNull('valueQepik') ?? 0,
+      truncated: j.flag('truncated'),
+      totals: j.list(
+        'totals',
+        (t) => SourceTotal(source: source(t), count: t.intOrNull('count') ?? 0, valueQepik: t.intOrNull('valueQepik') ?? 0),
+      ),
+      items: j.list(
+        'items',
+        (i) => DayRedemption(
+          id: i.str('id'),
+          source: source(i),
+          title: i.str('title'),
+          valueQepik: i.intOrNull('valueQepik') ?? 0,
+          isReversal: i.flag('isReversal'),
+          byMe: i.flag('byMe'),
+          at: i.date('at'),
+        ),
+      ),
     );
   }
 
