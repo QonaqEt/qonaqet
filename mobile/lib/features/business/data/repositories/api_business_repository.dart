@@ -30,4 +30,25 @@ final class ApiBusinessRepository implements BusinessRepository {
   @override
   Future<BusinessPage> page(String idOrSlug) async =>
       BusinessDtos.page(asJson(await _api.get('businesses/${Uri.encodeComponent(idOrSlug)}', auth: false)));
+
+  static const _days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+  @override
+  Future<void> apply(BusinessApplication a) => _api.post(
+    'businesses/apply',
+    body: {
+      'name': a.name.trim(),
+      'type': enumWire(a.type),
+      'voen': a.voen.trim(),
+      'address': a.address.trim(),
+      'latitude': a.latitude,
+      'longitude': a.longitude,
+      'phone': a.phone,
+      'email': a.email.trim(),
+      'iban': a.iban,
+      'workingHours': [
+        for (final h in a.workingHours) {'day': _days[h.day % 7], 'opens': h.opens, 'closes': h.closes},
+      ],
+    },
+  );
 }

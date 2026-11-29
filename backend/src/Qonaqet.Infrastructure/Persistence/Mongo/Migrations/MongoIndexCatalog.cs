@@ -125,6 +125,8 @@ public static class MongoIndexCatalog
             Query("refreshTokens", ("tokenHash", 1)),
             Query("refreshTokens", ("userId", 1), ("revokedAt", 1)),
             Query("files", ("ownerType", 1), ("ownerId", 1)),
+            Query("reports", ("reporterUserId", 1), ("createdAt", 1)),
+            Query("reports", ("status", 1), ("createdAt", 1)),
 
             // Outbox relay-in növbəsi (append-only, isDeleted yoxdur → partial deyil).
             new(Messaging.Outbox.MongoOutbox.CollectionName, "ix_outboxMessages_processedAt_occurredAt",

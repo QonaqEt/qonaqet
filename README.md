@@ -244,6 +244,15 @@ Flutter, `mobile/` — quraşdırma, flavor-lar, push və deep link-lər: **[`mo
 - **Auth və routing:** email → 6 rəqəmli kod → ad; `go_router` guard-ları; FCM push (token qeydiyyatı, ön/fon/bağlı rejim),
   App Links / Universal Links `{PublicBaseUrl}/g/:token`; QR server matrisindən `CustomPainter` ilə, parlaqlıq artımı ilə.
 
+### Mobil istifadəçi funksiyaları (E15)
+
+- **Ana səhifə, Kəşf et (siyahı + xəritə), biznes səhifəsi** ("Hədiyyə et", "İsmarla", "Hovuzdan al", "Şikayət et").
+- **Hədiyyə et:** 6 addım (nə → kimə → tema/mesaj → nə vaxt → istifadə olunmasa → xülasə), Payriff ödənişi, paylaşım vərəqi.
+- **Hədiyyələrim:** alınanlar (QR + qısa kod, qalıq, xəritə, müddət), göndərilənlər (status, ləğv, linki yenidən ver).
+- **Sosial:** "Ismarla" (adlı/anonim), claim-lər (30 dəq sayğac, QR), ianə cəmləri; **Status:** sihirbaz tam kateqoriya konfiqurasiyasından.
+- **Reytinq** (lövhələr, "Sizin yeriniz", səviyyə, nişanlar, təhvildən sonra xal push-u), **QONAQET Plus**, **Profil**
+  (reytinq opt-in + ləqəb, biznes müraciəti, hesabın silinməsi).
+
 ## Vəziyyət
 
 Backend təməli (E01), hesab/giriş (E02: OTP, JWT + refresh rotasiyası, rollar, profil, FCM token-ləri, bloklama) və
@@ -259,7 +268,8 @@ reytinq (E11: təhvildə xal, anti-gaming, Postgres aqreqatları + Valkey, lövh
 QONAQET Plus (E12: brendlər, kuponlar, atomik kod açılışı, brend yoxlaması, demo seed) və
 inteqrasiya platforması (E13: Partner API host-u, client credentials + scope-lar, kod/təhvil/geri alma, kataloq sinxronu, issuer hədiyyələri +
 partnyor balansı, webhook-lar, sandbox, OpenAPI + təlimat, sahibin öz client-ləri) və
-mobil özül (E14: flavor-lar, arxitektura + DI, token theme, ApiClient, öz plugin-lər, auth + routing, push + deep link-lər, QR) hazırdır.
+mobil özül (E14: flavor-lar, arxitektura + DI, token theme, ApiClient, öz plugin-lər, auth + routing, push + deep link-lər, QR) və
+mobil istifadəçi funksiyaları (E15: kəşf, hədiyyə axını + ödəniş, hədiyyələrim, ismarla + claim-lər, status sihirbazı, reytinq, Plus, profil) hazırdır.
 İş `docs/epics/*.md`-də izlənir; ümumi görünüş **[`docs/BOARD.md`](docs/BOARD.md)**. Hər PR bir task-a aiddir (`Task: Exx-Tnn`),
 hər developer eyni anda bir epic saxlayır (`scripts/epic.py status`).
 

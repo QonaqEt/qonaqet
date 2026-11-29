@@ -1,4 +1,5 @@
 import '../entities/leaderboard.dart';
+import '../entities/leaderboard_settings.dart';
 import '../entities/my_score.dart';
 
 abstract interface class LeaderboardRepository {
@@ -7,4 +8,9 @@ abstract interface class LeaderboardRepository {
 
   /// Səviyyə, dövr xalları, nişanlar və tarixçə.
   Future<MyScore> myScore();
+
+  Future<LeaderboardSettings> settings();
+
+  /// [removeNickname] ləqəbi silir (ad + baş hərf göstərilir).
+  Future<LeaderboardSettings> updateSettings({bool? optIn, String? nickname, bool removeNickname = false});
 }

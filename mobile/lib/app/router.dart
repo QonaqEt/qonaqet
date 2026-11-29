@@ -8,6 +8,7 @@ import '../features/auth/presentation/pages/code_page.dart';
 import '../features/auth/presentation/pages/email_page.dart';
 import '../features/auth/presentation/pages/name_page.dart';
 import '../features/auth/presentation/providers/session_store.dart';
+import '../features/business/presentation/pages/business_apply_page.dart';
 import '../features/business/presentation/pages/business_page.dart';
 import '../features/discover/presentation/pages/discover_page.dart';
 import '../features/gifts/presentation/pages/gift_details_page.dart';
@@ -17,8 +18,11 @@ import '../features/gifts/presentation/pages/gift_sent_page.dart';
 import '../features/gifts/presentation/pages/my_gifts_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
 import '../features/leaderboard/presentation/pages/leaderboard_page.dart';
+import '../features/moderation/domain/entities/report.dart';
+import '../features/moderation/presentation/pages/report_page.dart';
 import '../features/payments/domain/entities/payment.dart';
 import '../features/payments/presentation/pages/payment_page.dart';
+import '../features/plus/presentation/pages/plus_page.dart';
 import '../features/profile/presentation/pages/profile_page.dart';
 import '../features/social/presentation/pages/claim_page.dart';
 import '../features/social/presentation/pages/claims_page.dart';
@@ -26,7 +30,6 @@ import '../features/social/presentation/pages/offers_page.dart';
 import '../features/social/presentation/pages/treat_page.dart';
 import '../features/verification/presentation/pages/status_page.dart';
 import '../features/verification/presentation/pages/verification_wizard_page.dart';
-import 'pages/coming_soon_page.dart';
 import 'pages/not_found_page.dart';
 import 'pages/splash_page.dart';
 import 'shell.dart';
@@ -181,16 +184,26 @@ GoRouter createRouter(SessionStore session, {String initialLocation = Routes.hom
           ],
         ),
         GoRoute(path: AppPaths.leaderboard, builder: (_, _) => const LeaderboardPage()),
-        for (final (path, title) in _comingSoon) GoRoute(path: path, builder: (_, _) => ComingSoonPage(title: title)),
+        GoRoute(path: AppPaths.plus, builder: (_, _) => const PlusPage()),
+        GoRoute(path: AppPaths.businessApply, builder: (context, _) => BusinessApplyPage(email: _user(context)?.email)),
+        GoRoute(
+          path: '/report',
+          builder: (_, state) {
+            final q = state.uri.queryParameters;
+            final type = switch (q['targetType']) {
+              'business' => ReportTargetType.business,
+              'user' => ReportTargetType.user,
+              _ => null,
+            };
+            final id = q['targetId'];
+            if (type == null || id == null || id.isEmpty) return const NotFoundPage();
+            return ReportPage(targetType: type, targetId: id, targetName: q['name']);
+          },
+        ),
       ],
       errorBuilder: (_, _) => const NotFoundPage(),
     );
 
 /// Sessiya dəyişəndə səhifə yenidən qurulsun deyə `NotifierScope.of` (feature-lər SessionStore-u import etmir).
 CurrentUser? _user(BuildContext context) => NotifierScope.of<SessionStore>(context).user;
-
-/// Növbəti E15 task-larında dolan ekranlar.
-const _comingSoon = [
-  (AppPaths.plus, 'QONAQET Plus'),
-];
 

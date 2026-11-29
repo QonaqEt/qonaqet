@@ -22,12 +22,12 @@ Mənbə: `docs/epics/Exx.md`. Dəyişmək üçün: `scripts/epic.py claim|releas
 | [E12](epics/E12.md) | QONAQET Plus | ✅ done | @zahid2000 | 4/4 | — |
 | [E13](epics/E13.md) | Integration platform | ✅ done | @zahid2000 | 12/12 | — |
 | [E14](epics/E14.md) | Mobile foundation | ✅ done | @Tapdiq49 | 10/10 | — |
-| [E15](epics/E15.md) | Mobile user features | 🔄 in-progress | @Tapdiq49 | 9/10 | — |
+| [E15](epics/E15.md) | Mobile user features | ✅ done | @Tapdiq49 | 10/10 | — |
 | [E16](epics/E16.md) | Mobile business mode | ⬜ todo · 🟢 götürülə bilər | — | 0/5 | — |
 | [E17](epics/E17.md) | Business portal (web) | ⬜ todo · 🟢 götürülə bilər | — | 0/9 | — |
 | [E18](epics/E18.md) | Admin & corporate portal (web) | ⬜ todo · 🟢 götürülə bilər | — | 0/6 | — |
 | [E19](epics/E19.md) | Landing website (web) | ⬜ todo · 🟢 götürülə bilər | — | 0/11 | — |
-| [E20](epics/E20.md) | Production readiness | ⬜ todo | — | 0/7 | E15, E16, E17, E18, E19 |
+| [E20](epics/E20.md) | Production readiness | ⬜ todo | — | 0/7 | E16, E17, E18, E19 |
 
 ## Hazırda işlənən task-lar
 
@@ -272,7 +272,7 @@ Yoxdur.
 
 ## E15 — Mobile user features
 
-🔄 in-progress · @Tapdiq49 · 9/10 task
+✅ done · @Tapdiq49 · 10/10 task
 
 | | Task | Ad | Area | Priority | Size |
 |---|---|---|---|---|---|
@@ -285,7 +285,7 @@ Yoxdur.
 | ✅ | E15-T07 | Sosial: Ismarla və claim-lərim `parallel-ok` | mobile | p0 | L |
 | ✅ | E15-T08 | Status: dinamik təsdiq sihirbazı `parallel-ok` | mobile | p0 | L |
 | ✅ | E15-T09 | Reytinq ekranı `parallel-ok` | mobile | p1 | M |
-| ⬜ | E15-T10 | QONAQET Plus və profil `parallel-ok` | mobile | p2 | M |
+| ✅ | E15-T10 | QONAQET Plus və profil `parallel-ok` | mobile | p2 | M |
 
 ## E16 — Mobile business mode
 
