@@ -104,6 +104,7 @@ void main() {
 
   test('pushRoute: gift → /gifts/:id, link yalnız tətbiqdaxili yol', () {
     expect(pushRoute({'type': 'gift', 'giftId': 'g1'}), '/gifts/g1');
+    expect(pushRoute({'type': 'score'}), '/reytinq');
     expect(pushRoute({'link': '/g/abc'}), '/g/abc');
     expect(pushRoute({'link': '//evil.example/x'}), isNull);
     expect(pushRoute({'link': 'https://evil.example'}), isNull);

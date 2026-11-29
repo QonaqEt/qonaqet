@@ -64,6 +64,8 @@ String? pushRoute(Map<String, String> data) {
   }
   return switch (data['type']) {
     'gift' when (data['giftId'] ?? '').isNotEmpty => '/gifts/${Uri.encodeComponent(data['giftId']!)}',
+    // Təhvildən sonra qazanılan xal (backend `ScoreConsumer`).
+    'score' => '/reytinq',
     _ => null,
   };
 }

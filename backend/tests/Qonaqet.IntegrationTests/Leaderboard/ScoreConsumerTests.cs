@@ -43,6 +43,33 @@ public sealed class ScoreConsumerTests(PaymentsFixture fixture)
     }
 
     [Fact]
+    public async Task Sender_gets_one_points_push_after_commit_and_none_on_redelivery()
+    {
+        fixture.SkipIfUnavailable();
+        var push = new Gifts.RecordingPushSender();
+        await using var host = await fixture.HostAsync(configure: s => s.AddSingleton<Application.Abstractions.Services.IPushSender>(push));
+        var login = await host.LoginAsync("score-push@example.az");
+        using (await host.SendAsync(HttpMethod.Post, "/api/v1/me/fcm-token", Access(login), new { token = "score-device" }))
+        {
+        }
+
+        var message = Message(GiftRedeemed(GiftKind.Items, 9_00, units: 3, UserId(login), corporateId: null));
+        var consumer = new ScoreConsumer(
+            Options.Create(new LeaderboardOptions()), new InMemoryLeaderboardStore(), host.Services.GetRequiredService<IServiceScopeFactory>());
+
+        await using (var scope = host.Services.CreateAsyncScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<QonaqetDbContext>();
+            Assert.True(await new InboxProcessor(context).ProcessAsync(consumer, message, host.Clock.UtcNow, Ct));
+            Assert.False(await new InboxProcessor(context).ProcessAsync(consumer, message, host.Clock.UtcNow, Ct));
+        }
+
+        Assert.Equal(["+3 xal 🎉"], push.TitlesFor("score-device"));
+        var sent = Assert.Single(push.Sent);
+        Assert.Equal("score", sent.Message.Data!["type"]);
+    }
+
+    [Fact]
     public async Task Partially_redeemed_corporate_gift_scores_the_company_once()
     {
         fixture.SkipIfUnavailable();
