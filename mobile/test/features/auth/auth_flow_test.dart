@@ -131,6 +131,8 @@ void main() {
 
     await tester.tap(find.text('Profil'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Çıxış'), 150, scrollable: find.byType(Scrollable).last);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Çıxış'));
     await tester.pumpAndSettle();
     expect(find.text('Xoş gəldin!'), findsOneWidget);

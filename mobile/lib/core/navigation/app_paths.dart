@@ -44,6 +44,15 @@ abstract final class AppPaths {
   static String verification(String categoryId) => '/status/${Uri.encodeComponent(categoryId)}';
   static const plus = '/plus';
 
+  /// Biznes müraciəti forması.
+  static const businessApply = '/business/apply';
+
+  /// "Şikayət et" — [targetType] `business` və ya `user`.
+  static String report({required String targetType, required String targetId, String? name}) => Uri(
+    path: '/report',
+    queryParameters: _q({'targetType': targetType, 'targetId': targetId, 'name': name}),
+  ).toString();
+
   static Map<String, String>? _q(Map<String, String?> values) {
     final map = {
       for (final e in values.entries)

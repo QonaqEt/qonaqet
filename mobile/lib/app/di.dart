@@ -20,8 +20,14 @@ import '../features/gifts/data/repositories/api_gift_repository.dart';
 import '../features/gifts/domain/repositories/gift_repository.dart';
 import '../features/leaderboard/data/repositories/api_leaderboard_repository.dart';
 import '../features/leaderboard/domain/repositories/leaderboard_repository.dart';
+import '../features/moderation/data/repositories/api_report_repository.dart';
+import '../features/moderation/domain/repositories/report_repository.dart';
 import '../features/payments/data/repositories/api_payment_repository.dart';
 import '../features/payments/domain/repositories/payment_repository.dart';
+import '../features/plus/data/repositories/api_plus_repository.dart';
+import '../features/plus/domain/repositories/plus_repository.dart';
+import '../features/profile/data/repositories/api_profile_repository.dart';
+import '../features/profile/domain/repositories/profile_repository.dart';
 import '../features/social/data/repositories/api_social_repository.dart';
 import '../features/social/domain/repositories/social_repository.dart';
 import '../features/verification/data/repositories/api_category_repository.dart';
@@ -64,6 +70,9 @@ ServiceLocator configureDependencies(
     ..registerLazySingleton<BusinessRepository>(() => ApiBusinessRepository(sl.get<ApiClient>()))
     ..registerLazySingleton<SocialRepository>(() => ApiSocialRepository(sl.get<ApiClient>()))
     ..registerLazySingleton<LeaderboardRepository>(() => ApiLeaderboardRepository(sl.get<ApiClient>()))
+    ..registerLazySingleton<PlusRepository>(() => ApiPlusRepository(sl.get<ApiClient>()))
+    ..registerLazySingleton<ReportRepository>(() => ApiReportRepository(sl.get<ApiClient>()))
+    ..registerLazySingleton<ProfileRepository>(() => ApiProfileRepository(sl.get<ApiClient>()))
     ..registerLazySingleton<AuthRepository>(() => ApiAuthRepository(sl.get<ApiClient>(), sl.get<TokenStorage>()))
     ..registerLazySingleton<SessionStore>(() {
       final session = SessionStore(sl.get<AuthRepository>());

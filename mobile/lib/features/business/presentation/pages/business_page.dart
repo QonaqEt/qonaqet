@@ -142,6 +142,14 @@ class _BusinessView extends StatelessWidget {
           SectionHeader(name),
           for (final item in items) CatalogTile(item: item),
         ],
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+          child: TextButton.icon(
+            icon: const Icon(Icons.flag_outlined),
+            label: const Text('Şikayət et'),
+            onPressed: () => context.push(AppPaths.report(targetType: 'business', targetId: b.id, name: b.name)),
+          ),
+        ),
       ],
     );
   }
