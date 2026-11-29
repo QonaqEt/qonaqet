@@ -16,6 +16,9 @@ import '../features/auth/domain/repositories/auth_repository.dart';
 import '../features/auth/presentation/providers/session_store.dart';
 import '../features/business/data/repositories/api_business_repository.dart';
 import '../features/business/domain/repositories/business_repository.dart';
+import '../features/business_mode/data/repositories/api_business_mode_repository.dart';
+import '../features/business_mode/domain/repositories/business_mode_repository.dart';
+import '../features/business_mode/presentation/providers/business_mode_store.dart';
 import '../features/gifts/data/repositories/api_gift_repository.dart';
 import '../features/gifts/domain/repositories/gift_repository.dart';
 import '../features/leaderboard/data/repositories/api_leaderboard_repository.dart';
@@ -73,13 +76,21 @@ ServiceLocator configureDependencies(
     ..registerLazySingleton<PlusRepository>(() => ApiPlusRepository(sl.get<ApiClient>()))
     ..registerLazySingleton<ReportRepository>(() => ApiReportRepository(sl.get<ApiClient>()))
     ..registerLazySingleton<ProfileRepository>(() => ApiProfileRepository(sl.get<ApiClient>()))
+    ..registerLazySingleton<BusinessModeRepository>(() => ApiBusinessModeRepository(sl.get<ApiClient>()))
     ..registerLazySingleton<AuthRepository>(() => ApiAuthRepository(sl.get<ApiClient>(), sl.get<TokenStorage>()))
     ..registerLazySingleton<SessionStore>(() {
       final session = SessionStore(sl.get<AuthRepository>());
       // Refresh alınmayanda (token ləğv/bitib) login-ə qayıt.
       sl.get<ApiClient>().onSessionExpired = session.expired;
+      // Başqa hesabla girişdə əvvəlki biznes seçimi qalmasın.
+      session.addListener(() {
+        if (session.status != SessionStatus.signedIn && sl.isRegistered<BusinessModeStore>()) {
+          sl.get<BusinessModeStore>().reset();
+        }
+      });
       return session;
     })
+    ..registerLazySingleton<BusinessModeStore>(() => BusinessModeStore(sl.get<BusinessModeRepository>()))
     // Firebase konfiqurasiyası --dart-define ilə verilməyibsə push söndürülür (E14-T09).
     ..registerSingleton<PushMessaging>(push ?? FirebasePushMessaging(firebaseOptionsFromEnvironment(defaultTargetPlatform)))
     ..registerLazySingleton<PushRegistrar>(

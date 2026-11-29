@@ -47,6 +47,9 @@ abstract final class AppPaths {
   /// Biznes müraciəti forması.
   static const businessApply = '/business/apply';
 
+  /// Biznes rejimi (piştaxta) — yalnız biznes rollarında açılır.
+  static const businessMode = '/biz';
+
   /// "Şikayət et" — [targetType] `business` və ya `user`.
   static String report({required String targetType, required String targetId, String? name}) => Uri(
     path: '/report',

@@ -1,0 +1,74 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../core/di/app_scope.dart';
+import '../../../../core/navigation/app_paths.dart';
+import '../../../../core/widgets/async_view.dart';
+import '../../domain/entities/staff_business.dart';
+import '../providers/business_mode_store.dart';
+import '../widgets/business_switcher.dart';
+
+/// Biznes rejiminin ana ekranı (piştaxta): biznes seçicisi, təhvil girişi və qısa yollar.
+/// İstifadəçi rejiminə qayıtmaq üçün AppBar-da düymə var.
+class BusinessHomePage extends StatefulWidget {
+  const BusinessHomePage({super.key});
+
+  @override
+  State<BusinessHomePage> createState() => _BusinessHomePageState();
+}
+
+class _BusinessHomePageState extends State<BusinessHomePage> {
+  late final BusinessModeStore _store = context.get<BusinessModeStore>();
+
+  @override
+  void initState() {
+    super.initState();
+    _store.load();
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _store,
+    builder: (context, _) => Scaffold(
+      appBar: AppBar(
+        title: BusinessSwitcher(store: _store),
+        actions: [
+          IconButton(
+            tooltip: 'İstifadəçi rejimi',
+            icon: const Icon(Icons.person_outline),
+            onPressed: () => context.go(AppPaths.profile),
+          ),
+        ],
+      ),
+      body: _body(context),
+    ),
+  );
+
+  Widget _body(BuildContext context) {
+    if (_store.error case final error? when _store.businesses == null) {
+      return ErrorRetry(message: errorMessage(error), onRetry: () => _store.load(force: true));
+    }
+    final businesses = _store.businesses;
+    if (businesses == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    final business = _store.selected;
+    if (business == null) {
+      return ListView(
+        children: const [EmptyNote('Aktiv biznesiniz yoxdur. Müraciətiniz təsdiqləndikdən sonra biznes rejimi açılacaq.')],
+      );
+    }
+    return RefreshIndicator(
+      onRefresh: () => _store.load(force: true),
+      child: ListView(
+        key: ValueKey(business.id),
+        padding: const EdgeInsets.all(16),
+        children: _sections(context, business),
+      ),
+    );
+  }
+
+  List<Widget> _sections(BuildContext context, StaffBusiness business) => [
+    Text(BusinessSwitcher.roleLabel(business.role), style: Theme.of(context).textTheme.labelLarge),
+  ];
+}

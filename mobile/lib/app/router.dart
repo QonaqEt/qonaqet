@@ -10,6 +10,7 @@ import '../features/auth/presentation/pages/name_page.dart';
 import '../features/auth/presentation/providers/session_store.dart';
 import '../features/business/presentation/pages/business_apply_page.dart';
 import '../features/business/presentation/pages/business_page.dart';
+import '../features/business_mode/presentation/pages/business_home_page.dart';
 import '../features/discover/presentation/pages/discover_page.dart';
 import '../features/gifts/presentation/pages/gift_details_page.dart';
 import '../features/gifts/presentation/pages/gift_flow_page.dart';
@@ -56,7 +57,8 @@ abstract final class Routes {
 /// - girişsiz: yalnız `/auth/email`, `/auth/code` və public yollar; qalanı email-ə (sonra geri qayıtmaq üçün `from`)
 /// - ad addımı qalıbsa: yalnız `/auth/name`
 /// - daxil olubsa: auth/splash ekranları `from`-a və ya ana səhifəyə
-String? authRedirect(SessionStatus status, Uri location) {
+/// - biznes rejimi (`/biz`) yalnız [hasBusinessRole] olanda; qalanları profilə
+String? authRedirect(SessionStatus status, Uri location, {bool hasBusinessRole = false}) {
   final path = location.path;
   final isPublic = Routes.publicPrefixes.any(path.startsWith);
   final isAuth = path == Routes.authEmail || path == Routes.authCode;
@@ -78,9 +80,14 @@ String? authRedirect(SessionStatus status, Uri location) {
         final from = location.queryParameters['from'];
         return from != null && from.startsWith('/') && !from.startsWith('/auth') ? from : Routes.home;
       }
+      if (_isBusinessMode(path) && !hasBusinessRole) {
+        return AppPaths.profile;
+      }
       return null;
   }
 }
+
+bool _isBusinessMode(String path) => path == AppPaths.businessMode || path.startsWith('${AppPaths.businessMode}/');
 
 Map<String, String>? _from(Uri location) {
   final existing = location.queryParameters['from'];
@@ -94,7 +101,8 @@ Map<String, String>? _from(Uri location) {
 GoRouter createRouter(SessionStore session, {String initialLocation = Routes.home}) => GoRouter(
       initialLocation: initialLocation,
       refreshListenable: session,
-      redirect: (context, state) => authRedirect(session.status, state.uri),
+      redirect: (context, state) =>
+          authRedirect(session.status, state.uri, hasBusinessRole: session.user?.hasBusinessRole ?? false),
       routes: [
         GoRoute(path: Routes.splash, builder: (_, _) => const SplashPage()),
         StatefulShellRoute.indexedStack(
@@ -185,6 +193,7 @@ GoRouter createRouter(SessionStore session, {String initialLocation = Routes.hom
         ),
         GoRoute(path: AppPaths.leaderboard, builder: (_, _) => const LeaderboardPage()),
         GoRoute(path: AppPaths.plus, builder: (_, _) => const PlusPage()),
+        GoRoute(path: AppPaths.businessMode, builder: (_, _) => const BusinessHomePage()),
         GoRoute(path: AppPaths.businessApply, builder: (context, _) => BusinessApplyPage(email: _user(context)?.email)),
         GoRoute(
           path: '/report',
