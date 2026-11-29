@@ -24,7 +24,14 @@ abstract final class AppPaths {
   /// Ödəniş səhifəsi; `extra` = `PaymentRequest`, nəticə `PaymentOutcome`.
   static const payment = '/payment';
 
+  /// "Aldıqlarım" (claim-lər).
   static const claims = '/social/claims';
+
+  /// Eyni ekranın "İsmarladıqlarım" tabı (donor aqreqatları).
+  static const myDonations = '/social/claims?tab=donations';
+
+  /// Aktiv sosial təkliflər (götürmək üçün); [businessId] ilə bir biznesin təklifləri.
+  static String offers({String? businessId}) => Uri(path: '/social/offers', queryParameters: _q({'businessId': businessId})).toString();
 
   static String claim(String id) => '/social/claims/${Uri.encodeComponent(id)}';
 

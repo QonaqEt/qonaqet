@@ -88,7 +88,7 @@ class _HomePageState extends State<HomePage> {
                     ? const EmptyNote('Hazırda aktiv təklif yoxdur. Tezliklə yenisi olacaq.')
                     : ActiveOffers(
                         offers: items.take(5).toList(),
-                        onOpen: (o) => context.push(AppPaths.business(o.businessId)),
+                        onOpen: (o) => context.push(AppPaths.offers()),
                       ),
               ),
               SectionHeader('Reytinq · bu ay', action: 'Hamısı', onAction: () => context.push(AppPaths.leaderboard)),
