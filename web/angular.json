@@ -97,6 +97,7 @@
             "styles": [
               "projects/design-tokens/src/styles.css",
               "projects/ui/src/styles/foundation.css",
+              "@angular/cdk/overlay-prebuilt.css",
               "projects/admin/src/styles.css"
             ]
           },
@@ -134,7 +135,10 @@
               "buildTarget": "admin:build:development"
             }
           },
-          "defaultConfiguration": "development"
+          "defaultConfiguration": "development",
+          "options": {
+            "proxyConfig": "projects/admin/proxy.conf.json"
+          }
         },
         "test": {
           "builder": "@angular/build:unit-test"
