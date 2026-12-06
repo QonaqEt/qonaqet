@@ -1,0 +1,126 @@
+/* Portal səhifələrinin ortaq stilləri (başlıq, kart, forma sahələri, cədvəl, vəziyyətlər). */
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--qn-space-5);
+}
+.table-wrap {
+  overflow-x: auto;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--qn-space-3);
+}
+h1 {
+  margin: 0;
+  font-size: var(--qn-font-size-h2);
+}
+h2 {
+  margin: 0 0 var(--qn-space-3);
+  font-size: var(--qn-font-size-lead);
+}
+.card {
+  padding: var(--qn-space-5);
+  border: 1px solid var(--qn-color-border-subtle);
+  border-radius: var(--qn-radius-lg);
+  background: var(--qn-color-surface-raised);
+  box-shadow: var(--qn-shadow-1);
+}
+.form {
+  display: grid;
+  gap: var(--qn-space-3);
+  max-width: var(--qn-form-max-width);
+}
+.row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--qn-space-3);
+}
+.field {
+  display: grid;
+  align-content: start;
+  gap: var(--qn-space-1);
+  min-width: 0;
+}
+label {
+  font-weight: 700;
+}
+input:not([type='checkbox']) {
+  min-height: 2.75rem;
+  padding: var(--qn-space-2) var(--qn-space-3);
+  border: 1px solid var(--qn-color-border-strong);
+  border-radius: var(--qn-radius-sm);
+  background: var(--qn-color-surface-raised);
+  color: var(--qn-color-text-default);
+  font: inherit;
+}
+.hint {
+  margin: 0;
+  color: var(--qn-color-text-muted);
+  font-size: var(--qn-font-size-caption);
+  font-weight: 400;
+}
+.field-error,
+.error {
+  margin: 0;
+  color: var(--qn-color-status-danger);
+}
+.field-error:empty,
+.notice:empty {
+  display: none;
+}
+.notice,
+.state {
+  margin: 0;
+}
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--qn-space-2);
+  min-height: 2.75rem;
+  font-weight: 400;
+}
+.check input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.15rem;
+}
+.check strong {
+  display: block;
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--qn-space-3);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  padding: var(--qn-space-2) var(--qn-space-3);
+  border-bottom: 1px solid var(--qn-color-border-subtle);
+  text-align: start;
+  vertical-align: middle;
+}
+thead th {
+  position: sticky;
+  top: 0;
+  background: var(--qn-color-surface-raised);
+  color: var(--qn-color-text-muted);
+  font-size: var(--qn-font-size-caption);
+}
+.num {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.row-actions {
+  display: flex;
+  gap: var(--qn-space-2);
+  justify-content: flex-end;
+}
