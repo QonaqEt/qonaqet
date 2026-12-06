@@ -20,6 +20,7 @@ namespace Qonaqet.Api.Controllers;
 public sealed class CategoriesController(ISender sender) : ControllerBase
 {
     [HttpGet]
+    [ProducesResponseType<IReadOnlyList<CategoryDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> List(CancellationToken cancellationToken) =>
         (await sender.Send(new ListCategoriesQuery(), cancellationToken)).ToActionResult();
 }

@@ -18,6 +18,7 @@ public sealed class FilesController(ISender sender) : ControllerBase
     private const long RequestLimitBytes = FilePolicy.FiveMegabytes + (256 * 1024);
 
     [HttpPost]
+    [ProducesResponseType<UploadedFileDto>(StatusCodes.Status201Created)]
     [RequestSizeLimit(RequestLimitBytes)]
     [RequestFormLimits(MultipartBodyLengthLimit = RequestLimitBytes)]
     public async Task<IActionResult> Upload([FromForm] IFormFile file, [FromForm] FilePurpose purpose, CancellationToken cancellationToken)

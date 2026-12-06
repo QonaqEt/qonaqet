@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Qonaqet.Application.Features.Social.Common;
 using Qonaqet.Application.Features.Social.Commands.CreateDailyOffer;
 using Qonaqet.Application.Features.Social.Commands.CreateSuspendedOffer;
 using Qonaqet.Application.Features.Social.Commands.DeleteOffer;
@@ -20,10 +21,12 @@ namespace Qonaqet.Api.Controllers;
 public sealed class BusinessOffersController(ISender sender) : ControllerBase
 {
     [HttpGet]
+    [ProducesResponseType<IReadOnlyList<OfferDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> List(Guid businessId, CancellationToken cancellationToken) =>
         (await sender.Send(new ListBusinessOffersQuery(BusinessId.From(businessId)), cancellationToken)).ToActionResult();
 
     [HttpPost]
+    [ProducesResponseType<OfferDto>(StatusCodes.Status201Created)]
     public async Task<IActionResult> CreateDaily(Guid businessId, DailyOfferRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -36,6 +39,7 @@ public sealed class BusinessOffersController(ISender sender) : ControllerBase
     }
 
     [HttpPost("suspended")]
+    [ProducesResponseType<OfferDto>(StatusCodes.Status201Created)]
     public async Task<IActionResult> CreateSuspended(Guid businessId, SuspendedOfferRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -48,6 +52,7 @@ public sealed class BusinessOffersController(ISender sender) : ControllerBase
     }
 
     [HttpPut("{offerId:guid}")]
+    [ProducesResponseType<OfferDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Update(Guid businessId, Guid offerId, UpdateOfferRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -59,6 +64,7 @@ public sealed class BusinessOffersController(ISender sender) : ControllerBase
     }
 
     [HttpDelete("{offerId:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Delete(Guid businessId, Guid offerId, [FromQuery] string? reason, CancellationToken cancellationToken) =>
         (await sender.Send(new DeleteOfferCommand(BusinessId.From(businessId), OfferId.From(offerId), reason), cancellationToken)).ToActionResult();
 

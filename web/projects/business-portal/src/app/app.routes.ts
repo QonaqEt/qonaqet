@@ -8,6 +8,8 @@ const SECTION_ROUTES: Partial<Record<string, () => Promise<Routes>>> = {
   redeem: () => import('./redeem/redeem.routes').then((m) => m.REDEEM_ROUTES),
   dashboard: () => import('./reports/reports.routes').then((m) => m.DASHBOARD_ROUTES),
   sales: () => import('./reports/reports.routes').then((m) => m.SALES_ROUTES),
+  catalog: () => import('./catalog/catalog.routes').then((m) => m.CATALOG_ROUTES),
+  offers: () => import('./offers/offers.routes').then((m) => m.OFFERS_ROUTES),
 };
 
 /** Girişdən sonra rola uyğun ilk bölmə (guard kimi: istifadəçi yükləndikdən sonra işləyir). */

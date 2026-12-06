@@ -1,0 +1,245 @@
+<h1>Təkliflər və askıda</h1>
+
+<p class="notice" role="status" aria-live="polite">{{ store.notice() }}</p>
+@if (store.error() && store.state() === 'ready') {
+  <p class="error" role="alert">{{ store.error() }}</p>
+}
+
+@switch (store.state()) {
+  @case ('error') {
+    <div class="state" role="alert">
+      <p>{{ store.error() }}</p>
+      <button qnButton type="button" (click)="store.load()">Yenidən cəhd et</button>
+    </div>
+  }
+  @case ('ready') {
+    <form class="card counter" (submit)="addSuspended($event)" novalidate aria-labelledby="suspended-title">
+      <h2 id="suspended-title">Askıya əlavə et</h2>
+      <p class="hint">Müştəri kassada başqası üçün ödəyib: pulu siz alırsınız, QONAQET-dən keçmir və komissiya yoxdur.</p>
+
+      <div class="grid">
+        <div class="field">
+          <label for="suspended-item">Məhsul</label>
+          <select id="suspended-item" (change)="setSuspended('catalogItemId', $any($event.target).value)">
+            <option value="" [selected]="!suspended().catalogItemId">Kataloqdan deyil (adını yazın)</option>
+            @for (item of store.activeCatalog(); track item.id) {
+              <option [value]="item.id" [selected]="item.id === suspended().catalogItemId">{{ item.title }}</option>
+            }
+          </select>
+        </div>
+        @if (!suspended().catalogItemId) {
+          <div class="field">
+            <label for="suspended-name">Ad</label>
+            <input id="suspended-name" maxlength="120" [value]="suspended().title" (input)="setSuspended('title', $any($event.target).value)" />
+          </div>
+        }
+        <div class="field">
+          <label for="suspended-qty">Say</label>
+          <div class="stepper">
+            <button qnButton type="button" size="large" aria-label="Azalt" (click)="step(-1)" [disabled]="suspended().quantity <= 1">−</button>
+            <input
+              id="suspended-qty"
+              type="number"
+              inputmode="numeric"
+              min="1"
+              [max]="maxQuantity"
+              [value]="suspended().quantity"
+              (change)="setQuantity($any($event.target).value)"
+            />
+            <button qnButton type="button" size="large" aria-label="Artır" (click)="step(1)" [disabled]="suspended().quantity >= maxQuantity">+</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="suspended-category">Kimin üçün</label>
+          <select id="suspended-category" (change)="setSuspended('categoryId', $any($event.target).value)">
+            @for (category of store.categories(); track category.id) {
+              <option [value]="category.id" [selected]="category.id === suspended().categoryId">{{ category.name }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <fieldset class="radios">
+        <legend>İanəçi necə göstərilsin?</legend>
+        <label class="check">
+          <input type="radio" name="suspended-display" value="Anonymous" [checked]="suspended().donorDisplay === 'Anonymous'" (change)="setSuspended('donorDisplay', 'Anonymous')" />
+          Anonim ("Bir xeyirxah insan")
+        </label>
+        <label class="check">
+          <input type="radio" name="suspended-display" value="Named" [checked]="suspended().donorDisplay === 'Named'" (change)="setSuspended('donorDisplay', 'Named')" />
+          Adı ilə
+        </label>
+        @if (suspended().donorDisplay === 'Named') {
+          <div class="field">
+            <label for="suspended-donor">İanəçinin adı</label>
+            <input id="suspended-donor" maxlength="60" [value]="suspended().donorName" (input)="setSuspended('donorName', $any($event.target).value)" />
+          </div>
+        }
+      </fieldset>
+
+      <p class="field-error" aria-live="polite">{{ suspendedError() }}</p>
+      <div class="actions">
+        <button qnButton variant="primary" size="large" type="submit" [loading]="store.saving() === 'suspended'">
+          Askıya əlavə et{{ suspendedTitle() ? ': ' + suspended().quantity + ' × ' + suspendedTitle() : '' }}
+        </button>
+      </div>
+    </form>
+
+    <section aria-labelledby="suspended-list-title">
+      <h2 id="suspended-list-title">Askıdakılar</h2>
+      @if (store.suspended().length === 0) {
+        <p class="state">Hələ askıda məhsul yoxdur.</p>
+      } @else {
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Məhsul</th>
+              <th scope="col">Kimin üçün</th>
+              <th scope="col">İanəçi</th>
+              <th scope="col" class="num">Qalıb</th>
+              @if (store.isOwner()) {
+                <th scope="col"><span class="qn-visually-hidden">Əməliyyatlar</span></th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (offer of store.suspended(); track offer.id) {
+              <tr>
+                <th scope="row">{{ offer.title }}</th>
+                <td>{{ offer.categoryLabel }}</td>
+                <td>{{ offer.donorDisplay === 'Named' ? offer.donorName || 'Adı ilə' : 'Anonim' }}</td>
+                <td class="num">{{ offer.remaining }} / {{ offer.totalQuantity }}</td>
+                @if (store.isOwner()) {
+                  <td>
+<div class="row-actions">
+                    <button qnButton variant="ghost" type="button" (click)="remove(offer)" [attr.aria-label]="'Sil: ' + offer.title">Sil</button>
+                  </div>
+</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+
+    <section aria-labelledby="daily-list-title">
+      <div class="head">
+        <h2 id="daily-list-title">Gündəlik təkliflər</h2>
+        @if (store.isOwner() && !dailyOpen()) {
+          <button qnButton type="button" (click)="dailyOpen.set(true)">Gündəlik təklif yarat</button>
+        }
+      </div>
+      <p class="hint">Biznesin özü hər gün müəyyən sayda məhsulu pulsuz ısmarlayır. Say hər gün (Bakı vaxtı) yenilənir.</p>
+
+      @if (dailyOpen()) {
+        <form class="card form" (submit)="addDaily($event)" novalidate aria-labelledby="daily-form-title">
+          <h3 id="daily-form-title">Yeni gündəlik təklif</h3>
+          <div class="grid">
+            <div class="field">
+              <label for="daily-item">Məhsul</label>
+              <select id="daily-item" (change)="setDaily('catalogItemId', $any($event.target).value)">
+                <option value="" [selected]="!daily().catalogItemId">Kataloqdan deyil (adını yazın)</option>
+                @for (item of store.activeCatalog(); track item.id) {
+                  <option [value]="item.id" [selected]="item.id === daily().catalogItemId">{{ item.title }}</option>
+                }
+              </select>
+            </div>
+            @if (!daily().catalogItemId) {
+              <div class="field">
+                <label for="daily-name">Ad</label>
+                <input id="daily-name" maxlength="120" [value]="daily().title" (input)="setDaily('title', $any($event.target).value)" />
+              </div>
+            }
+            <div class="field">
+              <label for="daily-quota">Gündə neçə</label>
+              <input id="daily-quota" type="number" min="1" [max]="maxQuantity" [value]="daily().dailyQuota" (input)="setDaily('dailyQuota', +$any($event.target).value)" />
+            </div>
+            <div class="field">
+              <label for="daily-category">Kimin üçün</label>
+              <select id="daily-category" (change)="setDaily('categoryId', $any($event.target).value)">
+                @for (category of store.categories(); track category.id) {
+                  <option [value]="category.id" [selected]="category.id === daily().categoryId">{{ category.name }}</option>
+                }
+              </select>
+            </div>
+            <div class="field">
+              <label for="daily-from">Saatdan</label>
+              <input id="daily-from" type="time" [value]="daily().availableFrom" (input)="setDaily('availableFrom', $any($event.target).value)" aria-describedby="daily-window-hint" />
+            </div>
+            <div class="field">
+              <label for="daily-to">Saatadək</label>
+              <input id="daily-to" type="time" [value]="daily().availableTo" (input)="setDaily('availableTo', $any($event.target).value)" aria-describedby="daily-window-hint" />
+            </div>
+          </div>
+          <p id="daily-window-hint" class="hint">Boş qalsa, iş saatları ərzində istənilən vaxt.</p>
+          <fieldset class="radios">
+            <legend>Qonaq nə görsün?</legend>
+            <label class="check">
+              <input type="radio" name="daily-display" [checked]="daily().donorDisplay === 'Named'" (change)="setDaily('donorDisplay', 'Named')" />
+              Adla
+            </label>
+            <label class="check">
+              <input type="radio" name="daily-display" [checked]="daily().donorDisplay === 'Anonymous'" (change)="setDaily('donorDisplay', 'Anonymous')" />
+              Anonim
+            </label>
+            @if (daily().donorDisplay === 'Named') {
+              <div class="field">
+                <label for="daily-donor">Göstərilən ad</label>
+                <input id="daily-donor" maxlength="60" [value]="daily().donorName" (input)="setDaily('donorName', $any($event.target).value)" />
+              </div>
+            }
+          </fieldset>
+          <p class="field-error" aria-live="polite">{{ dailyError() }}</p>
+          <div class="actions">
+            <button qnButton variant="ghost" type="button" (click)="dailyOpen.set(false)">İmtina</button>
+            <button qnButton variant="secondary" type="submit" [loading]="store.saving() === 'daily'">Yarat</button>
+          </div>
+        </form>
+      }
+
+      @if (store.daily().length === 0) {
+        <p class="state">Hələ gündəlik təklif yoxdur.</p>
+      } @else {
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Məhsul</th>
+              <th scope="col">Kimin üçün</th>
+              <th scope="col">Saat</th>
+              <th scope="col" class="num">Bu gün qalıb</th>
+              <th scope="col">Status</th>
+              @if (store.isOwner()) {
+                <th scope="col"><span class="qn-visually-hidden">Əməliyyatlar</span></th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (offer of store.daily(); track offer.id) {
+              <tr [class.inactive]="!offer.isActive">
+                <th scope="row">{{ offer.title }}</th>
+                <td>{{ offer.categoryLabel }}</td>
+                <td>{{ offer.availableFrom && offer.availableTo ? offer.availableFrom + '–' + offer.availableTo : 'Bütün gün' }}</td>
+                <td class="num">{{ offer.availableToday }} / {{ offer.dailyQuota }}</td>
+                <td>{{ offer.isActive ? 'Aktiv' : 'Dayandırılıb' }}</td>
+                @if (store.isOwner()) {
+                  <td>
+<div class="row-actions">
+                    <button qnButton variant="secondary" type="button" (click)="store.setActive(offer, !offer.isActive)">
+                      {{ offer.isActive ? 'Dayandır' : 'Aktivləşdir' }}
+                    </button>
+                    <button qnButton variant="ghost" type="button" (click)="remove(offer)" [attr.aria-label]="'Sil: ' + offer.title">Sil</button>
+                  </div>
+</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+  }
+  @default {
+    <p class="state" role="status">Yüklənir…</p>
+  }
+}
