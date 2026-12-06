@@ -86,3 +86,58 @@ test('bitmiş token yenilənir; refresh uğursuzdursa login-ə qaytarır', async
   await page.goto('/users');
   await expect(page).toHaveURL(/\/login\?returnUrl=%2Fusers$/);
 });
+
+const studentCategory = {
+  id: 'c1', code: 'student', name: 'Tələbə', description: null, iconFileId: null, color: '#16B89B', sortOrder: 20, isActive: true, isOpen: false,
+  privacyLevel: 'Public', isDeleted: false,
+  verification: { requiresFin: true, minFiles: 1, maxFiles: 2, documentHint: null, subtypes: [], fields: [], validity: { type: 'None' } },
+  limits: { perDay: 2, perMonth: 40, poolAccess: false, poolSpendPerDayQepik: 0 },
+};
+
+test('kateqoriyalar: sahə konstruktoru ilə yeni kateqoriya yaradılır', async ({ page }) => {
+  let created: Record<string, unknown> | null = null;
+  await login(page, admin, {
+    'GET /api/v1/admin/categories': () => ({ status: 200, json: { items: created ? [studentCategory, created] : [studentCategory], total: 1 } }),
+    'POST /api/v1/admin/categories': (body) => {
+      created = { ...studentCategory, ...(body as object), id: 'c9', isDeleted: false };
+      return { status: 201, json: created };
+    },
+  });
+  await page.getByRole('link', { name: 'Kateqoriyalar' }).click();
+  await expect(page.getByRole('row', { name: /Tələbə/ })).toBeVisible();
+  await page.getByRole('link', { name: 'Yeni kateqoriya' }).click();
+  await page.getByLabel('Ad', { exact: true }).fill('Könüllü');
+  await page.getByLabel('Kod', { exact: true }).fill('volunteer');
+  await page.getByRole('button', { name: 'Sahə əlavə et' }).click();
+  await page.getByLabel('Etiket', { exact: true }).fill('Təşkilat');
+  await page.getByLabel('Açar', { exact: true }).fill('organization');
+  await page.getByLabel('Növ', { exact: true }).selectOption('Select');
+  await page.getByLabel('Variantlar').fill('ASAN\nDOST');
+  await page.getByRole('button', { name: 'Saxla' }).click();
+  await expect(page).toHaveURL(/\/categories$/);
+  await expect(page.getByRole('status').filter({ hasText: 'Saxlanıldı' })).toHaveText('Saxlanıldı: Könüllü');
+  expect((created as unknown as { verification: { fields: unknown[] } }).verification.fields).toEqual([
+    { key: 'organization', label: 'Təşkilat', type: 'Select', required: true, options: ['ASAN', 'DOST'] },
+  ]);
+});
+
+test('təsdiqlər: növbədən sorğunu açıb təsdiqləyir', async ({ page }) => {
+  const request = {
+    id: 'v1', categoryId: 'c1', categoryCode: 'student', categoryName: 'Tələbə', subtype: null, fields: {}, fileCount: 1,
+    status: 'Pending', rejectReason: null, validUntil: null, createdAt: '2026-12-01T08:00:00Z', reviewedAt: null,
+  };
+  const item = { request, userId: 'u9', userEmail: 'telebe@mail.az', fileIds: ['f1'], hasFin: true };
+  await login(page, admin, {
+    'GET /api/v1/admin/categories': () => ({ status: 200, json: { items: [studentCategory], total: 1 } }),
+    'GET /api/v1/admin/categories/c1': () => ({ status: 200, json: studentCategory }),
+    'GET /api/v1/admin/verifications': () => ({ status: 200, json: { items: [item], total: 1 } }),
+    'GET /api/v1/admin/verifications/v1': () => ({ status: 200, json: item }),
+    'POST /api/v1/admin/verifications/v1/approve': () => ({ status: 200, json: { ...request, status: 'Approved', reviewedAt: '2026-12-06T10:00:00Z' } }),
+  });
+  await page.getByRole('link', { name: 'Təsdiqlər' }).click();
+  await page.getByRole('link', { name: 'Bax: telebe@mail.az' }).click();
+  await page.getByRole('button', { name: 'Təsdiqlə' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Təsdiqlə' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Təsdiqləndi' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Müddəti saxla' })).toBeVisible();
+});

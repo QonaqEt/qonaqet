@@ -1,0 +1,73 @@
+<div class="head">
+  <h1>Təsdiqlər</h1>
+</div>
+
+<div class="filters" role="group" aria-label="Filtrlər">
+  <div class="field">
+    <label for="filter-status">Status</label>
+    <select id="filter-status" [value]="store.status()" (change)="setStatus($any($event.target).value)">
+      @for (status of statuses; track status) {
+        <option [value]="status" [selected]="store.status() === status">{{ labels[status] }}</option>
+      }
+      <option value="" [selected]="store.status() === ''">Hamısı</option>
+    </select>
+  </div>
+  <div class="field">
+    <label for="filter-category">Kateqoriya</label>
+    <select id="filter-category" [value]="store.categoryId()" (change)="setCategory($any($event.target).value)">
+      <option value="">Hamısı</option>
+      @for (category of store.categories(); track category.id) {
+        <option [value]="category.id" [selected]="store.categoryId() === category.id">{{ category.name }}</option>
+      }
+    </select>
+  </div>
+</div>
+
+@switch (store.state()) {
+  @case ('error') {
+    <div class="state" role="alert">
+      <p>{{ store.error() }}</p>
+      <button qnButton type="button" (click)="store.load()">Yenidən cəhd et</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (!store.items().length) {
+      <p class="state">Bu filtrə uyğun sorğu yoxdur.</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Göndərilib</th>
+              <th scope="col">İstifadəçi</th>
+              <th scope="col">Kateqoriya</th>
+              <th scope="col" class="num">Sənəd</th>
+              <th scope="col">Status</th>
+              <th scope="col"><span class="qn-visually-hidden">Əməliyyatlar</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of store.items(); track item.request.id) {
+              <tr>
+                <td>{{ format(item.request.createdAt) }}</td>
+                <th scope="row">{{ item.userEmail ?? '—' }}</th>
+                <td>{{ item.request.categoryName ?? '—' }}{{ item.request.subtype ? ' · ' + item.request.subtype : '' }}</td>
+                <td class="num">{{ item.request.fileCount }}</td>
+                <td><span class="badge" [class.off]="item.request.status !== 'Pending'">{{ labels[item.request.status] }}</span></td>
+                <td>
+                  <div class="row-actions">
+                    <a qnButton variant="secondary" [routerLink]="[item.request.id]" [attr.aria-label]="'Bax: ' + (item.userEmail ?? item.request.id)">Bax</a>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <qn-pager [page]="store.page()" [pageSize]="pageSize" [total]="store.total()" (pageChange)="store.load($event)" />
+    }
+  }
+  @default {
+    <p class="state" role="status">Yüklənir…</p>
+  }
+}

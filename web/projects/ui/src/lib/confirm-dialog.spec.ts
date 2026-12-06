@@ -30,4 +30,30 @@ describe('ConfirmDialog', () => {
     (document.querySelector('[role="alertdialog"] button') as HTMLButtonElement).click();
     await expect(result).resolves.toBe(false);
   });
+
+  it('prompt: boş səbəblə təsdiq düyməsi bağlıdır, səbəb trim olunub qaytarılır', async () => {
+    const dialog = TestBed.inject(ConfirmDialog);
+    const result = dialog.prompt({ title: 'Rədd edilsin?', message: 'Sorğu', confirmLabel: 'Rədd et', reasonLabel: 'Səbəb' });
+    await flush();
+    TestBed.tick();
+    const container = document.querySelector('[role="alertdialog"]')!;
+    const confirm = [...container.querySelectorAll('button')].at(-1)!;
+    expect(confirm.hasAttribute('disabled')).toBe(true);
+    const textarea = container.querySelector('textarea')!;
+    textarea.value = '  Sənəd oxunmur  ';
+    textarea.dispatchEvent(new Event('input'));
+    TestBed.tick();
+    expect(confirm.hasAttribute('disabled')).toBe(false);
+    confirm.click();
+    await expect(result).resolves.toBe('Sənəd oxunmur');
+  });
+
+  it('prompt: imtina null qaytarır', async () => {
+    const dialog = TestBed.inject(ConfirmDialog);
+    const result = dialog.prompt({ title: 'Silinsin?', message: '', confirmLabel: 'Sil', reasonLabel: 'Səbəb' });
+    await flush();
+    TestBed.tick();
+    (document.querySelector('[role="alertdialog"] button') as HTMLButtonElement).click();
+    await expect(result).resolves.toBeNull();
+  });
 });

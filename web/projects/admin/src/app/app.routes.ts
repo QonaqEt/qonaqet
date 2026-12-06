@@ -4,7 +4,10 @@ import { AuthService, guestGuard, roleGuard } from '@qonaqet/auth';
 import { PORTAL_ROLES, SECTIONS } from './navigation';
 
 /** Bölmələrin öz route-ları; route-u olmayan bölmə skelet kimi göstərilir (SectionPage). */
-const SECTION_ROUTES: Partial<Record<string, () => Promise<Routes>>> = {};
+const SECTION_ROUTES: Partial<Record<string, () => Promise<Routes>>> = {
+  categories: () => import('./categories/categories.routes').then((m) => m.CATEGORIES_ROUTES),
+  verifications: () => import('./verifications/verifications.routes').then((m) => m.VERIFICATIONS_ROUTES),
+};
 
 /** Girişdən sonra rola uyğun ilk bölmə (guard kimi: istifadəçi yükləndikdən sonra işləyir). */
 const firstAllowedSection = async () => {

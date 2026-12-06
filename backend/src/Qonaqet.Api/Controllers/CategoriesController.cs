@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Qonaqet.Application.Common;
 using Qonaqet.Application.Features.Admin.Queries.GetCategoryForAdmin;
 using Qonaqet.Application.Features.Admin.Queries.ListCategories;
 using Qonaqet.Application.Features.Categories.Commands.CreateCategory;
@@ -31,14 +32,17 @@ public sealed class CategoriesController(ISender sender) : ControllerBase
 public sealed class AdminCategoriesController(ISender sender) : ControllerBase
 {
     [HttpGet]
+    [ProducesResponseType<PagedResult<CategoryDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> List([FromQuery] bool includeDeleted, [FromQuery] int? page, [FromQuery] int? pageSize, CancellationToken cancellationToken) =>
         (await sender.Send(new ListCategoriesForAdminQuery(includeDeleted, page, pageSize), cancellationToken)).ToActionResult();
 
     [HttpGet("{id:guid}")]
+    [ProducesResponseType<CategoryDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get(Guid id, CancellationToken cancellationToken) =>
         (await sender.Send(new GetCategoryForAdminQuery(CategoryId.From(id)), cancellationToken)).ToActionResult();
 
     [HttpPost]
+    [ProducesResponseType<CategoryDto>(StatusCodes.Status201Created)]
     public async Task<IActionResult> Create(CategoryRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -51,6 +55,7 @@ public sealed class AdminCategoriesController(ISender sender) : ControllerBase
     }
 
     [HttpPut("{id:guid}")]
+    [ProducesResponseType<CategoryDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Update(Guid id, CategoryRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -63,10 +68,12 @@ public sealed class AdminCategoriesController(ISender sender) : ControllerBase
 
     /// <summary>Soft delete; istifadədə olan kateqoriya yalnız deaktiv edilə bilər (<c>409 category_in_use</c>).</summary>
     [HttpDelete("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Delete(Guid id, [FromQuery] string reason, CancellationToken cancellationToken) =>
         (await sender.Send(new DeleteCategoryCommand(CategoryId.From(id), reason), cancellationToken)).ToActionResult();
 
     [HttpPost("{id:guid}/restore")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Restore(Guid id, CancellationToken cancellationToken) =>
         (await sender.Send(new RestoreCategoryCommand(CategoryId.From(id)), cancellationToken)).ToActionResult();
 

@@ -1,0 +1,70 @@
+<div class="head">
+  <h1>Kateqoriyalar</h1>
+  <a qnButton variant="primary" routerLink="new">Yeni kateqoriya</a>
+</div>
+
+<label class="check toggle">
+  <input id="cat-deleted-toggle" type="checkbox" [checked]="store.includeDeleted()" (change)="store.setIncludeDeleted($any($event.target).checked)" />
+  Silinmişləri göstər
+</label>
+
+<p class="notice" role="status" aria-live="polite">{{ store.notice() }}</p>
+@if (store.error() && store.state() === 'ready') {
+  <p class="error" role="alert">{{ store.error() }}</p>
+}
+
+@switch (store.state()) {
+  @case ('error') {
+    <div class="state" role="alert">
+      <p>{{ store.error() }}</p>
+      <button qnButton type="button" (click)="store.load()">Yenidən cəhd et</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (!store.items().length) {
+      <p class="state">Kateqoriya yoxdur. "Yeni kateqoriya" ilə əlavə edin.</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Ad</th>
+              <th scope="col">Kod</th>
+              <th scope="col">Status</th>
+              <th scope="col">Giriş</th>
+              <th scope="col">Məxfilik</th>
+              <th scope="col" class="num">Gündə / ayda</th>
+              <th scope="col"><span class="qn-visually-hidden">Əməliyyatlar</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (category of store.items(); track category.id) {
+              <tr [class.deleted]="category.isDeleted">
+                <th scope="row">{{ category.name }}</th>
+                <td><code>{{ category.code }}</code></td>
+                <td><span class="badge" [class.off]="!category.isActive || category.isDeleted">{{ status(category) }}</span></td>
+                <td>{{ category.isOpen ? 'Açıq' : 'Təsdiqlə' }}</td>
+                <td>{{ category.privacyLevel === 'Sensitive' ? 'Həssas' : 'İctimai' }}</td>
+                <td class="num">{{ category.limits.perDay }} / {{ category.limits.perMonth }}</td>
+                <td>
+                  <div class="row-actions">
+                    @if (category.isDeleted) {
+                      <button qnButton variant="secondary" type="button" (click)="store.restore(category)" [attr.aria-label]="'Bərpa et: ' + category.name">Bərpa et</button>
+                    } @else {
+                      <a qnButton variant="secondary" [routerLink]="[category.id]" [attr.aria-label]="'Redaktə et: ' + category.name">Redaktə et</a>
+                      <button qnButton variant="ghost" type="button" (click)="remove(category)" [attr.aria-label]="'Sil: ' + category.name">Sil</button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <qn-pager [page]="store.page()" [pageSize]="pageSize" [total]="store.total()" (pageChange)="store.load($event)" />
+    }
+  }
+  @default {
+    <p class="state" role="status">Yüklənir…</p>
+  }
+}
