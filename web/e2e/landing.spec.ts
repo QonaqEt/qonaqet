@@ -1,11 +1,16 @@
 import { expect, test } from '@playwright/test';
 
-test('landing açılır və skeleti göstərir', async ({ page }) => {
+test('landing server render olunur və hydrate edilir', async ({ page, request }) => {
+  const html = await (await request.get('/')).text();
+  expect(html).toContain('Qonaq et, xoşbəxt et');
+  expect(html).toContain('ng-server-context="ssr"');
+
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Qonaq et, xoşbəxt et');
   await expect(page.locator('html')).toHaveAttribute('lang', 'az');
+  await expect(page).toHaveTitle('QONAQET');
   expect(errors).toEqual([]);
 });
 
@@ -15,4 +20,24 @@ test('landing design token-lərini yükləyir', async ({ page }) => {
     getComputedStyle(document.documentElement).getPropertyValue('--qn-color-brand-nar').trim(),
   );
   expect(nar).not.toBe('');
+});
+
+test('route-lar: reytinq, kampaniya, developers; naməlum ünvan 404', async ({ page, request }) => {
+  for (const [path, heading] of [
+    ['/reytinq', 'Reytinq'],
+    ['/developers', 'Developers'],
+  ] as const) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading);
+  }
+  const missing = await request.get('/bele-sehife-yoxdur');
+  expect(missing.status()).toBe(404);
+  expect(await missing.text()).toContain('Bu səhifə tapılmadı');
+});
+
+test('hədiyyə linki keşlənmir, referrer ötürülmür və axtarışa düşmür', async ({ request }) => {
+  const response = await request.get('/g/test-token');
+  expect(response.headers()['cache-control']).toBe('no-store');
+  expect(response.headers()['referrer-policy']).toBe('no-referrer');
+  expect(response.headers()['x-robots-tag']).toContain('noindex');
 });

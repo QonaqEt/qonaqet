@@ -58,3 +58,4 @@ Thumbs.db
 __pycache__/
 *.pyc
 web/projects/api-client/src/generated/
+web/projects/landing/src/locale/messages.xlf
