@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Qonaqet.Infrastructure.Observability;
@@ -35,12 +36,30 @@ public static class WebHostExtensions
         services.AddProblemDetails();
         services.AddExceptionHandler<UnhandledExceptionHandler>();
 
-        services.AddOpenApi(documentName, o => o.AddDocumentTransformer((document, _, _) =>
+        // OpenAPI sənədi controller-lərin JSON qaydaları ilə eyni olmalıdır: enum-lar sətir kimi gedir (E17-T02).
+        services.ConfigureHttpJsonOptions(o =>
+            o.SerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
+
+        services.AddOpenApi(documentName, o =>
         {
-            document.Info.Title = documentTitle;
-            document.Info.Version = "v1";
-            return Task.CompletedTask;
-        }));
+            o.AddDocumentTransformer((document, _, _) =>
+            {
+                document.Info.Title = documentTitle;
+                document.Info.Version = "v1";
+                return Task.CompletedTask;
+            });
+
+            // Sabit operationId (`Controller_Action`): veb client generatoru metod adlarını buradan alır (E17-T02).
+            o.AddOperationTransformer((operation, context, _) =>
+            {
+                if (string.IsNullOrEmpty(operation.OperationId) && context.Description.ActionDescriptor is ControllerActionDescriptor action)
+                {
+                    operation.OperationId = $"{action.ControllerName}_{action.ActionName}";
+                }
+
+                return Task.CompletedTask;
+            });
+        });
 
         return services;
     }

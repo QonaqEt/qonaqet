@@ -57,3 +57,4 @@ Thumbs.db
 # ---------- Python ----------
 __pycache__/
 *.pyc
+web/projects/api-client/src/generated/
