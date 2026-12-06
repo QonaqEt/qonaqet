@@ -30,6 +30,12 @@ const MESSAGES: Record<string, string> = {
   offer_catalog_item_invalid: 'Seçilmiş məhsul bu biznesin kataloqunda yoxdur.',
   category_inactive: 'Bu kateqoriya aktiv deyil.',
   category_not_found: 'Kateqoriya tapılmadı.',
+  staff_account_not_found: 'Bu email ilə QONAQET hesabı yoxdur. İşçi əvvəlcə tətbiqdə qeydiyyatdan keçməlidir.',
+  staff_already_member: 'Bu istifadəçi artıq biznesin üzvüdür.',
+  staff_member_not_found: 'Belə işçi tapılmadı (artıq çıxarılmış ola bilər).',
+  cannot_remove_owner: 'Biznes sahibini çıxarmaq olmaz.',
+  voucher_limit_invalid: 'Vauçer həddi 1 ilə 1000 AZN arasında olmalıdır.',
+  voucher_range_invalid: 'Minimum məbləğ maksimumdan böyük ola bilməz.',
   validation_failed: 'Sahələri yoxlayın: bəziləri düzgün doldurulmayıb.',
   rate_limited: 'Çox sürətli sorğu. Bir az gözləyib yenidən cəhd edin.',
 };

@@ -1,0 +1,77 @@
+<div class="head">
+  <h1>İşçilər</h1>
+</div>
+
+<form class="card form" (submit)="invite($event)" novalidate aria-labelledby="invite-title">
+  <h2 id="invite-title">İşçi dəvət et</h2>
+  <div class="invite">
+    <div class="field">
+      <label for="staff-email">Email</label>
+      <input
+        id="staff-email"
+        type="email"
+        autocomplete="off"
+        [value]="email()"
+        (input)="email.set($any($event.target).value)"
+        (blur)="email() && validateEmail()"
+        [attr.aria-invalid]="emailError() ? 'true' : null"
+        aria-describedby="staff-email-hint staff-email-error"
+      />
+    </div>
+    <button qnButton variant="primary" type="submit" [loading]="store.saving()">Dəvət et</button>
+    <p id="staff-email-hint" class="hint">İşçi əvvəlcə QONAQET tətbiqində bu email ilə qeydiyyatdan keçməlidir. İşçi kod yoxlaya, təhvil verə və askıda əlavə edə bilər; maliyyəni görmür.</p>
+    <p id="staff-email-error" class="field-error">{{ emailError() }}</p>
+  </div>
+</form>
+
+<p class="notice" role="status" aria-live="polite">{{ store.notice() }}</p>
+@if (store.error() && store.state() === 'ready') {
+  <p class="error" role="alert">{{ store.error() }}</p>
+}
+
+@switch (store.state()) {
+  @case ('error') {
+    <div class="state" role="alert">
+      <p>{{ store.error() }}</p>
+      <button qnButton type="button" (click)="store.load()">Yenidən cəhd et</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (store.members().length <= 1) {
+      <p class="state">Hələ işçi yoxdur. Kassada kod yoxlayan işçiləri yuxarıdan dəvət edin.</p>
+    }
+    <div class="table-wrap">
+      <table>
+      <thead>
+        <tr>
+          <th scope="col">Ad</th>
+          <th scope="col">Email</th>
+          <th scope="col">Rol</th>
+          <th scope="col">Qoşulub</th>
+          <th scope="col"><span class="qn-visually-hidden">Əməliyyatlar</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (member of store.members(); track member.userId) {
+          <tr>
+            <th scope="row">{{ name(member) }}</th>
+            <td>{{ member.email }}</td>
+            <td><span class="role">{{ member.role === 'Owner' ? 'Sahib' : 'İşçi' }}</span></td>
+            <td>{{ formatDay(member.addedAt) }}</td>
+            <td>
+              @if (member.role !== 'Owner') {
+                <div class="row-actions">
+                  <button qnButton variant="ghost" type="button" (click)="remove(member)" [attr.aria-label]="'Çıxar: ' + member.email">Çıxar</button>
+                </div>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+      </table>
+    </div>
+  }
+  @default {
+    <p class="state" role="status">Yüklənir…</p>
+  }
+}

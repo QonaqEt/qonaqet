@@ -1,0 +1,81 @@
+<div class="head">
+  <h1>Parametrlər</h1>
+</div>
+
+@switch (store.state()) {
+  @case ('error') {
+    <div class="state" role="alert">
+      <p>{{ store.error() }}</p>
+      <button qnButton type="button" (click)="store.load()">Yenidən cəhd et</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (form(); as f) {
+      <form class="card form" (submit)="submit($event)" novalidate aria-labelledby="settings-title">
+        <h2 id="settings-title">Nələri qəbul edirsiniz</h2>
+
+        <fieldset>
+          <legend class="qn-visually-hidden">Qəbul olunanlar</legend>
+          <label class="check">
+            <input type="checkbox" [checked]="f.acceptsPool" (change)="set('acceptsPool', $any($event.target).checked)" aria-describedby="pool-hint" />
+            <span>
+              <strong>Hovuzdan ısmarlama</strong>
+              <span id="pool-hint" class="hint">Kateqoriya hovuzlarından (məs. tələbələr) kataloqunuzdakı məhsulları almaq olar. Onlayn ödənildiyi üçün komissiya tutulur.</span>
+            </span>
+          </label>
+          <label class="check">
+            <input type="checkbox" [checked]="f.acceptsNetworkVouchers" (change)="set('acceptsNetworkVouchers', $any($event.target).checked)" aria-describedby="network-hint" />
+            <span>
+              <strong>Şəbəkə vauçerləri</strong>
+              <span id="network-hint" class="hint">Başqa yerdən alınmış QONAQET vauçerləri sizdə də istifadə oluna bilər; məbləğ sizə yazılır.</span>
+            </span>
+          </label>
+        </fieldset>
+
+        <h2 class="section-title">Hədiyyə vauçeri məbləği</h2>
+        <p class="hint">Müştərilər biznesiniz üçün bu aralıqda pul vauçeri hədiyyə edə bilər.</p>
+        <div class="row">
+          <div class="field">
+            <label for="voucher-min">Minimum (AZN)</label>
+            <input
+              id="voucher-min"
+              inputmode="decimal"
+              [value]="f.voucherMin"
+              (input)="set('voucherMin', $any($event.target).value)"
+              (blur)="validateField('voucherMin')"
+              [attr.aria-invalid]="errors().voucherMin ? 'true' : null"
+              aria-describedby="voucher-min-error"
+            />
+            <p id="voucher-min-error" class="field-error">{{ errors().voucherMin }}</p>
+          </div>
+          <div class="field">
+            <label for="voucher-max">Maksimum (AZN)</label>
+            <input
+              id="voucher-max"
+              inputmode="decimal"
+              [value]="f.voucherMax"
+              (input)="set('voucherMax', $any($event.target).value)"
+              (blur)="validateField('voucherMax')"
+              [attr.aria-invalid]="errors().voucherMax ? 'true' : null"
+              aria-describedby="voucher-max-error"
+            />
+            <p id="voucher-max-error" class="field-error">{{ errors().voucherMax }}</p>
+          </div>
+        </div>
+
+        @if (store.error()) {
+          <p class="error" role="alert">{{ store.error() }}</p>
+        }
+        <p class="notice" role="status" aria-live="polite">{{ store.notice() }}</p>
+
+        <div class="actions">
+          <button qnButton variant="ghost" type="button" (click)="reset()">Dəyişiklikləri at</button>
+          <button qnButton variant="primary" type="submit" [loading]="store.saving()">Yadda saxla</button>
+        </div>
+      </form>
+    }
+  }
+  @default {
+    <p class="state" role="status">Yüklənir…</p>
+  }
+}

@@ -6,4 +6,5 @@ export * from './lib/button';
 export * from './lib/chart';
 export * from './lib/confirm-dialog';
 export * from './lib/page-skeleton';
+export * from './lib/pager';
 export * from './lib/stat';
