@@ -3,6 +3,11 @@ import { Router, Routes } from '@angular/router';
 import { AuthService, guestGuard, roleGuard } from '@qonaqet/auth';
 import { PORTAL_ROLES, SECTIONS } from './navigation';
 
+/** Hazır bölmələrin öz route-ları; qalanları hələ skeletdir (SectionPage). */
+const SECTION_ROUTES: Partial<Record<string, () => Promise<Routes>>> = {
+  redeem: () => import('./redeem/redeem.routes').then((m) => m.REDEEM_ROUTES),
+};
+
 /** Girişdən sonra rola uyğun ilk bölmə (guard kimi: istifadəçi yükləndikdən sonra işləyir). */
 const firstAllowedSection = async () => {
   const auth = inject(AuthService);
@@ -30,13 +35,18 @@ export const routes: Routes = [
     loadComponent: () => import('./shell/shell').then((m) => m.Shell),
     children: [
       { path: '', pathMatch: 'full', canActivate: [firstAllowedSection], children: [] },
-      ...SECTIONS.map((section) => ({
-        path: section.path,
-        title: `${section.title} — QONAQET Biznes`,
-        canActivate: [roleGuard(...section.roles)],
-        data: { title: section.title, task: section.task },
-        loadComponent: () => import('./pages/section-page').then((m) => m.SectionPage),
-      })),
+      ...SECTIONS.map((section) => {
+        const children = SECTION_ROUTES[section.path];
+        return {
+          path: section.path,
+          title: `${section.title} — QONAQET Biznes`,
+          canActivate: [roleGuard(...section.roles)],
+          data: { title: section.title, task: section.task },
+          ...(children
+            ? { loadChildren: children }
+            : { loadComponent: () => import('./pages/section-page').then((m) => m.SectionPage) }),
+        };
+      }),
     ],
   },
   { path: '**', redirectTo: '' },

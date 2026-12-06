@@ -7,6 +7,7 @@ import { provideApiBaseUrl } from '@qonaqet/api-client';
 import { authInterceptor, provideAuth, type Role } from '@qonaqet/auth';
 import { STORAGE_KEY, me, tokens } from '@qonaqet/auth/testing';
 import { routes } from './app.routes';
+import { business } from './business/testing';
 
 async function start(roles: Role[] | null, url = '/') {
   localStorage.clear();
@@ -26,7 +27,7 @@ async function start(roles: Role[] | null, url = '/') {
   if (roles) (await vi.waitFor(() => http.expectOne('/api/v1/me'))).flush(me(roles));
   await nav;
   await harness.fixture.whenStable();
-  return { harness, router: TestBed.inject(Router), root: harness.fixture.nativeElement as HTMLElement };
+  return { harness, http, router: TestBed.inject(Router), root: harness.fixture.nativeElement as HTMLElement };
 }
 
 const navLinks = (root: HTMLElement) => [...root.querySelectorAll('nav a')].map((a) => a.textContent?.trim());
@@ -68,5 +69,24 @@ describe('business-portal routing', () => {
     const { router, root } = await start(['User']);
     expect(router.url).toBe('/forbidden');
     expect(root.querySelector('h1')?.textContent).toBe('Giriş icazəsi yoxdur');
+  });
+
+  it('bir neçə biznesi olan sahib üst paneldə biznesi seçir', async () => {
+    const { harness, http, root } = await start(['BusinessOwner'], '/catalog');
+    (await vi.waitFor(() => http.expectOne('/api/v1/business/mine'))).flush({
+      businesses: [business('b1', 'Çayxana'), business('b2', 'Kofe evi')],
+      applications: [],
+    });
+    const select = await vi.waitFor(async () => {
+      await harness.fixture.whenStable();
+      const el = root.querySelector<HTMLSelectElement>('header select');
+      if (!el) throw new Error('switcher yoxdur');
+      return el;
+    });
+    expect([...select.options].map((o) => o.textContent)).toEqual(['Çayxana', 'Kofe evi']);
+
+    select.value = 'b2';
+    select.dispatchEvent(new Event('change'));
+    expect(localStorage.getItem('qn.business-portal.business')).toBe('b2');
   });
 });

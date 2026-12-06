@@ -78,3 +78,78 @@ test('bitmiş token yenilənir; refresh uğursuzdursa login-ə qaytarır', async
   await expect(page).toHaveURL(/\/login\?returnUrl=%2Fcatalog$/);
   expect(refreshes).toBe(1);
 });
+
+test('işçi kodu skanerlə oxudur, məhsul seçib təhvil verir, qəbzi görür və təhvili geri alır', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const base = '/api/v1/business/b1';
+  const gift = {
+    kind: 'Gift',
+    id: 'g-1',
+    title: 'Hədiyyə',
+    status: 'Opened',
+    amountQepik: null,
+    label: 'Hədiyyə',
+    expiresAt: inMinutes(60 * 24),
+    canRedeem: true,
+    redeemedAt: null,
+    gift: {
+      kind: 'Items',
+      scope: 'Business',
+      remainingQepik: 1100,
+      items: [
+        { catalogItemId: 'i-tea', title: 'Çay', unitPriceQepik: 300, remainingQty: 2 },
+        { catalogItemId: 'i-cake', title: 'Paxlava', unitPriceQepik: 500, remainingQty: 1 },
+      ],
+    },
+  };
+  const item = { id: 'r-1', source: 'Gift', title: '1 × Çay', valueQepik: 300, isReversal: false, byMe: true, at: new Date().toISOString() };
+  let redeemed = false;
+  let reversed = false;
+  let redeemBody: unknown;
+  await mockApi(page, {
+    'GET /api/v1/me': () => ({ status: 200, json: staff }),
+    'GET /api/v1/business/mine': () => ({
+      status: 200,
+      json: { businesses: [{ businessId: 'b1', name: 'Çayxana', slug: 'cayxana', type: 'Cafe', status: 'Active', role: 'Staff' }], applications: [] },
+    }),
+    [`GET ${base}/redemptions`]: () => {
+      const items = reversed ? [{ ...item, id: 'r-2', valueQepik: -300, isReversal: true, reversesId: 'r-1' }, item] : redeemed ? [item] : [];
+      return { status: 200, json: { date: '2026-12-06', count: reversed ? 0 : items.length, valueQepik: 0, totals: [], items, truncated: false } };
+    },
+    [`POST ${base}/redeem/preview`]: () => ({ status: 200, json: gift }),
+    [`POST ${base}/redeem`]: (body) => {
+      redeemBody = body;
+      redeemed = true;
+      return { status: 200, json: { ...gift, redemptionId: 'r-1', redeemedAt: new Date().toISOString(), gift: { ...gift.gift, redeemedNowQepik: 300 } } };
+    },
+    [`POST ${base}/redemptions/r-1/reverse`]: () => {
+      reversed = true;
+      return { status: 200, json: { redemptionId: 'r-1', reversalId: 'r-2', redemption: gift } };
+    },
+  });
+  await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [KEY, JSON.stringify(tokens('a1'))] as const);
+
+  await page.goto('/redeem');
+  await expect(page.getByText('Bu gün hələ təhvil yoxdur.')).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Kod' })).toBeFocused();
+
+  // USB skaner klaviatura kimi yazıb Enter basır.
+  await page.keyboard.type('QN-7Q2K');
+  await page.keyboard.press('Enter');
+  await expect(page.getByLabel('Çay')).toBeFocused();
+  await page.getByLabel('Çay').fill('1');
+  await page.getByLabel('Paxlava').fill('0');
+  await page.getByRole('button', { name: /Təhvil ver/ }).click();
+
+  await expect(page.getByRole('heading', { name: 'Təhvil verildi ✓' })).toBeVisible();
+  expect(redeemBody).toEqual({ code: 'QN-7Q2K', lines: [{ catalogItemId: 'i-tea', qty: 1 }], amountQepik: null });
+  await expect(page.getByRole('button', { name: 'Çap et' })).toBeVisible();
+
+  await page.getByRole('row', { name: /1 × Çay/ }).getByRole('button', { name: 'Geri al' }).click();
+  const dialog = page.getByRole('alertdialog', { name: 'Təhvili geri al?' });
+  await dialog.getByRole('button', { name: 'Geri al' }).click();
+  await expect(page.getByText('Geri alındı: 1 × Çay')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Geri al' })).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
