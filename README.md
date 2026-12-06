@@ -253,6 +253,18 @@ Flutter, `mobile/` — quraşdırma, flavor-lar, push və deep link-lər: **[`mo
 - **Reytinq** (lövhələr, "Sizin yeriniz", səviyyə, nişanlar, təhvildən sonra xal push-u), **QONAQET Plus**, **Profil**
   (reytinq opt-in + ləqəb, biznes müraciəti, hesabın silinməsi).
 
+### Admin və korporativ portal (E18)
+
+Angular, `web/projects/admin` — rola görə iki portal bir tətbiqdə (`npx ng serve admin`).
+
+- **Admin:** panel (növbələrin sayları), kateqoriyalar (dinamik sahə konstruktoru) və təsdiqlər, bizneslər, istifadəçilər, hədiyyələr
+  (axtarış, emaili yenidən göndər, refund), korporativ sifarişlər (bank köçürməsinin təsdiqi), şirkətlər, kampaniyalar, hovuzlar (əl ilə
+  depozit + uzlaşdırma), ödənişlər/refund-lar, payout-lar, partnyor client-ləri və balans artımı, Plus, şikayətlər, audit log,
+  reytinq moderasiyası, fon işləri (`job_runs`). Silinə bilən hər siyahıda "silinmişləri göstər" + bərpa; qalıcı silmə yoxdur.
+- **Korporativ portal (`CorporateUser`):** sifariş sihirbazı (şablon → CSV + sətir-sətir validasiya → kart/bank köçürməsi → tərəqqi),
+  hesabat (alıcı üzrə yalnız email + istifadə olunub: bəli/xeyr) və CSR kampaniyaları; PDF/CSV hesabatlarda şəxsi məlumat yoxdur.
+- Pul hərəkət etdirən hər əməliyyat təsdiq dialoqu və `Idempotency-Key` ilə gedir (təkrar cəhd eyni açarla).
+
 ## Vəziyyət
 
 Backend təməli (E01), hesab/giriş (E02: OTP, JWT + refresh rotasiyası, rollar, profil, FCM token-ləri, bloklama) və
@@ -269,7 +281,8 @@ QONAQET Plus (E12: brendlər, kuponlar, atomik kod açılışı, brend yoxlamas�
 inteqrasiya platforması (E13: Partner API host-u, client credentials + scope-lar, kod/təhvil/geri alma, kataloq sinxronu, issuer hədiyyələri +
 partnyor balansı, webhook-lar, sandbox, OpenAPI + təlimat, sahibin öz client-ləri) və
 mobil özül (E14: flavor-lar, arxitektura + DI, token theme, ApiClient, öz plugin-lər, auth + routing, push + deep link-lər, QR) və
-mobil istifadəçi funksiyaları (E15: kəşf, hədiyyə axını + ödəniş, hədiyyələrim, ismarla + claim-lər, status sihirbazı, reytinq, Plus, profil) hazırdır.
+mobil istifadəçi funksiyaları (E15: kəşf, hədiyyə axını + ödəniş, hədiyyələrim, ismarla + claim-lər, status sihirbazı, reytinq, Plus, profil) və
+admin + korporativ portal (E18: bütün admin modulları, korporativ sifariş sihirbazı, CSR hesabatları) hazırdır.
 İş `docs/epics/*.md`-də izlənir; ümumi görünüş **[`docs/BOARD.md`](docs/BOARD.md)**. Hər PR bir task-a aiddir (`Task: Exx-Tnn`),
 hər developer eyni anda bir epic saxlayır (`scripts/epic.py status`).
 

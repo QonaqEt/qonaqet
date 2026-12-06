@@ -19,10 +19,22 @@ public sealed class IntegrationClientRepository(QonaqetDbContext context) : IInt
     public async Task<IntegrationClient?> FindByClientIdAsync(string clientId, CancellationToken cancellationToken) =>
         await context.Set<IntegrationClient>().FirstOrDefaultAsync(c => c.ClientId == clientId, cancellationToken).ConfigureAwait(false);
 
-    public async Task<IReadOnlyList<IntegrationClient>> ListAsync(
-        IntegrationOwnerType? ownerType, Guid? ownerId, int limit, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<IntegrationClient>> ListAsync(
+        IntegrationOwnerType? ownerType, Guid? ownerId, int limit, CancellationToken cancellationToken) =>
+        ListAsync(context.Set<IntegrationClient>(), ownerType, ownerId, limit, cancellationToken);
+
+    // Admin siyahısı ("silinmişləri göstər"): qlobal soft-delete filtri yalnız burada keçilir.
+    public Task<IReadOnlyList<IntegrationClient>> ListIncludingDeletedAsync(
+        IntegrationOwnerType? ownerType, Guid? ownerId, int limit, CancellationToken cancellationToken) =>
+        ListAsync(context.Set<IntegrationClient>().IgnoreQueryFilters(), ownerType, ownerId, limit, cancellationToken);
+
+    public async Task<IntegrationClient?> GetIncludingDeletedAsync(IntegrationClientId id, CancellationToken cancellationToken) =>
+        await context.Set<IntegrationClient>().IgnoreQueryFilters().FirstOrDefaultAsync(c => c.Id == id, cancellationToken).ConfigureAwait(false);
+
+    private static async Task<IReadOnlyList<IntegrationClient>> ListAsync(
+        IQueryable<IntegrationClient> source, IntegrationOwnerType? ownerType, Guid? ownerId, int limit, CancellationToken cancellationToken)
     {
-        var query = context.Set<IntegrationClient>().AsNoTracking();
+        var query = source.AsNoTracking();
         if (ownerType is { } type)
         {
             query = query.Where(c => c.OwnerType == type);

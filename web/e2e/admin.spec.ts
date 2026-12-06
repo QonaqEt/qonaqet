@@ -18,7 +18,13 @@ export async function mockApi(page: Page, handlers: Record<string, Handler>) {
     const url = new URL(route.request().url());
     const handler = handlers[`${route.request().method()} ${url.pathname}`];
     if (!handler) return route.fulfill({ status: 404, json: { code: 'not_mocked' } });
-    const result = handler(route.request().postDataJSON(), url);
+    let body: unknown = null;
+    try {
+      body = route.request().postDataJSON();
+    } catch {
+      body = route.request().postData(); // multipart (CSV yükləmə)
+    }
+    const result = handler(body, url);
     if (result.body !== undefined) return route.fulfill({ status: result.status, body: result.body, contentType: result.contentType });
     return result.json === undefined ? route.fulfill({ status: result.status }) : route.fulfill({ status: result.status, json: result.json });
   });
@@ -302,4 +308,61 @@ test('partnyorlar və şikayətlər: client yaradılır (secret bir dəfə), şi
   await dialog.getByRole('button', { name: 'Həll olundu' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Şikayət həll olundu.' })).toBeVisible();
   await expect(page.getByRole('row', { name: /Nar Kafe/ })).toContainText('Həll olunub');
+});
+
+test('korporativ portal: şablon → CSV → bank köçürməsi; CSR hesabatı', async ({ page }) => {
+  const draft = {
+    id: '0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0', kind: 'Voucher', scope: 'Network', businessId: null, items: [], unitPriceQepik: 2000,
+    message: 'Təşəkkürlər!', deliverAt: '2026-12-06T10:00:00Z', expiryAction: 'DonateToPool', recipientCount: 0, totalQepik: 0,
+    paymentMethod: null, paymentId: null, bankReference: null, status: 'Draft', sentCount: 0, createdAt: '2026-12-06T10:00:00Z', paidAt: null, completedAt: null,
+  };
+  let current: Record<string, unknown> = draft;
+  let created: unknown = null;
+  let uploaded = '';
+  await login(page, corporate, {
+    'GET /api/v1/corporate/orders': () => ({ status: 200, json: created ? [current] : [] }),
+    'GET /api/v1/corporate/me': () => ({ status: 200, json: { id: 'co1', name: 'Kapital', voen: '1234567890', brandColor: null, contactEmail: 'hr@kapital.az' } }),
+    'GET /api/v1/businesses': () => ({ status: 200, json: { items: [], total: 0 } }),
+    'POST /api/v1/corporate/orders': (body) => ((created = body), { status: 201, json: draft }),
+    [`GET /api/v1/corporate/orders/${draft.id}`]: () => ({ status: 200, json: current }),
+    [`POST /api/v1/corporate/orders/${draft.id}/recipients`]: () => (
+      (current = { ...draft, recipientCount: 2, totalQepik: 4000 }), { status: 200, json: { accepted: true, recipientCount: 2, totalQepik: 4000, errors: [] } }
+    ),
+    [`POST /api/v1/corporate/orders/${draft.id}/pay`]: (body) => (
+      (current = { ...current, status: 'AwaitingPayment', paymentMethod: (body as { method: string }).method }),
+      { status: 200, json: { orderId: draft.id, method: 'BankTransfer', amountQepik: 4000, bankTransferReference: 'QONAQET-0F1E2D3C4B5A' } }
+    ),
+    'GET /api/v1/corporate/campaigns': () => ({
+      status: 200, json: [{ id: 'k1', title: 'Novruz süfrəsi', status: 'Active', startsAt: '2026-03-01T20:00:00Z', endsAt: '2026-03-31T20:00:00Z', goalQepik: 100000, raisedQepik: 50000 }],
+    }),
+    'GET /api/v1/corporate/campaigns/k1/report': () => ({
+      status: 200, json: { campaignId: 'k1', title: 'Novruz süfrəsi', status: 'Active', startsAt: '2026-03-01T20:00:00Z', endsAt: '2026-03-31T20:00:00Z', goalQepik: 100000, raisedQepik: 50000, donations: 4, treatsFunded: 120, treatsValueQepik: 48000 },
+    }),
+  });
+  page.on('request', (r) => { if (r.url().endsWith('/recipients')) uploaded = r.postData() ?? ''; });
+
+  await expect(page).toHaveURL(/\/gift-orders$/);
+  await page.getByRole('link', { name: 'Yeni sifariş' }).click();
+  await page.getByLabel('Hər alıcıya məbləğ (AZN)').fill('20');
+  await page.getByLabel('Mesaj (istəyə görə)').fill('Təşəkkürlər!');
+  await expect(page.locator('.preview')).toContainText('Kapital sizə hədiyyə göndərdi');
+  await page.getByRole('button', { name: 'Davam et: alıcılar' }).click();
+  await expect(page).toHaveURL(new RegExp(`/gift-orders/${draft.id}$`));
+  expect(created).toMatchObject({ kind: 'Voucher', scope: 'Network', amountQepik: 2000, message: 'Təşəkkürlər!', expiryAction: 'DonateToPool' });
+
+  await page.getByLabel('Alıcı siyahısı (CSV)').setInputFiles({
+    name: 'alicilar.csv', mimeType: 'text/csv', buffer: Buffer.from('name,email\nLeyla,leyla@example.az\nRauf,rauf@example.az\n'),
+  });
+  await expect(page.getByText('Qəbul edildi: 2 alıcı')).toBeVisible();
+  expect(uploaded).toContain('leyla@example.az');
+  await page.getByLabel(/Bank köçürməsi/).check();
+  await page.getByRole('button', { name: /^Ödənişə keç/ }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Bank köçürməsini seç' }).click();
+  await expect(page.getByRole('heading', { name: 'Ödəniş gözlənilir' })).toBeVisible();
+  await expect(page.getByText('QONAQET-0F1E2D3C4B5A')).toBeVisible();
+
+  await section(page, 'CSR kampaniyaları');
+  await page.getByRole('link', { name: 'Hesabat: Novruz süfrəsi' }).click();
+  await expect(page.locator('dl.stats')).toContainText('120');
+  await expect(page.getByText('Hesabatda heç bir şəxs')).toBeVisible();
 });

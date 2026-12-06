@@ -1,0 +1,49 @@
+<div class="head">
+  <h1>CSR kampaniyaları</h1>
+</div>
+<p class="hint">Kampaniyalar QONAQET komandası ilə birlikdə yaradılır və kart və ya bank köçürməsi ilə maliyyələşdirilir. Hesabatlarda yalnız ümumi rəqəmlər var.</p>
+
+@switch (store.state()) {
+  @case ('error') {
+    <div class="state" role="alert">
+      <p>{{ store.error() }}</p>
+      <button qnButton type="button" (click)="store.loadList()">Yenidən cəhd et</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (!store.campaigns().length) {
+      <p class="state">Şirkətinizin hələ CSR kampaniyası yoxdur. Yeni kampaniya üçün QONAQET komandası ilə əlaqə saxlayın.</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Kampaniya</th>
+              <th scope="col">Müddət</th>
+              <th scope="col">Status</th>
+              <th scope="col">Məqsəd</th>
+              <th scope="col"><span class="qn-visually-hidden">Əməliyyatlar</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of store.campaigns(); track c.id) {
+              <tr>
+                <th scope="row">{{ c.title }}</th>
+                <td>{{ period(c.startsAt, c.endsAt) }}</td>
+                <td><span class="badge" [class.off]="c.status !== 'Active'">{{ statusLabels[c.status] }}</span></td>
+                <td>
+                  <label [for]="'goal-' + c.id">{{ money(c.raisedQepik) }} / {{ money(c.goalQepik) }} ({{ percent(c.raisedQepik, c.goalQepik) }}%)</label>
+                  <progress [id]="'goal-' + c.id" max="100" [value]="percent(c.raisedQepik, c.goalQepik)"></progress>
+                </td>
+                <td><a qnButton variant="secondary" [routerLink]="c.id" [attr.aria-label]="'Hesabat: ' + c.title">Hesabat</a></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+  @default {
+    <p class="state" role="status">Yüklənir…</p>
+  }
+}

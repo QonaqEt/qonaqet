@@ -1,0 +1,168 @@
+<div class="head">
+  <h1>Yeni hədiyyə sifarişi</h1>
+  <a qnButton variant="ghost" routerLink="/gift-orders">Sifarişlərə qayıt</a>
+</div>
+<qn-order-steps [current]="0" />
+
+@switch (store.state()) {
+  @case ('error') {
+    <div class="state" role="alert">
+      <p>{{ store.error() }}</p>
+      <button qnButton type="button" (click)="store.load()">Yenidən cəhd et</button>
+    </div>
+  }
+  @case ('ready') {
+    @let d = draft();
+    @let e = errors();
+    <div class="layout">
+      <form class="form" (submit)="submit($event)" novalidate aria-labelledby="template-title">
+        <h2 id="template-title">Hədiyyə şablonu</h2>
+        <p class="hint">Bütün alıcılar eyni hədiyyəni alır. Alıcı siyahısını növbəti addımda yükləyəcəksiniz.</p>
+
+        <fieldset>
+          <legend>Nə hədiyyə edilir?</legend>
+          <label class="check"><input type="radio" name="kind" value="Voucher" [checked]="d.kind === 'Voucher'" (change)="setKind('Voucher')" />
+            <span><strong>Vauçer (məbləğ)</strong> Alıcı istədiyini seçir, qismən istifadə edə bilər.</span></label>
+          <label class="check"><input type="radio" name="kind" value="Items" [checked]="d.kind === 'Items'" (change)="setKind('Items')" />
+            <span><strong>Məhsullar</strong> Bir biznesin kataloqundan konkret məhsullar.</span></label>
+        </fieldset>
+
+        @if (d.kind === 'Voucher') {
+          <fieldset>
+            <legend>Harada istifadə olunur?</legend>
+            <label class="check"><input type="radio" name="scope" value="Network" [checked]="d.scope === 'Network'" (change)="setScope('Network')" />
+              <span><strong>QONAQET şəbəkəsi</strong> Şəbəkə vauçeri qəbul edən istənilən məkanda.</span></label>
+            <label class="check"><input type="radio" name="scope" value="Business" [checked]="d.scope === 'Business'" (change)="setScope('Business')" />
+              <span><strong>Bir biznes</strong></span></label>
+          </fieldset>
+        }
+
+        @if (d.scope === 'Business') {
+          <div class="field">
+            <label for="order-business">Biznes</label>
+            <select id="order-business" (change)="setBusiness(value($event))" [attr.aria-invalid]="e.businessId ? 'true' : null" aria-describedby="order-business-error">
+              <option value="" [selected]="!d.businessId">Seçin</option>
+              @for (b of store.businesses(); track b.id) {
+                <option [value]="b.id" [selected]="d.businessId === b.id">{{ b.name }} — {{ b.address }}</option>
+              }
+            </select>
+            <p id="order-business-error" class="field-error">{{ e.businessId }}</p>
+          </div>
+        }
+
+        @if (d.kind === 'Voucher') {
+          <div class="field">
+            <label for="order-amount">Hər alıcıya məbləğ (AZN)</label>
+            <input id="order-amount" inputmode="decimal" [value]="d.amount" (input)="set('amount', value($event))"
+              [attr.aria-invalid]="e.amount ? 'true' : null" aria-describedby="order-amount-hint order-amount-error" />
+            <p id="order-amount-hint" class="hint">
+              @if (d.scope === 'Network') {
+                Şəbəkə vauçeri 2–200 AZN.
+              } @else if (business(); as b) {
+                Bu biznesdə {{ money(b.voucherMinQepik) }} – {{ money(b.voucherMaxQepik) }}.
+              }
+            </p>
+            <p id="order-amount-error" class="field-error">{{ e.amount }}</p>
+          </div>
+        } @else if (d.businessId) {
+          <fieldset aria-describedby="order-items-error">
+            <legend>Məhsullar (hər alıcıya, cəmi 1–10)</legend>
+            @switch (store.catalogState()) {
+              @case ('ready') {
+                @for (item of store.catalog(); track item.id) {
+                  <div class="field">
+                    <label [for]="'qty-' + item.id">{{ item.title }} · {{ money(item.priceQepik) }}</label>
+                    <input class="qty" [id]="'qty-' + item.id" type="number" min="0" max="10" [value]="d.quantities[item.id] ?? 0"
+                      (input)="setQty(item.id, value($event))" />
+                  </div>
+                } @empty {
+                  <p class="state">Bu biznesin hədiyyə edilə bilən məhsulu yoxdur.</p>
+                }
+              }
+              @case ('error') {
+                <p class="error" role="alert">Kataloq yüklənmədi. <button qnButton type="button" (click)="store.loadCatalog(d.businessId)">Yenidən cəhd et</button></p>
+              }
+              @default {
+                <p class="state" role="status">Yüklənir…</p>
+              }
+            }
+            <p id="order-items-error" class="field-error">{{ e.items }}</p>
+          </fieldset>
+        }
+
+        <div class="field">
+          <label for="order-message">Mesaj (istəyə görə)</label>
+          <textarea id="order-message" rows="3" [attr.maxlength]="messageMax" [value]="d.message" (input)="set('message', value($event))"
+            [attr.aria-invalid]="e.message ? 'true' : null" aria-describedby="order-message-hint order-message-error"></textarea>
+          <p id="order-message-hint" class="hint">{{ d.message.length }} / {{ messageMax }}. Hər alıcının hədiyyə kartında görünür.</p>
+          <p id="order-message-error" class="field-error">{{ e.message }}</p>
+        </div>
+
+        <fieldset>
+          <legend>Nə vaxt çatdırılsın?</legend>
+          <label class="check"><input type="radio" name="deliver" [checked]="!d.deliverLater" (change)="set('deliverLater', false)" />
+            <span><strong>Ödənişdən dərhal sonra</strong></span></label>
+          <label class="check"><input type="radio" name="deliver" [checked]="d.deliverLater" (change)="set('deliverLater', true)" />
+            <span><strong>Planlaşdır</strong> Bakı vaxtı ilə.</span></label>
+          @if (d.deliverLater) {
+            <div class="row">
+              <div class="field">
+                <label for="order-date">Tarix</label>
+                <input id="order-date" type="date" [min]="today" [max]="maxDate" [value]="d.deliverDate" (input)="set('deliverDate', value($event))"
+                  [attr.aria-invalid]="e.deliverDate ? 'true' : null" aria-describedby="order-date-error" />
+                <p id="order-date-error" class="field-error">{{ e.deliverDate }}</p>
+              </div>
+              <div class="field">
+                <label for="order-time">Saat</label>
+                <input id="order-time" type="time" [value]="d.deliverTime" (input)="set('deliverTime', value($event))"
+                  [attr.aria-invalid]="e.deliverTime ? 'true' : null" aria-describedby="order-time-error" />
+                <p id="order-time-error" class="field-error">{{ e.deliverTime }}</p>
+              </div>
+            </div>
+          }
+        </fieldset>
+
+        <fieldset aria-describedby="order-expiry-hint">
+          <legend>Hədiyyə istifadə olunmasa</legend>
+          @for (action of expiryActions; track action) {
+            <label class="check"><input type="radio" name="expiry" [value]="action" [checked]="d.expiryAction === action" (change)="set('expiryAction', action)" />
+              <span>{{ expiryLabels[action] }}</span></label>
+          }
+          <p id="order-expiry-hint" class="hint">Bank köçürməsi ilə ödəniş yalnız bağışlama seçimi ilə mümkündür.</p>
+        </fieldset>
+
+        @if (store.formError()) {
+          <p class="error" role="alert">{{ store.formError() }}</p>
+        }
+        <div class="actions start">
+          <button qnButton variant="primary" type="submit" [loading]="store.saving()">Davam et: alıcılar</button>
+        </div>
+      </form>
+
+      @if (store.corporate(); as corporate) {
+        <aside aria-labelledby="preview-title">
+          <h2 id="preview-title">Önizləmə</h2>
+          <div class="preview" [style.border-left-color]="corporate.brandColor">
+            <span class="hint">Korporativ hədiyyə</span>
+            <span class="from">{{ corporate.name }} sizə hədiyyə göndərdi</span>
+            <span class="price">{{ unitPrice() !== null ? money(unitPrice()!) : '—' }}</span>
+            <span>
+              @if (d.kind === 'Voucher') {
+                {{ d.scope === 'Network' ? 'QONAQET şəbəkəsində istifadə olunur' : (business()?.name ?? 'Biznes seçilməyib') }}
+              } @else {
+                {{ business()?.name ?? 'Biznes seçilməyib' }}
+              }
+            </span>
+            @if (d.message.trim()) {
+              <p>{{ d.message }}</p>
+            }
+          </div>
+          <p class="hint">Brend adı və rəngi şirkət profilindən gəlir.</p>
+        </aside>
+      }
+    </div>
+  }
+  @default {
+    <p class="state" role="status">Yüklənir…</p>
+  }
+}

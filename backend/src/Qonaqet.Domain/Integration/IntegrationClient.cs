@@ -155,6 +155,18 @@ public sealed class IntegrationClient : AggregateRoot<IntegrationClientId>
         MarkUpdated(at, by);
     }
 
+    /// <summary>
+    /// Ləğv edilmiş client-in bərpası (admin): köhnə secret-lər geri gəlmir — yalnız yeni secret işləyir, keçid müddəti yoxdur.
+    /// </summary>
+    public void Reinstate(string newSecretHash, DateTimeOffset at, Guid? by)
+    {
+        Restore(at, by);
+        SecretHash = Guard.NotNullOrWhiteSpace(newSecretHash);
+        PreviousSecretHash = null;
+        PreviousSecretExpiresAt = null;
+        MarkUpdated(at, by);
+    }
+
     /// <summary>Verilən hash-lərdən biri cari secret-ə və ya hələ müddəti bitməmiş əvvəlki secret-ə uyğundurmu (müqayisəni çağıran edir).</summary>
     public bool AcceptsPreviousSecretAt(DateTimeOffset now) => PreviousSecretHash is not null && PreviousSecretExpiresAt > now;
 

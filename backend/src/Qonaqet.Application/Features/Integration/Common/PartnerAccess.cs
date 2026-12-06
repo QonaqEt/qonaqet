@@ -86,7 +86,8 @@ public sealed record IntegrationClientDto(
     int RateLimitPerMinute,
     DateTimeOffset? LastUsedAt,
     DateTimeOffset? PreviousSecretExpiresAt,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt,
+    DateTimeOffset? RevokedAt = null);
 
 /// <param name="ClientSecret">Yalnız bu cavabda göstərilir — saxlanılmır və bir daha alına bilməz.</param>
 public sealed record IntegrationClientSecretDto(IntegrationClientDto Client, string ClientSecret);
@@ -98,6 +99,6 @@ public static class IntegrationMapping
         ArgumentNullException.ThrowIfNull(client);
         return new IntegrationClientDto(
             client.Id.Value, client.Name, client.ClientId, client.OwnerType, client.OwnerId, client.BusinessIds, client.Scopes, client.IsSandbox,
-            client.RateLimitPerMinute, client.LastUsedAt, client.PreviousSecretExpiresAt, client.CreatedAt);
+            client.RateLimitPerMinute, client.LastUsedAt, client.PreviousSecretExpiresAt, client.CreatedAt, client.IsDeleted ? client.DeletedAt : null);
     }
 }

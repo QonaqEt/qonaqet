@@ -25,9 +25,9 @@ Mənbə: `docs/epics/Exx.md`. Dəyişmək üçün: `scripts/epic.py claim|releas
 | [E15](epics/E15.md) | Mobile user features | ✅ done | @Tapdiq49 | 10/10 | — |
 | [E16](epics/E16.md) | Mobile business mode | ✅ done | @Tapdiq49 | 5/5 | — |
 | [E17](epics/E17.md) | Business portal (web) | ✅ done | @Tapdiq49 | 10/10 | — |
-| [E18](epics/E18.md) | Admin & corporate portal (web) | 🔄 in-progress | @Tapdiq49 | 5/6 | — |
+| [E18](epics/E18.md) | Admin & corporate portal (web) | ✅ done | @Tapdiq49 | 6/6 | — |
 | [E19](epics/E19.md) | Landing website (web) | ⬜ todo · 🟢 götürülə bilər | — | 0/11 | — |
-| [E20](epics/E20.md) | Production readiness | ⬜ todo | — | 0/7 | E18, E19 |
+| [E20](epics/E20.md) | Production readiness | ⬜ todo | — | 0/7 | E19 |
 
 ## Hazırda işlənən task-lar
 
@@ -319,7 +319,7 @@ Yoxdur.
 
 ## E18 — Admin & corporate portal (web)
 
-🔄 in-progress · @Tapdiq49 · 5/6 task
+✅ done · @Tapdiq49 · 6/6 task
 
 | | Task | Ad | Area | Priority | Size |
 |---|---|---|---|---|---|
@@ -328,7 +328,7 @@ Yoxdur.
 | ✅ | E18-T03 | Bizneslər, istifadəçilər və hədiyyələr | web-admin | p1 | L |
 | ✅ | E18-T04 | Korporativ sifarişlər, kampaniyalar və hovuzlar | web-admin | p1 | L |
 | ✅ | E18-T05 | Ödənişlər, payout-lar, partnyorlar, Plus, hesabatlar | web-admin | p1 | L |
-| ⬜ | E18-T06 | Korporativ portal | web-admin | p1 | L |
+| ✅ | E18-T06 | Korporativ portal | web-admin | p1 | L |
 
 ## E19 — Landing website (web)
 

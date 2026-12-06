@@ -119,6 +119,11 @@
   </form>
 }
 
+<label class="check toggle">
+  <input id="clients-deleted" type="checkbox" [checked]="store.includeDeleted()" (change)="setIncludeDeleted($any($event.target).checked)" />
+  <span>Ləğv edilmişləri göstər</span>
+</label>
+
 @switch (store.state()) {
   @case ('error') {
     <div class="state" role="alert">
@@ -144,7 +149,7 @@
           </thead>
           <tbody>
             @for (client of store.clients(); track client.id) {
-              <tr>
+              <tr [class.deleted]="client.revokedAt">
                 <th scope="row">
                   {{ client.name }}
                   @if (client.isSandbox) {
@@ -158,6 +163,11 @@
                 <td>{{ client.lastUsedAt ? formatDateTime(client.lastUsedAt) : '—' }}</td>
                 <td>
                   <div class="row-actions">
+                    @if (client.revokedAt) {
+                      <span class="badge off">Ləğv edilib: {{ formatDateTime(client.revokedAt) }}</span>
+                      <button qnButton variant="secondary" type="button" [disabled]="store.busy()" (click)="restore(client)"
+                        [attr.aria-label]="'Bərpa et: ' + client.name">Bərpa et</button>
+                    } @else {
                     @if (client.scopes.includes('gifts:issue')) {
                       <button qnButton variant="secondary" type="button" (click)="startTopUp(client)" [attr.aria-label]="'Balans artır: ' + client.name">Balans artır</button>
                     }
@@ -165,6 +175,7 @@
                       [attr.aria-label]="'Secret yenilə: ' + client.name">Secret yenilə</button>
                     <button qnButton variant="ghost" type="button" [disabled]="store.busy()" (click)="revoke(client)"
                       [attr.aria-label]="'Ləğv et: ' + client.name">Ləğv et</button>
+                    }
                   </div>
                 </td>
               </tr>

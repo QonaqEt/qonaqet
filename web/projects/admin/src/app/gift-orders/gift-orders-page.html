@@ -1,0 +1,58 @@
+<div class="head">
+  <h1>Hədiyyə sifarişləri</h1>
+  <a qnButton variant="primary" routerLink="new">Yeni sifariş</a>
+</div>
+
+@switch (store.state()) {
+  @case ('error') {
+    <div class="state" role="alert">
+      <p>{{ store.error() }}</p>
+      <button qnButton type="button" (click)="store.load()">Yenidən cəhd et</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (!store.orders().length) {
+      <div class="state">
+        <p>Hələ sifariş yoxdur. İşçilərinizə və ya müştərilərinizə hədiyyə göndərmək üçün yeni sifariş yaradın.</p>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Yaradılıb</th>
+              <th scope="col">Hədiyyə</th>
+              <th scope="col" class="num">Alıcılar</th>
+              <th scope="col" class="num">Cəmi</th>
+              <th scope="col">Status</th>
+              <th scope="col"><span class="qn-visually-hidden">Əməliyyatlar</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (o of store.orders(); track o.id) {
+              <tr>
+                <td>{{ formatDateTime(o.createdAt) }}</td>
+                <td>
+                  {{ o.kind === 'Voucher' ? (o.scope === 'Network' ? 'Şəbəkə vauçeri' : 'Vauçer') : 'Məhsullar' }}
+                  · {{ money(o.unitPriceQepik) }}
+                </td>
+                <td class="num">{{ o.recipientCount }}</td>
+                <td class="num">{{ money(o.totalQepik) }}</td>
+                <td>
+                  <span class="badge" [class.off]="o.status === 'Cancelled'">{{ statusLabels[o.status] }}</span>
+                  @if (o.status === 'Sending') {
+                    <br /><span class="hint">{{ o.sentCount }} / {{ o.recipientCount }}</span>
+                  }
+                </td>
+                <td><a qnButton variant="secondary" [routerLink]="o.id" [attr.aria-label]="'Aç: sifariş ' + formatDateTime(o.createdAt)">Aç</a></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+  @default {
+    <p class="state" role="status">Yüklənir…</p>
+  }
+}

@@ -7,6 +7,7 @@ using Qonaqet.Application.Abstractions.Services;
 using Qonaqet.Application.Features.Payments.Commands.CompleteFakePayment;
 using Qonaqet.Application.Features.Payments.Commands.HandlePaymentCallback;
 using Qonaqet.Application.Features.Payments.Queries.GetFakeCheckout;
+using Qonaqet.Application.Features.Payments.Common;
 using Qonaqet.Application.Features.Payments.Queries.GetPayment;
 using Qonaqet.Domain.Payments;
 using Qonaqet.Infrastructure.Web;
@@ -21,6 +22,7 @@ public sealed class PaymentsController(ISender sender) : ControllerBase
 {
     /// <summary>Ödəyicinin öz ödənişi: tətbiq ödəniş səhifəsindən sonra statusu buradan sorğulayır.</summary>
     [HttpGet("{id:guid}")]
+    [ProducesResponseType<PaymentDto>(Microsoft.AspNetCore.Http.StatusCodes.Status200OK)]
     [EnableRateLimiting(RateLimitPolicies.Payment)]
     public async Task<IActionResult> Get(Guid id, CancellationToken cancellationToken) =>
         (await sender.Send(new GetPaymentQuery(PaymentId.From(id)), cancellationToken)).ToActionResult();
