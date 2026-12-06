@@ -1,0 +1,35 @@
+{
+  "name": "@qonaqet/web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "QONAQET veb workspace-i (Angular CLI multi-project, Nx yoxdur): landing, business-portal, admin + paylaşılan layihələr",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve business-portal",
+    "build": "ng build",
+    "lint": "node tools/lint/lint.mjs && node --test \"tools/**/*.test.mjs\"",
+    "test": "ng test",
+    "e2e": "playwright test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@angular/common": "22.3.0",
+    "@angular/compiler": "22.3.0",
+    "@angular/core": "22.3.0",
+    "@angular/forms": "22.3.0",
+    "@angular/platform-browser": "22.3.0",
+    "@angular/router": "22.3.0",
+    "rxjs": "7.8.2"
+  },
+  "devDependencies": {
+    "@angular/build": "22.3.0",
+    "@angular/cli": "22.3.0",
+    "@angular/compiler-cli": "22.3.0",
+    "@playwright/test": "1.65.2",
+    "jsdom": "31.0.1",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

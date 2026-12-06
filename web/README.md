@@ -1,0 +1,37 @@
+# QONAQET — veb workspace
+
+Angular CLI multi-project workspace (`ng new --create-application=false`, **Nx yoxdur**). Angular 22: standalone
+komponentlər, signals, yeni control flow (`@if`/`@for`), zoneless (`provideZonelessChangeDetection`, zone.js yoxdur).
+
+| Layihə | Növ | Nədir |
+|---|---|---|
+| `projects/business-portal` | app | Xidmət təchizatçıları portalı (E17) |
+| `projects/admin` | app | Admin + korporativ portal (E18) |
+| `projects/landing` | app | Public sayt; SSR E19-T01-də gəlir |
+| `projects/ui` | lib | Öz UI kitabxanamız (UI qaydaları gələnə qədər yalnız skelet köməkçiləri) |
+| `projects/design-tokens` | lib | `/design-tokens` → CSS dəyişənləri (`--qn-*`) + qlobal əsas stil |
+| `projects/api-client` | lib | OpenAPI-dan yaradılan tipli client (E17-T02) |
+| `projects/auth` | lib | Email + OTP, token-lər, rol guard-ları (E17-T03) |
+| `projects/util` | lib | Pul (qəpik → ₼), Bakı vaxtı |
+
+Paylaşılan layihələr `@qonaqet/<ad>` kimi import olunur: `tsconfig.json` → `paths` mənbəyə göstərir, ayrıca
+ng-packagr build-i yoxdur.
+
+## Əmrlər
+
+```bash
+(cd ../design-tokens && npm ci && npm run build)   # tokens.css generasiya olunur (git-də deyil)
+npm ci
+npm run lint            # tools/lint: hard-code rəng/şrift, NgModule, *ngIf, zone.js qadağası
+npm test -- --watch=false   # ng test: bütün app və lib-lər (Vitest + jsdom, ADR 0009)
+npx ng build business-portal
+npx playwright test     # e2e smoke: üç app-ın build-i üzərində (tools/e2e/static-server.mjs)
+```
+
+Lokal Chromium başqa versiyadırsa: `PW_CHROMIUM_PATH=/yol/chromium npx playwright test`.
+
+## Qaydalar
+
+- Rənglər və şriftlər yalnız `var(--qn-…)` ilə; lint hex/rgb()/şrift adını tutur.
+- UI qaydaları (`CLAUDE.md` → "Angular UI guidelines") gələnə qədər komponent kitabxanası quraşdırılmır və son ekranlar qurulmur.
+- Yeni npm paketi: ADR + `docs/dependencies/allowlist.json` + `dependency-approved` label.
