@@ -36,7 +36,12 @@ public sealed record RevokeIntegrationClientCommand(IntegrationClientId ClientId
 
 /// <summary><c>GET admin/integration-clients?ownerType=&amp;ownerId=</c>.</summary>
 [RequiresRole(RoleNames.Admin)]
-public sealed record ListIntegrationClientsQuery(IntegrationOwnerType? OwnerType, Guid? OwnerId) : IQuery<IReadOnlyList<IntegrationClientDto>>;
+public sealed record ListIntegrationClientsQuery(IntegrationOwnerType? OwnerType, Guid? OwnerId, bool IncludeDeleted = false)
+    : IQuery<IReadOnlyList<IntegrationClientDto>>;
+
+/// <summary><c>POST admin/integration-clients/{id}/restore</c>: ləğv edilmiş client bərpa olunur, yeni secret bir dəfə göstərilir.</summary>
+[RequiresRole(RoleNames.Admin)]
+public sealed record RestoreIntegrationClientCommand(IntegrationClientId ClientId) : ICommand<IntegrationClientSecretDto>, IPostgresCommand;
 
 public sealed class CreateIntegrationClientValidator : Validator<CreateIntegrationClientCommand>
 {
@@ -123,6 +128,29 @@ public sealed class ListIntegrationClientsHandler(IIntegrationClientRepository c
     public async Task<Result<IReadOnlyList<IntegrationClientDto>>> Handle(ListIntegrationClientsQuery request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        return (await clients.ListAsync(request.OwnerType, request.OwnerId, 500, cancellationToken).ConfigureAwait(false)).Select(c => c.ToDto()).ToList();
+        var list = request.IncludeDeleted
+            ? await clients.ListIncludingDeletedAsync(request.OwnerType, request.OwnerId, 500, cancellationToken).ConfigureAwait(false)
+            : await clients.ListAsync(request.OwnerType, request.OwnerId, 500, cancellationToken).ConfigureAwait(false);
+        return list.Select(c => c.ToDto()).ToList();
+    }
+}
+
+public sealed class RestoreIntegrationClientHandler(
+    IIntegrationClientRepository clients, ISecretHasher hasher, ISecureRandom random, ICurrentUser currentUser, IClock clock)
+    : ICommandHandler<RestoreIntegrationClientCommand, IntegrationClientSecretDto>
+{
+    public async Task<Result<IntegrationClientSecretDto>> Handle(RestoreIntegrationClientCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var client = await clients.GetIncludingDeletedAsync(request.ClientId, cancellationToken).ConfigureAwait(false);
+        if (client is null || !client.IsDeleted)
+        {
+            return IntegrationErrors.ClientNotFound;
+        }
+
+        var secret = IntegrationSecrets.NewSecret(random);
+        client.Reinstate(hasher.Hash(IntegrationSecrets.Purpose, secret), clock.UtcNow, currentUser.ActorId);
+        await clients.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return new IntegrationClientSecretDto(client.ToDto(), secret);
     }
 }

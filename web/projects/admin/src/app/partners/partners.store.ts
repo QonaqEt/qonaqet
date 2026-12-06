@@ -24,6 +24,7 @@ export class PartnersStore {
   readonly notice = signal<string | null>(null);
   readonly actionError = signal<string | null>(null);
   readonly busy = signal(false);
+  readonly includeDeleted = signal(false);
   /** Yeni/rotasiya olunmuş secret: yalnız bir dəfə göstərilir, səhifədən çıxanda itir. */
   readonly secret = signal<{ clientId: string; secret: string } | null>(null);
   private topUpKey: string | null = null;
@@ -33,7 +34,7 @@ export class PartnersStore {
     this.error.set(null);
     try {
       const [clients, balances, businesses] = await Promise.all([
-        firstValueFrom(this.api.list()),
+        firstValueFrom(this.api.list({ includeDeleted: this.includeDeleted() || undefined })),
         firstValueFrom(this.api.balances()),
         firstValueFrom(this.businessesApi.list({ page: 1, pageSize: 50 })),
       ]);
@@ -68,8 +69,20 @@ export class PartnersStore {
   revoke(client: IntegrationClientDto): Promise<boolean> {
     return this.run(async () => {
       await firstValueFrom(this.api.revoke({ clientId: client.id }));
-      this.clients.update((list) => list.filter((c) => c.id !== client.id));
+      this.clients.update((list) =>
+        this.includeDeleted() ? list.map((c) => (c.id === client.id ? { ...c, revokedAt: new Date().toISOString() } : c)) : list.filter((c) => c.id !== client.id),
+      );
       return `Ləğv edildi: ${client.name}`;
+    });
+  }
+
+  /** Ləğv edilmiş client-in bərpası: köhnə secret geri gəlmir, yeni secret bir dəfə göstərilir. */
+  restore(client: IntegrationClientDto): Promise<boolean> {
+    return this.run(async () => {
+      const restored = await firstValueFrom(this.api.restore({ clientId: client.id }));
+      this.clients.update((list) => list.map((c) => (c.id === client.id ? restored.client : c)));
+      this.secret.set({ clientId: restored.client.clientId, secret: restored.clientSecret });
+      return `Bərpa edildi: ${client.name}. Köhnə secret işləmir.`;
     });
   }
 

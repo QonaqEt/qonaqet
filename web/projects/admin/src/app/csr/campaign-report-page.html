@@ -1,0 +1,44 @@
+<div class="head">
+  <h1>CSR hesabatı</h1>
+  <a qnButton variant="ghost" routerLink="/csr">Kampaniyalara qayıt</a>
+</div>
+
+@switch (store.state()) {
+  @case ('error') {
+    <div class="state" role="alert">
+      <p>{{ store.error() }}</p>
+      <button qnButton type="button" (click)="store.loadReport(id())">Yenidən cəhd et</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (store.report(); as r) {
+      <section class="card" aria-labelledby="campaign-title">
+        <div class="head">
+          <h2 id="campaign-title">{{ r.title }}</h2>
+          <div class="row-actions">
+            <button qnButton type="button" [loading]="files.csvBusy()" (click)="files.csv({ kind: 'campaign', id: r.campaignId }, fileName())">CSV endir</button>
+            <button qnButton type="button" [loading]="files.pdfState() === 'pending'" (click)="files.pdf({ kind: 'campaign', id: r.campaignId }, fileName())">PDF endir</button>
+          </div>
+        </div>
+        <p>{{ period(r.startsAt, r.endsAt) }} · <span class="badge" [class.off]="r.status !== 'Active'">{{ statusLabels[r.status] }}</span></p>
+        <label for="campaign-goal">Toplanıb: {{ money(r.raisedQepik) }} / {{ money(r.goalQepik) }} ({{ percent(r.raisedQepik, r.goalQepik) }}%)</label>
+        <progress id="campaign-goal" max="100" [value]="percent(r.raisedQepik, r.goalQepik)"></progress>
+        <dl class="stats">
+          <div><dt>İanələr</dt><dd>{{ r.donations }}</dd></div>
+          <div><dt>Qonaq edilən insanlar</dt><dd>{{ r.treatsFunded }}</dd></div>
+          <div><dt>Ismarlamaların dəyəri</dt><dd>{{ money(r.treatsValueQepik) }}</dd></div>
+        </dl>
+        <p class="hint">Hesabatda heç bir şəxs, alıcı, ianəçi və ya kateqoriya üzvü göstərilmir.</p>
+        @if (files.pdfState() === 'pending') {
+          <p class="state" role="status">PDF hazırlanır…</p>
+        }
+        @if (files.error()) {
+          <p class="error" role="alert">{{ files.error() }}</p>
+        }
+      </section>
+    }
+  }
+  @default {
+    <p class="state" role="status">Yüklənir…</p>
+  }
+}

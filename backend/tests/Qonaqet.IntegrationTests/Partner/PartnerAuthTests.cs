@@ -113,6 +113,51 @@ public sealed class PartnerAuthTests(PaymentsFixture fixture)
     }
 
     [Fact]
+    public async Task Revoked_client_is_listed_with_include_deleted_and_restored_with_a_new_secret_only()
+    {
+        fixture.SkipIfUnavailable();
+        await using var api = await fixture.HostAsync();
+        await using var partner = new PartnerTestHost(api);
+        var (admin, client, oldSecret) = await PartnerTestData.ClientAsync(api, "prst", [PartnerScopes.CodesRead]);
+        var id = client.GetProperty("id").GetString();
+        var clientId = client.GetProperty("clientId").GetString()!;
+
+        using (var revoke = await api.SendAsync(HttpMethod.Delete, $"/api/v1/admin/integration-clients/{id}", Access(admin)))
+        {
+            Assert.True(revoke.IsSuccessStatusCode, await revoke.Content.ReadAsStringAsync(Ct));
+        }
+
+        using (var active = await api.GetAsync("/api/v1/admin/integration-clients", Access(admin)))
+        {
+            Assert.DoesNotContain((await api.JsonAsync(active)).EnumerateArray(), c => c.GetProperty("id").GetString() == id);
+        }
+
+        using (var all = await api.GetAsync("/api/v1/admin/integration-clients?includeDeleted=true", Access(admin)))
+        {
+            var revoked = Assert.Single((await api.JsonAsync(all)).EnumerateArray(), c => c.GetProperty("id").GetString() == id);
+            Assert.Equal(JsonValueKind.String, revoked.GetProperty("revokedAt").ValueKind);
+        }
+
+        string newSecret;
+        using (var restore = await api.SendAsync(HttpMethod.Post, $"/api/v1/admin/integration-clients/{id}/restore", Access(admin)))
+        {
+            var body = await api.JsonAsync(restore);
+            newSecret = body.GetProperty("clientSecret").GetString()!;
+            Assert.Equal(JsonValueKind.Null, body.GetProperty("client").GetProperty("revokedAt").ValueKind);
+        }
+
+        Assert.NotEqual(oldSecret, newSecret);
+        await partner.AccessTokenAsync(clientId, newSecret);
+        using (var old = await partner.TokenAsync(clientId, oldSecret))
+        {
+            Assert.Equal(HttpStatusCode.Unauthorized, old.StatusCode);
+        }
+
+        using var again = await api.SendAsync(HttpMethod.Post, $"/api/v1/admin/integration-clients/{id}/restore", Access(admin));
+        Assert.Equal(HttpStatusCode.NotFound, again.StatusCode);
+    }
+
+    [Fact]
     public async Task Each_client_has_its_own_rate_limit()
     {
         fixture.SkipIfUnavailable();

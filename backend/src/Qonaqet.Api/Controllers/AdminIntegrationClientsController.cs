@@ -17,8 +17,9 @@ public sealed class AdminIntegrationClientsController(ISender sender) : Controll
 {
     [HttpGet]
     [ProducesResponseType<IReadOnlyList<IntegrationClientDto>>(StatusCodes.Status200OK)]
-    public async Task<IActionResult> List([FromQuery] IntegrationOwnerType? ownerType, [FromQuery] Guid? ownerId, CancellationToken cancellationToken) =>
-        (await sender.Send(new ListIntegrationClientsQuery(ownerType, ownerId), cancellationToken)).ToActionResult();
+    public async Task<IActionResult> List(
+        [FromQuery] IntegrationOwnerType? ownerType, [FromQuery] Guid? ownerId, [FromQuery] bool? includeDeleted, CancellationToken cancellationToken) =>
+        (await sender.Send(new ListIntegrationClientsQuery(ownerType, ownerId, includeDeleted ?? false), cancellationToken)).ToActionResult();
 
     /// <summary>Issuer partnyorların prepaid balansları (ledger).</summary>
     [HttpGet("balances")]
@@ -51,6 +52,11 @@ public sealed class AdminIntegrationClientsController(ISender sender) : Controll
         (await sender.Send(new RevokeIntegrationClientCommand(IntegrationClientId.From(clientId)), cancellationToken)).ToActionResult();
 
     /// <summary>Bank köçürməsinin təsdiqi: partnyor balansına <c>PartnerTopUp</c>. <c>Idempotency-Key</c> məcburidir.</summary>
+    [HttpPost("{clientId:guid}/restore")]
+    [ProducesResponseType<IntegrationClientSecretDto>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Restore(Guid clientId, CancellationToken cancellationToken) =>
+        (await sender.Send(new RestoreIntegrationClientCommand(IntegrationClientId.From(clientId)), cancellationToken)).ToActionResult();
+
     [HttpPost("{clientId:guid}/top-ups")]
     [ProducesResponseType<PartnerTopUpConfirmedDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> ConfirmTopUp(Guid clientId, TopUpRequest request, CancellationToken cancellationToken)

@@ -1,0 +1,209 @@
+<div class="head">
+  <h1>Hədiyyə sifarişi</h1>
+  <a qnButton variant="ghost" routerLink="/gift-orders">Sifarişlərə qayıt</a>
+</div>
+
+<p class="notice" role="status" aria-live="polite">{{ store.notice() }}</p>
+
+@switch (store.state()) {
+  @case ('error') {
+    <div class="state" role="alert">
+      <p>{{ store.error() }}</p>
+      <button qnButton type="button" (click)="store.load(id())">Yenidən cəhd et</button>
+    </div>
+  }
+  @case ('ready') {
+    @let o = store.order()!;
+    <qn-order-steps [current]="step()" />
+
+    <section class="card" aria-labelledby="summary-title">
+      <h2 id="summary-title">Xülasə</h2>
+      <dl class="facts">
+        <dt>Status</dt>
+        <dd><span class="badge" [class.off]="o.status === 'Cancelled'">{{ statusLabels[o.status] }}</span></dd>
+        <dt>Hədiyyə</dt>
+        <dd>
+          {{ o.kind === 'Voucher' ? (o.scope === 'Network' ? 'Şəbəkə vauçeri' : 'Vauçer') : 'Məhsullar' }} · {{ money(o.unitPriceQepik) }}
+          @for (item of o.items; track item.catalogItemId) {
+            <br /><span class="hint">{{ item.qty }} × {{ item.title }}</span>
+          }
+        </dd>
+        <dt>Çatdırılma</dt>
+        <dd>{{ formatDateTime(o.deliverAt) }}</dd>
+        <dt>İstifadə olunmasa</dt>
+        <dd>{{ expiryLabels[o.expiryAction] }}</dd>
+        <dt>Alıcılar</dt>
+        <dd>{{ o.recipientCount }}</dd>
+        <dt>Cəmi</dt>
+        <dd>{{ money(o.totalQepik) }}</dd>
+      </dl>
+    </section>
+
+    @if (store.actionError()) {
+      <p class="error" role="alert">{{ store.actionError() }}</p>
+    }
+
+    @if (o.status === 'Draft') {
+      <section class="card" aria-labelledby="recipients-title">
+        <h2 id="recipients-title">Alıcılar</h2>
+        <p class="hint">CSV faylı: başlıq <code>name,email</code>, ən çox 5 000 sətir. Səhv sətirlər hesabatda göstərilir; fayl yalnız səhvsiz olanda qəbul edilir.</p>
+        <div class="field">
+          <label for="recipients-file">{{ o.recipientCount ? 'Siyahını əvəz et (CSV)' : 'Alıcı siyahısı (CSV)' }}</label>
+          <input id="recipients-file" type="file" accept=".csv,text/csv" (change)="onFile($event)" [disabled]="store.busy()" aria-describedby="recipients-hint" />
+          <p id="recipients-hint" class="hint">
+            <button type="button" class="link" (click)="downloadTemplate()">Nümunə CSV-ni endir</button>
+          </p>
+        </div>
+        @if (store.busy()) {
+          <p class="state" role="status">Yoxlanılır…</p>
+        }
+        @if (store.upload(); as up) {
+          @if (up.accepted) {
+            <p class="notice" role="status">Qəbul edildi: {{ up.recipientCount }} alıcı, cəmi {{ money(up.totalQepik) }}.</p>
+          } @else {
+            <div role="alert">
+              <p class="error">Fayl qəbul edilmədi: {{ up.errors.length }} səhv. Düzəldib yenidən yükləyin.</p>
+              <div class="table-wrap">
+                <table>
+                  <caption class="qn-visually-hidden">Validasiya hesabatı</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col" class="num">Sətir</th>
+                      <th scope="col">Səhv</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (err of up.errors.slice(0, 100); track $index) {
+                      <tr>
+                        <td class="num">{{ err.line }}</td>
+                        <td>{{ err.message }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+              @if (up.errors.length > 100) {
+                <p class="hint">İlk 100 səhv göstərilir.</p>
+              }
+            </div>
+          }
+        }
+      </section>
+
+      @if (o.recipientCount > 0) {
+        <section class="card" aria-labelledby="payment-title">
+          <h2 id="payment-title">Ödəniş</h2>
+          <fieldset>
+            <legend>Ödəniş üsulu</legend>
+            <label class="check"><input type="radio" name="method" value="Card" [checked]="method() === 'Card'" (change)="setMethod('Card')" />
+              <span><strong>Kart</strong> Payriff ödəniş səhifəsi; hədiyyələr ödənişdən sonra göndərilir.</span></label>
+            <label class="check"><input type="radio" name="method" value="BankTransfer" [checked]="method() === 'BankTransfer'"
+                [disabled]="!bankTransferAllowed()" (change)="setMethod('BankTransfer')" aria-describedby="method-bank-hint" />
+              <span><strong>Bank köçürməsi</strong> Admin köçürməni təsdiqləyəndən sonra göndərilir.</span></label>
+            @if (!bankTransferAllowed()) {
+              <p id="method-bank-hint" class="hint">Bank köçürməsi yalnız “istifadə olunmasa, hovuza bağışla” seçimi ilə mümkündür.</p>
+            }
+          </fieldset>
+          <div class="actions start">
+            <button qnButton variant="primary" type="button" [loading]="store.busy()" (click)="pay()">Ödənişə keç: {{ money(o.totalQepik) }}</button>
+            <button qnButton variant="ghost" type="button" (click)="cancel()">Sifarişi ləğv et</button>
+          </div>
+        </section>
+      } @else {
+        <div class="actions start">
+          <button qnButton variant="ghost" type="button" (click)="cancel()">Sifarişi ləğv et</button>
+        </div>
+      }
+    }
+
+    @if (o.status === 'AwaitingPayment') {
+      <section class="card" aria-labelledby="awaiting-title">
+        <h2 id="awaiting-title">Ödəniş gözlənilir</h2>
+        @if (o.paymentMethod === 'Card') {
+          <p>Ödənişi Payriff səhifəsində tamamlayın. Səhifə status dəyişəndə özü yenilənir.</p>
+          @if (store.paymentUrl(); as url) {
+            <a qnButton variant="primary" [href]="url" target="_blank" rel="noopener">Ödəniş səhifəsini aç</a>
+          }
+        } @else {
+          <p>Aşağıdakı təyinatla köçürmə edin. Admin təsdiqləyəndən sonra hədiyyələr göndərilir.</p>
+          <dl class="facts">
+            <dt>Məbləğ</dt>
+            <dd>{{ money(o.totalQepik) }}</dd>
+            <dt>Təyinat</dt>
+            <dd><code>{{ bankReference(o.id) }}</code></dd>
+          </dl>
+        }
+        <div class="actions start">
+          <button qnButton type="button" (click)="store.load(o.id)">Statusu yenilə</button>
+          <button qnButton variant="ghost" type="button" (click)="cancel()">Sifarişi ləğv et</button>
+        </div>
+      </section>
+    }
+
+    @if (o.status === 'Cancelled') {
+      <p class="state">Bu sifariş ləğv edilib.</p>
+    }
+
+    @if (o.status === 'Paid' || o.status === 'Sending' || o.status === 'Completed') {
+      <section class="card" aria-labelledby="progress-title">
+        <h2 id="progress-title">Tərəqqi</h2>
+        <label for="send-progress">Göndərilib: {{ o.sentCount }} / {{ o.recipientCount }} ({{ percent(o.sentCount, o.recipientCount) }}%)</label>
+        <progress id="send-progress" [max]="o.recipientCount" [value]="o.sentCount"></progress>
+        @if (store.report(); as r) {
+          <dl class="stats">
+            <div><dt>Çatdırılıb</dt><dd>{{ r.delivered }}</dd></div>
+            <div><dt>Açılıb</dt><dd>{{ r.opened }}</dd></div>
+            <div><dt>İstifadə olunub</dt><dd>{{ r.redeemed }}</dd></div>
+            <div><dt>İstifadə dəyəri</dt><dd>{{ money(r.redeemedValueQepik) }}</dd></div>
+            <div><dt>İstifadə olunmamış</dt><dd>{{ money(r.unusedValueQepik) }}</dd></div>
+          </dl>
+        }
+      </section>
+
+      <section class="card" aria-labelledby="report-title">
+        <div class="head">
+          <h2 id="report-title">Hesabat</h2>
+          <div class="row-actions">
+            <button qnButton type="button" [loading]="files.csvBusy()" (click)="files.csv({ kind: 'order', id: o.id }, fileName())">CSV endir</button>
+            <button qnButton type="button" [loading]="files.pdfState() === 'pending'" (click)="files.pdf({ kind: 'order', id: o.id }, fileName())">PDF endir</button>
+          </div>
+        </div>
+        <p class="hint">Hesabatda alıcı üzrə yalnız email və hədiyyənin istifadə olunub-olunmadığı görünür; nə aldığı, harada və nə vaxt göstərilmir.</p>
+        @if (files.pdfState() === 'pending') {
+          <p class="state" role="status">PDF hazırlanır…</p>
+        }
+        @if (files.error()) {
+          <p class="error" role="alert">{{ files.error() }}</p>
+        }
+        @if (store.report(); as r) {
+          @if (r.recipients.length) {
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Email</th>
+                    <th scope="col">İstifadə olunub</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of recipients(); track row.email) {
+                    <tr>
+                      <td>{{ row.email }}</td>
+                      <td><span class="badge" [class.off]="!row.redeemed">{{ row.redeemed ? 'Bəli' : 'Xeyr' }}</span></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <qn-pager [page]="recipientPage()" [pageSize]="recipientPageSize" [total]="r.recipients.length" (pageChange)="recipientPage.set($event)" />
+          } @else {
+            <p class="state">Hədiyyələr hələ yaradılır.</p>
+          }
+        }
+      </section>
+    }
+  }
+  @default {
+    <p class="state" role="status">Yüklənir…</p>
+  }
+}

@@ -23,6 +23,8 @@ const SECTION_ROUTES: Partial<Record<string, () => Promise<Routes>>> = {
   audit: () => import('./audit/audit.routes').then((m) => m.AUDIT_ROUTES),
   jobs: () => import('./jobs/jobs.routes').then((m) => m.JOBS_ROUTES),
   dashboard: () => import('./dashboard/dashboard.routes').then((m) => m.DASHBOARD_ROUTES),
+  'gift-orders': () => import('./gift-orders/gift-orders.routes').then((m) => m.GIFT_ORDERS_ROUTES),
+  csr: () => import('./csr/csr.routes').then((m) => m.CSR_ROUTES),
 };
 
 /** Girişdən sonra rola uyğun ilk bölmə (guard kimi: istifadəçi yükləndikdən sonra işləyir). */

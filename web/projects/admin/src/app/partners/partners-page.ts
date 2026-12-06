@@ -147,6 +147,20 @@ export class PartnersPage {
     if (ok) await this.store.revoke(client);
   }
 
+  protected setIncludeDeleted(value: boolean): void {
+    this.store.includeDeleted.set(value);
+    void this.store.load();
+  }
+
+  protected async restore(client: IntegrationClientDto): Promise<void> {
+    const ok = await this.confirm.confirm({
+      title: 'Client bərpa edilsin?',
+      message: `${client.name} yenidən işləyəcək. Yeni secret yaradılır və bir dəfə göstərilir; köhnə secret işləmir.`,
+      confirmLabel: 'Bərpa et',
+    });
+    if (ok) await this.store.restore(client);
+  }
+
   protected startTopUp(client: IntegrationClientDto): void {
     this.topUpFor.set(client);
     this.topUpAmount.set('');
