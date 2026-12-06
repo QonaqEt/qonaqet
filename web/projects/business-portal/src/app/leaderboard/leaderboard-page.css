@@ -1,0 +1,34 @@
+.lead {
+  max-width: 60rem;
+  font-size: var(--qn-font-size-body);
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--qn-space-4);
+}
+.winner {
+  margin: 0;
+  padding: var(--qn-space-3) var(--qn-space-4);
+  border-radius: var(--qn-radius-md);
+  background: var(--qn-color-brand-saffron);
+  color: var(--qn-color-text-on-saffron);
+  font-weight: 700;
+}
+.certificate {
+  display: grid;
+  gap: var(--qn-space-3);
+}
+.certificate h2,
+.certificate h3,
+.certificate p {
+  margin: 0;
+}
+h3 {
+  margin-top: var(--qn-space-3);
+  font-size: var(--qn-font-size-body);
+}
+.row-actions.start {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}

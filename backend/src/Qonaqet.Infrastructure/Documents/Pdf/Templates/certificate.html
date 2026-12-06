@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<title>{{title}}</title>
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  html, body { height: 100%; }
+  body { margin: 0; font-family: 'Manrope', sans-serif; color: {{token.color.brand.plum}}; background: {{token.color.brand.cream}}; }
+  .frame { box-sizing: border-box; height: 100%; padding: 18mm; }
+  .card { box-sizing: border-box; height: 100%; border: 3px solid {{token.color.brand.nar}}; border-radius: 16px; padding: 14mm 18mm; text-align: center;
+          display: flex; flex-direction: column; justify-content: center; gap: 6mm; background: {{token.color.surface.raised}}; }
+  .band { height: 8px; border-radius: 4px; background: linear-gradient(90deg, {{token.color.gradient.sunrise.start}}, {{token.color.gradient.sunrise.end}}); }
+  .brand { font-family: 'Unbounded', sans-serif; font-weight: 700; font-size: 16pt; letter-spacing: 2px; color: {{token.color.brand.nar}}; }
+  .kicker { font-size: 13pt; text-transform: uppercase; letter-spacing: 3px; }
+  h1 { font-family: 'Unbounded', sans-serif; font-size: 30pt; margin: 0; }
+  .business { font-family: 'Unbounded', sans-serif; font-size: 24pt; color: {{token.color.brand.nar}}; margin: 0; }
+  .lead { font-size: 13pt; max-width: 180mm; margin: 0 auto; line-height: 1.5; }
+  .stats { font-size: 12pt; color: {{token.color.text.muted}}; }
+  footer { font-size: 10pt; color: {{token.color.text.muted}}; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="card">
+    <div class="band"></div>
+    <div class="brand">QONAQET</div>
+    <div class="kicker">Sertifikat</div>
+    <h1>{{title}}</h1>
+    <p class="business">{{businessName}}</p>
+    <p class="lead">{{lead}}</p>
+    <p class="stats">{{stats}}</p>
+    <footer>Qonaq et, xoşbəxt et · {{issuedAt}}</footer>
+    <div class="band"></div>
+  </div>
+</div>
+</body>
+</html>

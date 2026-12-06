@@ -1,0 +1,84 @@
+<div class="head">
+  <h1>Reytinq</h1>
+</div>
+<p class="hint lead">Bizneslər reytinqində yer askıda və gündəlik təkliflərlə qonaq etdiyiniz insanların sayına görədir: hər təhvil verilən ısmarlama 2 xal.</p>
+
+<p class="notice" role="status" aria-live="polite">{{ store.notice() }}</p>
+@if (store.error() && store.state() === 'ready') {
+  <p class="error" role="alert">{{ store.error() }}</p>
+}
+
+@switch (store.state()) {
+  @case ('error') {
+    <div class="state" role="alert">
+      <p>{{ store.error() }}</p>
+      <button qnButton type="button" (click)="store.load()">Yenidən cəhd et</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (isMonthWinner()) {
+      <p class="winner">Bu ayın ən qonaqpərvər biznesi sizsiniz!</p>
+    }
+    <div class="stats">
+      @for (place of places(); track place.periodKey + place.periodType) {
+        <qn-stat [label]="place.label" [value]="rank(place)" [hint]="points(place)" />
+      }
+    </div>
+
+    <section class="card certificate" aria-labelledby="certificate-title">
+      <h2 id="certificate-title">"Ayın ən qonaqpərvər biznesi" sertifikatı</h2>
+      @if (store.standing()?.certificatePeriods?.length) {
+        <p>Təbrik edirik! Aşağıdakı ay(lar) üzrə biznes reytinqində 1-ci yerdəsiniz. Sertifikatı PDF kimi endirib divardan asa və ya sosial şəbəkələrdə paylaşa bilərsiniz.</p>
+        <div class="row-actions start">
+          @for (period of store.standing()!.certificatePeriods; track period) {
+            <button qnButton variant="primary" type="button" [loading]="store.preparing() === period" [disabled]="!!store.preparing()" (click)="store.requestCertificate(period)">
+              Sertifikatı endir · {{ monthName(period) }}
+            </button>
+          }
+        </div>
+        @if (store.preparing()) {
+          <p class="hint" role="status">Sertifikat hazırlanır, bir neçə saniyə çəkə bilər…</p>
+        }
+      } @else {
+        <p>Sertifikat bu ay və ya keçən ay biznes reytinqində 1-ci yerdə olan bizneslərə verilir. Askıda və gündəlik təkliflərlə daha çox insanı qonaq edin!</p>
+      }
+
+      @if (store.standing()?.certificates?.length) {
+        <h3>Əvvəlki sertifikatlar</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Ay</th>
+                <th scope="col">İstənib</th>
+                <th scope="col" class="num">Xal</th>
+                <th scope="col">Vəziyyət</th>
+                <th scope="col"><span class="qn-visually-hidden">Əməliyyatlar</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of store.standing()!.certificates; track c.id) {
+                <tr>
+                  <th scope="row">{{ monthName(c.periodKey) }}@if (!c.isFinal) { <span class="hint">(ay bitməmiş)</span>}</th>
+                  <td>{{ formatTime(c.createdAt) }}</td>
+                  <td class="num">{{ c.points }}</td>
+                  <td>{{ statusLabel(c.status) }}</td>
+                  <td>
+                    @if (c.status === 'Ready') {
+                      <div class="row-actions">
+                        <button qnButton variant="secondary" type="button" (click)="store.download(c)" [attr.aria-label]="'PDF endir: ' + monthName(c.periodKey)">PDF endir</button>
+                      </div>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+  @default {
+    <p class="state" role="status">Yüklənir…</p>
+  }
+}

@@ -173,6 +173,9 @@ Idempotency-Key: wh-1
 Cavabda `secret` (`whsec_…`) **bir dəfə** göstərilir. URL HTTPS olmalıdır (sandbox-da HTTP da olar). Client başına ən çox 10 abunə.
 `GET /partner/v1/webhooks`, `DELETE /partner/v1/webhooks/{id}` (soft delete).
 
+Biznes sahibi eyni abunələri **biznes portalında** da idarə edə bilər (İnteqrasiyalar → client → Webhook-lar): əlavə etmə (secret yenə bir dəfə
+göstərilir), silmə, çatdırılma jurnalı və yenidən göndərmə, həmçinin client-in partner API sorğu jurnalı (metod, marşrut, status).
+
 ### Hadisələr
 
 | Hadisə | Kimə | `data` |

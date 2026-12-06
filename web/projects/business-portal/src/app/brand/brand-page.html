@@ -1,0 +1,93 @@
+<div class="head">
+  <h1>Brend kuponları</h1>
+</div>
+
+<section class="card check-code" aria-labelledby="validate-title">
+  <h2 id="validate-title">Kodu yoxla</h2>
+  <form class="validate" (submit)="submit($event)" novalidate>
+    <div class="field">
+      <label for="coupon-code">Kupon kodu</label>
+      <input
+        #codeInput
+        id="coupon-code"
+        class="code-input"
+        autocomplete="off"
+        autocapitalize="characters"
+        spellcheck="false"
+        [value]="code()"
+        (input)="code.set($any($event.target).value)"
+        [attr.aria-invalid]="codeError() ? 'true' : null"
+        aria-describedby="coupon-code-hint coupon-code-error"
+      />
+      <p id="coupon-code-hint" class="hint">Müştərinin QONAQET Plus-da göstərdiyi kod. Unikal kod yoxlananda istifadə olunmuş sayılır.</p>
+      <p id="coupon-code-error" class="field-error">{{ codeError() }}</p>
+    </div>
+    <button qnButton variant="primary" size="large" type="submit" [loading]="store.validating()">Yoxla</button>
+  </form>
+
+  <div class="result-region" role="status" aria-live="polite">
+    @if (store.result(); as result) {
+      @if (result.ok) {
+        <div class="result ok">
+          <p class="result-title">Kod etibarlıdır</p>
+          <p>{{ result.value.title }} · <code>{{ result.value.code }}</code></p>
+          <p class="hint">{{ result.value.codeType === 'Unique' ? 'Kod istifadə olunmuş kimi qeyd edildi' : 'Ortaq kod' }} · {{ formatTime(result.value.validatedAt) }}</p>
+        </div>
+      } @else {
+        <div class="result bad">
+          <p class="result-title">Kod qəbul olunmadı</p>
+          <p>{{ result.message }}</p>
+        </div>
+      }
+    }
+  </div>
+</section>
+
+<section aria-labelledby="coupons-title">
+  <h2 id="coupons-title">Kuponlar</h2>
+  @switch (store.state()) {
+    @case ('error') {
+      <div class="state" role="alert">
+        <p>{{ store.error() }}</p>
+        <button qnButton type="button" (click)="store.load()">Yenidən cəhd et</button>
+      </div>
+    }
+    @case ('ready') {
+      @if (store.coupons().length === 0) {
+        <p class="state">Hələ kupon yoxdur. Kuponlar QONAQET komandası ilə razılaşdırılıb əlavə olunur.</p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Kupon</th>
+                <th scope="col">Növ</th>
+                <th scope="col">Müddət</th>
+                <th scope="col" class="num">Kodlar</th>
+                <th scope="col" class="num">Verilib</th>
+                <th scope="col" class="num">İstifadə olunub</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (coupon of store.coupons(); track coupon.id) {
+                <tr>
+                  <th scope="row">{{ coupon.title }}</th>
+                  <td>{{ coupon.codeType === 'Unique' ? 'Unikal kodlar' : 'Ortaq kod' }}</td>
+                  <td>{{ formatDay(coupon.validFrom) }} – {{ formatDay(coupon.validUntil) }}</td>
+                  <td class="num">{{ coupon.codes?.total ?? '—' }}</td>
+                  <td class="num">{{ coupon.codes?.assigned ?? '—' }}</td>
+                  <td class="num">{{ coupon.codes?.used ?? '—' }}</td>
+                  <td>{{ isRunning(coupon) ? 'Aktiv' : 'Aktiv deyil' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+    @default {
+      <p class="state" role="status">Yüklənir…</p>
+    }
+  }
+</section>
