@@ -1,0 +1,86 @@
+<div class="head">
+  <h1>İstifadəçilər</h1>
+</div>
+
+<form class="search" role="search" (submit)="search($event)">
+  <div class="field">
+    <label for="user-query">Email və ya ID</label>
+    <input id="user-query" type="search" autocomplete="off" [value]="store.query()" (input)="store.query.set($any($event.target).value)"
+      aria-describedby="user-query-hint" />
+    <p id="user-query-hint" class="hint">Email-in əvvəli kifayətdir, məsələn "leyla@".</p>
+  </div>
+  <button qnButton variant="secondary" type="submit">Axtar</button>
+  <label class="check toggle">
+    <input id="user-deleted" type="checkbox" [checked]="store.includeDeleted()" (change)="setIncludeDeleted($any($event.target).checked)" />
+    Silinmişləri göstər
+  </label>
+</form>
+
+<p class="notice" role="status" aria-live="polite">{{ store.notice() }}</p>
+@if (store.actionError()) {
+  <p class="error" role="alert">{{ store.actionError() }}</p>
+}
+
+@let list = store.list;
+@switch (list.state()) {
+  @case ('error') {
+    <div class="state" role="alert">
+      <p>{{ list.error() }}</p>
+      <button qnButton type="button" (click)="list.load()">Yenidən cəhd et</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (!list.items().length) {
+      <p class="state">İstifadəçi tapılmadı.</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Email</th>
+              <th scope="col">Ad</th>
+              <th scope="col">Rollar</th>
+              <th scope="col">Status</th>
+              <th scope="col">Qeydiyyat</th>
+              <th scope="col"><span class="qn-visually-hidden">Əməliyyatlar</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of list.items(); track user.id) {
+              <tr [class.deleted]="user.isDeleted">
+                <th scope="row">{{ user.email }}</th>
+                <td>{{ name(user) }}</td>
+                <td>{{ roles(user.roles) }}</td>
+                <td>
+                  <span class="badge" [class.off]="user.isDeleted || user.isBlocked">{{ status(user) }}</span>
+                  @if (user.isBlocked && user.blockReason) {
+                    <span class="hint"> {{ user.blockReason }}</span>
+                  }
+                </td>
+                <td>{{ formatDay(user.createdAt) }}</td>
+                <td>
+                  <div class="row-actions">
+                    @if (user.isDeleted) {
+                      <button qnButton variant="secondary" type="button" [disabled]="store.busyId() === user.id" (click)="store.restore(user)"
+                        [attr.aria-label]="'Bərpa et: ' + user.email">Bərpa et</button>
+                    } @else if (user.isBlocked) {
+                      <button qnButton variant="secondary" type="button" [disabled]="store.busyId() === user.id" (click)="store.unblock(user)"
+                        [attr.aria-label]="'Blokdan çıxar: ' + user.email">Blokdan çıxar</button>
+                    } @else {
+                      <button qnButton variant="ghost" type="button" [disabled]="store.busyId() === user.id" (click)="block(user)"
+                        [attr.aria-label]="'Blokla: ' + user.email">Blokla</button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <qn-pager [page]="list.page()" [pageSize]="list.pageSize" [total]="list.total()" (pageChange)="list.load($event)" />
+    }
+  }
+  @default {
+    <p class="state" role="status">Yüklənir…</p>
+  }
+}

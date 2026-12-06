@@ -1,0 +1,96 @@
+<div class="head">
+  <h1>Hədiyyə</h1>
+  <a qnButton variant="ghost" routerLink="/gifts">Axtarışa qayıt</a>
+</div>
+
+@switch (store.state()) {
+  @case ('error') {
+    <div class="state" role="alert">
+      <p>{{ store.error() }}</p>
+      <button qnButton type="button" (click)="store.load(id())">Yenidən cəhd et</button>
+    </div>
+  }
+  @case ('ready') {
+    @let gift = store.gift()!;
+    <section class="card" aria-labelledby="gift-title">
+      <h2 id="gift-title">
+        {{ gift.recipientName }} üçün {{ themeLabels[gift.theme] | lowercase }} hədiyyəsi
+        <span class="badge" [class.off]="!live.includes(gift.status)">{{ statusLabels[gift.status] }}</span>
+      </h2>
+      <dl class="facts">
+        <dt>ID</dt>
+        <dd><code>{{ gift.id }}</code></dd>
+        <dt>Nə</dt>
+        <dd>
+          @if (gift.kind === 'Items') {
+            @for (item of gift.items; track item.catalogItemId; let last = $last) {
+              {{ item.qty }} × {{ item.title }} (qalıb {{ item.remainingQty }}){{ last ? '' : ', ' }}
+            }
+          } @else {
+            {{ gift.scope === 'Network' ? 'Şəbəkə vauçeri' : 'Vauçer' }}
+          }
+        </dd>
+        <dt>Harada</dt>
+        <dd>{{ gift.scope === 'Network' ? 'Şəbəkə vauçeri qəbul edən istənilən biznes' : (gift.businessName ?? '—') }}</dd>
+        <dt>Məbləğ</dt>
+        <dd>{{ money(gift.amountQepik) }} · istifadə olunub {{ money(gift.redeemedQepik) }} · qalıq {{ money(gift.remainingQepik) }}</dd>
+        @if (gift.refundedQepik || gift.refundDueQepik) {
+          <dt>Refund</dt>
+          <dd>{{ money(gift.refundedQepik) }}{{ gift.refundDueQepik ? ' · gözləyir ' + money(gift.refundDueQepik) : '' }}</dd>
+        }
+        @if (gift.donatedQepik) {
+          <dt>Hovuza bağış</dt>
+          <dd>{{ money(gift.donatedQepik) }}</dd>
+        }
+        <dt>Göndərən</dt>
+        <dd>
+          {{ gift.senderName }}{{ gift.senderEmail ? ' · ' + gift.senderEmail : '' }}
+          {{ gift.senderDisplay === 'Anonymous' ? '(alıcıya anonim)' : '' }}
+          {{ gift.corporateOrderId ? '(korporativ sifariş)' : '' }}{{ gift.partnerClientId ? '(partnyor)' : '' }}
+        </dd>
+        <dt>Alıcı</dt>
+        <dd>{{ gift.recipientName }} · {{ gift.recipientEmail ?? 'link göndərən tərəfindən paylaşılır' }}{{ gift.recipientUserId ? ' · hesaba bağlıdır' : '' }}</dd>
+        <dt>Yaradılıb / ödənilib</dt>
+        <dd>{{ format(gift.createdAt) }} / {{ gift.paidAt ? format(gift.paidAt) : '—' }}</dd>
+        <dt>Çatdırılma</dt>
+        <dd>{{ gift.deliveredAt ? format(gift.deliveredAt) : 'planlaşdırılıb: ' + format(gift.deliverAt) }}{{ gift.openedAt ? ' · baxılıb ' + format(gift.openedAt) : '' }}</dd>
+        <dt>Bitmə</dt>
+        <dd>{{ format(gift.expiresAt) }} · {{ expiryLabels[gift.expiryAction] }}</dd>
+        @if (gift.paymentId) {
+          <dt>Ödəniş</dt>
+          <dd><code>{{ gift.paymentId }}</code></dd>
+        }
+        @if (gift.isSandbox) {
+          <dt>Sandbox</dt>
+          <dd>Test hədiyyəsi</dd>
+        }
+      </dl>
+    </section>
+
+    <p class="notice" role="status" aria-live="polite">{{ store.notice() }}</p>
+    @if (store.actionError()) {
+      <p class="error" role="alert">{{ store.actionError() }}</p>
+    }
+
+    @if (gift.canResendEmail || gift.canRefund) {
+      <section class="card" aria-labelledby="gift-actions-title">
+        <h2 id="gift-actions-title">Dəstək</h2>
+        <div class="actions start">
+          @if (gift.canResendEmail) {
+            <button qnButton variant="secondary" type="button" [loading]="store.busy() === 'resend'" [disabled]="!!store.busy()" (click)="resend()">
+              Emaili yenidən göndər
+            </button>
+          }
+          @if (gift.canRefund) {
+            <button qnButton variant="danger" type="button" [loading]="store.busy() === 'refund'" [disabled]="!!store.busy()" (click)="refund()">
+              Qalığı refund et
+            </button>
+          }
+        </div>
+      </section>
+    }
+  }
+  @default {
+    <p class="state" role="status">Yüklənir…</p>
+  }
+}

@@ -1,4 +1,4 @@
-import type { AdminVerificationDto, CategoryDto } from '@qonaqet/api-client';
+import type { AdminGiftDto, AdminUserDto, AdminVerificationDto, BusinessDto, CategoryDto } from '@qonaqet/api-client';
 
 /** Test məlumatları (yalnız spec fayllarında). */
 export function category(over: Partial<CategoryDto> = {}): CategoryDto {
@@ -50,5 +50,98 @@ export function verification(over: Partial<AdminVerificationDto['request']> = {}
     fileIds: ['f1', 'f2'],
     hasFin: true,
     ...rest,
+  };
+}
+
+export function business(over: Partial<BusinessDto> = {}): BusinessDto {
+  return {
+    id: 'b1',
+    name: 'Çayxana',
+    slug: 'cayxana',
+    type: 'Cafe',
+    voen: '1234567890',
+    address: 'Nizami 1',
+    latitude: 40.4,
+    longitude: 49.8,
+    phone: '+994501112233',
+    email: 'cay@mail.az',
+    iban: null,
+    workingHours: [],
+    logoFileId: null,
+    coverFileId: null,
+    acceptsPool: true,
+    acceptsNetworkVouchers: false,
+    voucherMinQepik: 500,
+    voucherMaxQepik: 10000,
+    status: 'Pending',
+    ownerUserId: 'u9',
+    createdAt: '2026-12-01T08:00:00Z',
+    activatedAt: null,
+    suspendedAt: null,
+    isDeleted: false,
+    isSandbox: false,
+    ...over,
+  };
+}
+
+export function user(over: Partial<AdminUserDto> = {}): AdminUserDto {
+  return {
+    id: 'u1',
+    email: 'leyla@mail.az',
+    firstName: 'Leyla',
+    lastName: null,
+    roles: ['User'],
+    isBlocked: false,
+    blockReason: null,
+    businessId: null,
+    corporateId: null,
+    brandId: null,
+    verifiedCategoryCount: 0,
+    createdAt: '2026-11-01T08:00:00Z',
+    isDeleted: false,
+    deletedAt: null,
+    deleteReason: null,
+    ...over,
+  };
+}
+
+export function gift(over: Partial<AdminGiftDto> = {}): AdminGiftDto {
+  return {
+    id: 'g1',
+    kind: 'Voucher',
+    scope: 'Business',
+    businessId: 'b1',
+    businessName: 'Çayxana',
+    items: [],
+    amountQepik: 3000,
+    remainingQepik: 1000,
+    redeemedQepik: 2000,
+    refundedQepik: 0,
+    refundDueQepik: 0,
+    donatedQepik: 0,
+    status: 'PartiallyRedeemed',
+    theme: 'Family',
+    senderDisplay: 'Named',
+    senderName: 'Kamal',
+    senderUserId: 'u2',
+    senderEmail: 'kamal@mail.az',
+    corporateOrderId: null,
+    partnerClientId: null,
+    recipientName: 'Ana',
+    recipientEmail: 'ana@mail.az',
+    recipientUserId: null,
+    paymentId: 'p1',
+    createdAt: '2026-12-01T08:00:00Z',
+    paidAt: '2026-12-01T08:01:00Z',
+    deliverAt: '2026-12-01T08:01:00Z',
+    deliveredAt: '2026-12-01T08:02:00Z',
+    openedAt: null,
+    expiresAt: '2027-01-30T08:02:00Z',
+    expiryAction: 'RefundToPayer',
+    isSandbox: false,
+    isDeleted: false,
+    canResendEmail: true,
+    canRefund: true,
+    ...over,
   };
 }

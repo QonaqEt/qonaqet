@@ -1,4 +1,6 @@
+using System.Text.RegularExpressions;
 using MongoDB.Driver;
+using Qonaqet.Application.Common;
 using Qonaqet.Application.Abstractions.Persistence;
 using Qonaqet.Application.Abstractions.Services;
 using Qonaqet.Domain.Users;
@@ -13,6 +15,34 @@ public sealed class UserRepository(MongoContext context, IAggregateTracker track
     {
         var found = await FindAsync(Filter.Eq(x => x.Email, EmailAddress.Normalize(email)), cancellationToken).ConfigureAwait(false);
         return found.Count == 0 ? null : found[0];
+    }
+
+    public async Task<PagedResult<User>> ListForAdminAsync(string? search, bool includeDeleted, PageRequest page, CancellationToken cancellationToken)
+    {
+        var filter = Filter.Empty;
+        var term = search?.Trim();
+        if (!string.IsNullOrEmpty(term))
+        {
+            filter = Guid.TryParse(term, out var id)
+                ? ById(UserId.From(id))
+                : Filter.Regex(x => x.Email, new MongoDB.Bson.BsonRegularExpression("^" + Regex.Escape(EmailAddress.Normalize(term))));
+        }
+
+        if (!includeDeleted)
+        {
+            filter = Active(filter);
+        }
+
+        var find = Context.Session is { } session ? Collection.Find(session, filter) : Collection.Find(filter);
+        var total = await find.CountDocumentsAsync(cancellationToken).ConfigureAwait(false);
+        var items = await find.SortByDescending(x => x.CreatedAt).Skip(page.Skip).Limit(page.PageSize).ToListAsync(cancellationToken).ConfigureAwait(false);
+        return new PagedResult<User>(items, total);
+    }
+
+    public async Task<User?> GetIncludingDeletedAsync(UserId id, CancellationToken cancellationToken)
+    {
+        var find = Context.Session is { } session ? Collection.Find(session, ById(id)) : Collection.Find(ById(id));
+        return await find.FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
     }
 
     public async Task RemoveFcmTokensAsync(UserId userId, IReadOnlyCollection<string> tokens, CancellationToken cancellationToken)

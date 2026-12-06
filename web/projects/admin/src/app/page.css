@@ -192,3 +192,27 @@ dl.facts dd {
   padding: 0;
   list-style: none;
 }
+button.link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-align: start;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--qn-space-3);
+}
+.search .field {
+  flex: 1 1 18rem;
+}
+.actions.start {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}

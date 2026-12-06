@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Driver;
 using Qonaqet.Application.Abstractions.Persistence;
 using Qonaqet.Application.Abstractions.Services;
+using Qonaqet.Application.Common;
 using Qonaqet.Application.Features.Gifts.Commands.CreateGift;
 using Qonaqet.Application.Features.Gifts.Common;
 using Qonaqet.Application.Features.Gifts.Events;
@@ -27,6 +28,37 @@ public sealed class GiftRepository(MongoContext context, IAggregateTracker track
             // Paralel tranzaksiya eyni hədiyyəni elə indi dəyişir (WriteConflict): bu cəhd uduzdu.
             return false;
         }
+    }
+
+    public async Task<PagedResult<Gift>> SearchForAdminAsync(
+        string? email, Guid? senderUserId, bool includeDeleted, PageRequest page, CancellationToken cancellationToken)
+    {
+        var any = new List<FilterDefinition<Gift>>();
+        if (!string.IsNullOrWhiteSpace(email))
+        {
+            any.Add(Filter.Eq(x => x.RecipientEmail, email));
+        }
+
+        if (senderUserId is { } sender)
+        {
+            any.Add(Filter.Eq(x => x.SenderUserId, sender));
+        }
+
+        var filter = any.Count switch
+        {
+            0 => Filter.Empty,
+            1 => any[0],
+            _ => Filter.Or(any),
+        };
+        if (!includeDeleted)
+        {
+            filter = Active(filter);
+        }
+
+        var find = Context.Session is { } session ? Collection.Find(session, filter) : Collection.Find(filter);
+        var total = await find.CountDocumentsAsync(cancellationToken).ConfigureAwait(false);
+        var items = await find.SortByDescending(x => x.CreatedAt).Skip(page.Skip).Limit(page.PageSize).ToListAsync(cancellationToken).ConfigureAwait(false);
+        return new PagedResult<Gift>(items, total);
     }
 
     public async Task<Gift?> FindByLinkHashAsync(string linkTokenHash, CancellationToken cancellationToken) =>
@@ -203,6 +235,7 @@ public static class GiftRegistration
         services.AddScoped<GiftTransactions>();
         services.AddScoped<GiftRedemptionService>();
         services.AddScoped<GiftRefunder>();
+        services.AddScoped<Application.Features.Admin.Queries.SearchGifts.AdminGiftViews>();
         services.AddScoped<Application.Common.MongoTransaction>();
         return services;
     }

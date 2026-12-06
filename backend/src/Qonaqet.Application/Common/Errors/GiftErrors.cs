@@ -48,4 +48,10 @@ public static class GiftErrors
     public static readonly Error LinkUnavailable = Error.Conflict("gift_link_unavailable", "Bu hədiyyənin linki hazırda verilə bilməz.");
 
     public static readonly Error AlreadyClaimed = Error.Conflict("gift_already_claimed", "Bu hədiyyə artıq başqa hesaba əlavə olunub.");
+
+    public static readonly Error EmailNotResendable =
+        Error.Conflict("gift_email_not_resendable", "Email yalnız çatdırılmış, aktiv və email ünvanı olan hədiyyə üçün yenidən göndərilir.");
+
+    public static readonly Error NotRefundable =
+        Error.Conflict("gift_not_refundable", "Bu hədiyyə refund oluna bilməz: aktiv deyil, qalıq yoxdur və ya kartla/partnyor balansı ilə ödənilməyib.");
 }

@@ -1,3 +1,4 @@
+using Qonaqet.Application.Common;
 using Qonaqet.Domain.Users;
 
 namespace Qonaqet.Application.Abstractions.Persistence;
@@ -12,6 +13,15 @@ public interface IUserRepository : IRepository<User, UserId>
     /// paralel profil dəyişiklikləri ilə toqquşmur.
     /// </summary>
     Task RemoveFcmTokensAsync(UserId userId, IReadOnlyCollection<string> tokens, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Admin siyahısı (ən yenilər əvvəl): <paramref name="search"/> ID-dirsə dəqiq, yoxsa email-in əvvəli (normallaşdırılmış) ilə.
+    /// <paramref name="includeDeleted"/> silinmiş hesabları da göstərir (yalnız admin).
+    /// </summary>
+    Task<PagedResult<User>> ListForAdminAsync(string? search, bool includeDeleted, PageRequest page, CancellationToken cancellationToken);
+
+    /// <summary>Silinmiş hesab daxil olmaqla (yalnız admin bərpası üçün).</summary>
+    Task<User?> GetIncludingDeletedAsync(UserId id, CancellationToken cancellationToken);
 }
 
 public interface IOtpCodeRepository : IRepository<OtpCode, OtpCodeId>
