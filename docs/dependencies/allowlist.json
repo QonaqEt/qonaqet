@@ -50,6 +50,8 @@
     { "name": "typescript", "publisher": "Microsoft", "license": "Apache-2.0", "reason": "Platforma" },
     { "name": "zone.js", "publisher": "Google", "license": "MIT", "reason": "Angular (zoneless keçidinə qədər)" },
     { "name": "@playwright/test", "publisher": "Microsoft", "license": "Apache-2.0", "reason": "E2E test" },
+    { "name": "vitest", "publisher": "Vitest team (VoidZero)", "license": "MIT", "reason": "Angular CLI-nin standart unit test runner-i (ADR 0009)" },
+    { "name": "jsdom", "publisher": "jsdom (6 maintainer)", "license": "MIT", "reason": "Vitest üçün DOM mühiti, Angular CLI standartı (ADR 0009)" },
     { "name": "echarts", "publisher": "Apache Software Foundation", "license": "Apache-2.0", "reason": "Qrafiklər" },
     { "name": "lottie-web", "publisher": "Airbnb", "license": "MIT", "reason": "Landing illüstrasiya animasiyaları" },
     { "name": "style-dictionary", "publisher": "Amazon", "license": "Apache-2.0", "reason": "Design token pipeline" }

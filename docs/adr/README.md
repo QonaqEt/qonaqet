@@ -20,3 +20,4 @@ PR ilə təsdiqlənir (`CLAUDE.md` → "How Claude Code works", 7).
 | [0006](./0006-hand-written-ef-migrations.md) | EF Core migrasiyaları əl ilə yazılır | Proposed | Design paketi allowlist-ə düşəndə |
 | [0007](./0007-gift-link-token-sealing.md) | Hədiyyə link token-inin müvəqqəti şifrəli nüsxəsi | Accepted | — |
 | [0008](./0008-webhook-secret-sealing.md) | Webhook imza secret-i hash yox, şifrəli saxlanılır | Proposed | — |
+| [0009](./0009-web-unit-test-runner-vitest.md) | Veb unit test runner: Vitest + jsdom | Accepted | Angular CLI standartı dəyişəndə |

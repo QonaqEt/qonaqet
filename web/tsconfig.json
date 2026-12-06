@@ -1,0 +1,39 @@
+/* Workspace-in əsas TypeScript konfiqurasiyası. Paylaşılan layihələr mənbə kimi `paths` ilə bağlanır (ng-packagr yoxdur). */
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "strict": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "experimentalDecorators": true,
+    "importHelpers": false,
+    "target": "ES2022",
+    "module": "preserve",
+    "paths": {
+      "@qonaqet/api-client": ["./projects/api-client/src/public-api.ts"],
+      "@qonaqet/auth": ["./projects/auth/src/public-api.ts"],
+      "@qonaqet/design-tokens": ["./projects/design-tokens/src/public-api.ts"],
+      "@qonaqet/ui": ["./projects/ui/src/public-api.ts"],
+      "@qonaqet/util": ["./projects/util/src/public-api.ts"]
+    }
+  },
+  "angularCompilerOptions": {
+    "enableI18nLegacyMessageIdFormat": false,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "strictTemplates": true
+  },
+  "files": [],
+  "references": [
+    { "path": "./projects/business-portal/tsconfig.app.json" },
+    { "path": "./projects/business-portal/tsconfig.spec.json" },
+    { "path": "./projects/admin/tsconfig.app.json" },
+    { "path": "./projects/admin/tsconfig.spec.json" },
+    { "path": "./projects/landing/tsconfig.app.json" },
+    { "path": "./projects/landing/tsconfig.spec.json" }
+  ]
+}
