@@ -14,6 +14,15 @@ const SECTION_ROUTES: Partial<Record<string, () => Promise<Routes>>> = {
   campaigns: () => import('./campaigns/campaigns.routes').then((m) => m.CAMPAIGNS_ROUTES),
   pools: () => import('./pools/pools.routes').then((m) => m.POOLS_ROUTES),
   corporates: () => import('./corporates/corporates.routes').then((m) => m.CORPORATES_ROUTES),
+  payments: () => import('./payments/payments.routes').then((m) => m.PAYMENTS_ROUTES),
+  payouts: () => import('./payouts/payouts.routes').then((m) => m.PAYOUTS_ROUTES),
+  partners: () => import('./partners/partners.routes').then((m) => m.PARTNERS_ROUTES),
+  plus: () => import('./plus/plus.routes').then((m) => m.PLUS_ROUTES),
+  reports: () => import('./reports/reports.routes').then((m) => m.REPORTS_ROUTES),
+  leaderboard: () => import('./leaderboard/leaderboard.routes').then((m) => m.LEADERBOARD_ROUTES),
+  audit: () => import('./audit/audit.routes').then((m) => m.AUDIT_ROUTES),
+  jobs: () => import('./jobs/jobs.routes').then((m) => m.JOBS_ROUTES),
+  dashboard: () => import('./dashboard/dashboard.routes').then((m) => m.DASHBOARD_ROUTES),
 };
 
 /** Girişdən sonra rola uyğun ilk bölmə (guard kimi: istifadəçi yükləndikdən sonra işləyir). */

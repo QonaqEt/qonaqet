@@ -1,3 +1,4 @@
+using Qonaqet.Application.Common;
 using Qonaqet.Domain.Payments;
 
 namespace Qonaqet.Application.Abstractions.Persistence;
@@ -21,6 +22,12 @@ public interface IPaymentRepository
     Task<IReadOnlyList<Payment>> ListPendingAsync(DateTimeOffset createdBefore, int limit, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<Refund>> ListRefundsAsync(PaymentId paymentId, CancellationToken cancellationToken);
+
+    /// <summary>Admin siyahısı (E18-T05): status və məqsədə görə süzgəc, ən yenilər əvvəl.</summary>
+    Task<PagedResult<Payment>> ListForAdminAsync(PaymentStatus? status, PaymentPurpose? purpose, PageRequest page, CancellationToken cancellationToken);
+
+    /// <summary>Bütün refundlar, ən yenilər əvvəl (admin).</summary>
+    Task<PagedResult<Refund>> ListRefundsForAdminAsync(RefundStatus? status, PageRequest page, CancellationToken cancellationToken);
 
     Task SaveChangesAsync(CancellationToken cancellationToken);
 

@@ -1,0 +1,94 @@
+<div class="head">
+  <h1>Payout-lar</h1>
+</div>
+
+<p class="notice" role="status" aria-live="polite">{{ store.notice() }}</p>
+
+@let e = errors();
+<form class="card form" (submit)="submit($event)" novalidate aria-labelledby="payout-title">
+  <h2 id="payout-title">Payout qeyd et</h2>
+  @if (store.formError()) {
+    <p class="error" role="alert">{{ store.formError() }}</p>
+  }
+  <div class="field">
+    <label for="payout-business">Biznes</label>
+    <select id="payout-business" (change)="edit('business', value($event))" [attr.aria-invalid]="e.business ? 'true' : null" aria-describedby="payout-business-error">
+      <option value="" [selected]="!business()">Seçin</option>
+      @for (b of store.businesses(); track b.id) {
+        <option [value]="b.id" [selected]="business() === b.id">{{ b.name }}</option>
+      }
+    </select>
+    <p id="payout-business-error" class="field-error">{{ e.business }}</p>
+  </div>
+  <div class="row">
+    <div class="field">
+      <label for="payout-amount">Məbləğ (AZN)</label>
+      <input id="payout-amount" inputmode="decimal" [value]="amount()" (input)="edit('amount', value($event))"
+        [attr.aria-invalid]="e.amount ? 'true' : null" aria-describedby="payout-amount-error" />
+      <p id="payout-amount-error" class="field-error">{{ e.amount }}</p>
+    </div>
+    <div class="field">
+      <label for="payout-reference">Bank referansı</label>
+      <input id="payout-reference" maxlength="100" [value]="reference()" (input)="edit('reference', value($event))"
+        [attr.aria-invalid]="e.reference ? 'true' : null" aria-describedby="payout-reference-error" />
+      <p id="payout-reference-error" class="field-error">{{ e.reference }}</p>
+    </div>
+  </div>
+  <div class="actions start">
+    <button qnButton type="submit" [loading]="store.saving()">Payout qeyd et</button>
+  </div>
+</form>
+
+<div class="filters" role="group" aria-label="Filtrlər">
+  <div class="field">
+    <label for="payout-filter">Biznes</label>
+    <select id="payout-filter" (change)="filter(value($event))">
+      <option value="" [selected]="!store.businessId()">Hamısı</option>
+      @for (b of store.businesses(); track b.id) {
+        <option [value]="b.id" [selected]="store.businessId() === b.id">{{ b.name }}</option>
+      }
+    </select>
+  </div>
+</div>
+
+@let list = store.list;
+@switch (list.state()) {
+  @case ('error') {
+    <div class="state" role="alert">
+      <p>{{ list.error() }}</p>
+      <button qnButton type="button" (click)="list.load()">Yenidən cəhd et</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (!list.items().length) {
+      <p class="state">Hələ payout yoxdur.</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Tarix</th>
+              <th scope="col">Biznes</th>
+              <th scope="col" class="num">Məbləğ</th>
+              <th scope="col">Bank referansı</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (payout of list.items(); track payout.id) {
+              <tr>
+                <td>{{ formatDateTime(payout.createdAt) }}</td>
+                <td>{{ store.businessName(payout.businessId) }}</td>
+                <td class="num">{{ money(payout.amountQepik) }}</td>
+                <td>{{ payout.bankReference }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <qn-pager [page]="list.page()" [pageSize]="list.pageSize" [total]="list.total()" (pageChange)="list.load($event)" />
+    }
+  }
+  @default {
+    <p class="state" role="status">Yüklənir…</p>
+  }
+}

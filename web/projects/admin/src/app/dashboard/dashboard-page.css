@@ -1,0 +1,41 @@
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--qn-space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile a {
+  display: flex;
+  flex-direction: column;
+  gap: var(--qn-space-2);
+  height: 100%;
+  padding: var(--qn-space-5);
+  border: 1px solid var(--qn-color-border-subtle);
+  border-radius: var(--qn-radius-md);
+  background: var(--qn-color-surface-raised);
+  box-shadow: var(--qn-shadow-1);
+  color: var(--qn-color-text-default);
+  text-decoration: none;
+}
+
+.tile a:focus-visible {
+  outline: 2px solid var(--qn-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.tile.alert a {
+  border-color: var(--qn-color-status-warning);
+}
+
+.label {
+  font-weight: 600;
+}
+
+.value {
+  font-size: 2rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}

@@ -60,6 +60,41 @@ public sealed class Report : AggregateRoot<ReportId>
 
     public ReportStatus Status { get; private set; }
 
+    /// <summary>Admin-in qərarı haqqında qeyd (moderasiya, E18-T05); şikayətçiyə göstərilmir.</summary>
+    public string? ReviewNote { get; private set; }
+
+    public Guid? ReviewedBy { get; private set; }
+
+    public DateTimeOffset? ReviewedAt { get; private set; }
+
+    public const int ReviewNoteMaxLength = 1000;
+
+    /// <summary>Admin baxdı: <c>Open</c> → <c>Resolved</c> (tədbir görüldü) və ya <c>Dismissed</c> (əsassız). Təkrar qərar <c>false</c>.</summary>
+    public bool Review(ReportStatus decision, string? note, Guid adminId, DateTimeOffset at)
+    {
+        if (decision == ReportStatus.Open || !Enum.IsDefined(decision))
+        {
+            throw new ArgumentOutOfRangeException(nameof(decision));
+        }
+
+        if (note is { Length: > ReviewNoteMaxLength })
+        {
+            throw new ArgumentException("Qeyd çox uzundur.", nameof(note));
+        }
+
+        if (Status != ReportStatus.Open)
+        {
+            return false;
+        }
+
+        Status = decision;
+        ReviewNote = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
+        ReviewedBy = Guard.NotEmpty(adminId);
+        ReviewedAt = Guard.Utc(at);
+        MarkUpdated(at, adminId);
+        return true;
+    }
+
     public static bool IsValidReason(string? reason) =>
         reason is not null && reason.Trim().Length is >= ReasonMinLength and <= ReasonMaxLength;
 

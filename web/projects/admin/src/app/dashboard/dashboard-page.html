@@ -1,0 +1,22 @@
+<div class="head">
+  <h1>Panel</h1>
+  <button qnButton type="button" (click)="store.load()">Yenilə</button>
+</div>
+
+<ul class="tiles" aria-label="Diqqət tələb edənlər">
+  @for (tile of store.tiles(); track tile.key) {
+    <li class="tile" [class.alert]="tile.state === 'ready' && tile.value! > 0">
+      <a [routerLink]="tile.link">
+        <span class="label">{{ tile.label }}</span>
+        <span class="value" aria-live="polite">
+          @switch (tile.state) {
+            @case ('ready') { {{ tile.value }} }
+            @case ('error') { <span class="hint">Yüklənmədi</span> }
+            @default { <span class="hint">…</span> }
+          }
+        </span>
+        <span class="hint">{{ tile.hint }}</span>
+      </a>
+    </li>
+  }
+</ul>

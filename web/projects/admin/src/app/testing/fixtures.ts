@@ -1,4 +1,4 @@
-import type { AdminCorporateOrderDto, AdminGiftDto, AdminPoolDto, AdminUserDto, AdminVerificationDto, BusinessDto, CampaignDto, CategoryDto } from '@qonaqet/api-client';
+import type { AdminCorporateOrderDto, AdminGiftDto, AdminPaymentDto, AdminPoolDto, AdminReportDto, AdminUserDto, AdminVerificationDto, BusinessDto, CampaignDto, CategoryDto } from '@qonaqet/api-client';
 
 /** Test məlumatları (yalnız spec fayllarında). */
 export function category(over: Partial<CategoryDto> = {}): CategoryDto {
@@ -210,5 +210,22 @@ export function campaign(over: Partial<CampaignDto> = {}): CampaignDto {
     poolId: null,
     corporateId: null,
     ...over,
+  };
+}
+
+export function payment(over: Partial<AdminPaymentDto['payment']> = {}, rest: Partial<AdminPaymentDto> = {}): AdminPaymentDto {
+  return {
+    payment: {
+      id: 'pay1', status: 'Paid', purpose: 'Gift', referenceId: 'g1', amountQepik: 2000, refundedQepik: 0,
+      createdAt: '2026-12-01T08:00:00Z', paidAt: '2026-12-01T08:01:00Z', ...over,
+    },
+    provider: 'Payriff', providerOrderId: 'ORD-1', payerUserId: 'u1', refunds: [], ...rest,
+  };
+}
+
+export function report(over: Partial<AdminReportDto> = {}): AdminReportDto {
+  return {
+    id: 'r1', reporterUserId: 'u1', reporterEmail: 'leyla@example.az', targetType: 'Business', targetId: 'b1',
+    targetName: 'Nar Kafe', reason: 'Kodu qəbul etmədilər', status: 'Open', createdAt: '2026-12-05T10:00:00Z', ...over,
   };
 }

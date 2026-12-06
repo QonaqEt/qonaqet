@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Qonaqet.Application.Features.Admin.Queries.ListPartnerBalances;
+using Qonaqet.Application.Features.Integration.Common;
 using Qonaqet.Application.Features.Integration.Commands.AdminIntegrationClients;
 using Qonaqet.Application.Features.Integration.Commands.PartnerTopUp;
 using Qonaqet.Domain.Integration;
@@ -14,10 +16,18 @@ namespace Qonaqet.Api.Controllers;
 public sealed class AdminIntegrationClientsController(ISender sender) : ControllerBase
 {
     [HttpGet]
+    [ProducesResponseType<IReadOnlyList<IntegrationClientDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> List([FromQuery] IntegrationOwnerType? ownerType, [FromQuery] Guid? ownerId, CancellationToken cancellationToken) =>
         (await sender.Send(new ListIntegrationClientsQuery(ownerType, ownerId), cancellationToken)).ToActionResult();
 
+    /// <summary>Issuer partnyorların prepaid balansları (ledger).</summary>
+    [HttpGet("balances")]
+    [ProducesResponseType<IReadOnlyList<PartnerBalanceDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Balances(CancellationToken cancellationToken) =>
+        (await sender.Send(new ListPartnerBalancesQuery(), cancellationToken)).ToActionResult();
+
     [HttpPost]
+    [ProducesResponseType<IntegrationClientSecretDto>(StatusCodes.Status201Created)]
     public async Task<IActionResult> Create(ClientRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -30,16 +40,19 @@ public sealed class AdminIntegrationClientsController(ISender sender) : Controll
     }
 
     [HttpPost("{clientId:guid}/rotate-secret")]
+    [ProducesResponseType<IntegrationClientSecretDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> RotateSecret(Guid clientId, CancellationToken cancellationToken) =>
         (await sender.Send(new RotateIntegrationClientSecretCommand(IntegrationClientId.From(clientId)), cancellationToken)).ToActionResult();
 
     /// <summary>Ləğv = soft delete; client-in token-ləri dərhal işləməz olur.</summary>
     [HttpDelete("{clientId:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Revoke(Guid clientId, CancellationToken cancellationToken) =>
         (await sender.Send(new RevokeIntegrationClientCommand(IntegrationClientId.From(clientId)), cancellationToken)).ToActionResult();
 
     /// <summary>Bank köçürməsinin təsdiqi: partnyor balansına <c>PartnerTopUp</c>. <c>Idempotency-Key</c> məcburidir.</summary>
     [HttpPost("{clientId:guid}/top-ups")]
+    [ProducesResponseType<PartnerTopUpConfirmedDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> ConfirmTopUp(Guid clientId, TopUpRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);

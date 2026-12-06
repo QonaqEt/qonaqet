@@ -91,3 +91,10 @@ public static class PoolAuditActions
 {
     public const string ManualDeposit = "PoolManualDeposit";
 }
+
+/// <summary>Şikayət moderasiyası (E18-T05).</summary>
+public static class ReportAuditActions
+{
+    public const string Resolve = "ReportResolve";
+    public const string Dismiss = "ReportDismiss";
+}

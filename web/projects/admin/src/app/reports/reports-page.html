@@ -1,0 +1,84 @@
+<div class="head">
+  <h1>Şikayətlər</h1>
+</div>
+
+<p class="notice" role="status" aria-live="polite">{{ store.notice() }}</p>
+@if (store.actionError()) {
+  <p class="error" role="alert">{{ store.actionError() }}</p>
+}
+
+<div class="filters" role="group" aria-label="Şikayət filtrləri">
+  <div class="field">
+    <label for="report-status">Status</label>
+    <select id="report-status" (change)="setStatus($any($event.target).value)">
+      <option value="" [selected]="store.status() === ''">Hamısı</option>
+      @for (status of statuses; track status) {
+        <option [value]="status" [selected]="store.status() === status">{{ statusLabels[status] }}</option>
+      }
+    </select>
+  </div>
+</div>
+
+@let list = store.list;
+@switch (list.state()) {
+  @case ('error') {
+    <div class="state" role="alert">
+      <p>{{ list.error() }}</p>
+      <button qnButton type="button" (click)="list.load()">Yenidən cəhd et</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (!list.items().length) {
+      <p class="state">Bu filtrə uyğun şikayət yoxdur.</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Tarix</th>
+              <th scope="col">Hədəf</th>
+              <th scope="col">Şikayətçi</th>
+              <th scope="col">Səbəb</th>
+              <th scope="col">Status</th>
+              <th scope="col"><span class="qn-visually-hidden">Əməliyyatlar</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of list.items(); track r.id) {
+              <tr>
+                <td>{{ formatDateTime(r.createdAt) }}</td>
+                <td>
+                  {{ targetLabels[r.targetType] }}:
+                  <a [routerLink]="targetLink(r)">{{ r.targetName ?? r.targetId }}</a>
+                  @if (r.refType) {
+                    <br /><span class="hint">{{ r.refType }} {{ r.refId }}</span>
+                  }
+                </td>
+                <td>{{ r.reporterEmail ?? '—' }}</td>
+                <td>{{ r.reason }}</td>
+                <td>
+                  <span class="badge" [class.off]="r.status !== 'Open'">{{ statusLabels[r.status] }}</span>
+                  @if (r.reviewNote) {
+                    <br /><span class="hint">{{ r.reviewNote }}</span>
+                  }
+                </td>
+                <td>
+                  @if (r.status === 'Open') {
+                    <div class="row-actions">
+                      <button qnButton variant="secondary" type="button" (click)="review(r, 'resolve')" [attr.aria-label]="'Həll et: ' + r.reason">Həll et</button>
+                      <button qnButton variant="ghost" type="button" (click)="review(r, 'dismiss')" [attr.aria-label]="'Rədd et: ' + r.reason">Rədd et</button>
+                    </div>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <qn-pager [page]="list.page()" [pageSize]="list.pageSize" [total]="list.total()" (pageChange)="list.load($event)" />
+    }
+  }
+  @default {
+    <p class="state" role="status">Yüklənir…</p>
+  }
+}

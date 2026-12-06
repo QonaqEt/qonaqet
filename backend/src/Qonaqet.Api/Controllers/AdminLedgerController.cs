@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Qonaqet.Application.Common;
 using Qonaqet.Application.Features.Admin.Commands.RecordPayout;
 using Qonaqet.Application.Features.Admin.Queries.GetReconciliation;
 using Qonaqet.Application.Features.Admin.Queries.ListPayouts;
@@ -16,13 +17,15 @@ namespace Qonaqet.Api.Controllers;
 public sealed class AdminLedgerController(ISender sender) : ControllerBase
 {
     [HttpPost("payouts")]
+    [ProducesResponseType<PayoutCreatedResponse>(StatusCodes.Status201Created)]
     public async Task<IActionResult> RecordPayout(RecordPayoutRequest request, CancellationToken cancellationToken)
     {
         var result = await sender.Send(new RecordPayoutCommand(BusinessId.From(request.BusinessId), request.AmountQepik, request.BankReference), cancellationToken);
-        return result.IsSuccess ? StatusCode(StatusCodes.Status201Created, new { payoutId = result.Value }) : result.ToActionResult();
+        return result.IsSuccess ? StatusCode(StatusCodes.Status201Created, new PayoutCreatedResponse(result.Value)) : result.ToActionResult();
     }
 
     [HttpGet("payouts")]
+    [ProducesResponseType<PagedResult<PayoutDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> ListPayouts([FromQuery] Guid? businessId, [FromQuery] int? page, [FromQuery] int? pageSize, CancellationToken cancellationToken) =>
         (await sender.Send(new ListPayoutsQuery(businessId, page, pageSize), cancellationToken)).ToActionResult();
 
@@ -32,4 +35,6 @@ public sealed class AdminLedgerController(ISender sender) : ControllerBase
         (await sender.Send(new GetReconciliationQuery(), cancellationToken)).ToActionResult();
 
     public sealed record RecordPayoutRequest(Guid BusinessId, long AmountQepik, string BankReference);
+
+    public sealed record PayoutCreatedResponse(Guid PayoutId);
 }

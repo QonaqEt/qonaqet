@@ -1,0 +1,86 @@
+<div class="head">
+  <h1>Audit log</h1>
+</div>
+
+@let f = draft();
+<form class="filters" (submit)="apply($event)" aria-label="Audit filtrləri">
+  <div class="field">
+    <label for="audit-entity-type">Obyekt növü</label>
+    <input id="audit-entity-type" [value]="f.entityType" (input)="set('entityType', $event)" aria-describedby="audit-entity-type-hint" />
+    <p id="audit-entity-type-hint" class="hint">Məs. Gift, Business, Payment</p>
+  </div>
+  <div class="field">
+    <label for="audit-entity-id">Obyekt ID-si</label>
+    <input id="audit-entity-id" [value]="f.entityId" (input)="set('entityId', $event)" />
+  </div>
+  <div class="field">
+    <label for="audit-actor">İcraçı ID-si</label>
+    <input id="audit-actor" [value]="f.actorId" (input)="set('actorId', $event)" />
+  </div>
+  <div class="field">
+    <label for="audit-action">Əməliyyat</label>
+    <input id="audit-action" [value]="f.action" (input)="set('action', $event)" />
+  </div>
+  <div class="field">
+    <label for="audit-from">Başlanğıc</label>
+    <input id="audit-from" type="date" [value]="f.from" (input)="set('from', $event)" />
+  </div>
+  <div class="field">
+    <label for="audit-to">Son</label>
+    <input id="audit-to" type="date" [value]="f.to" (input)="set('to', $event)" />
+  </div>
+  <div class="actions start">
+    <button qnButton type="submit">Axtar</button>
+    <button qnButton variant="ghost" type="button" (click)="reset()">Təmizlə</button>
+  </div>
+</form>
+
+@let list = store.list;
+@switch (list.state()) {
+  @case ('error') {
+    <div class="state" role="alert">
+      <p>{{ list.error() }}</p>
+      <button qnButton type="button" (click)="list.load()">Yenidən cəhd et</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (!list.items().length) {
+      <p class="state">Bu filtrə uyğun yazı yoxdur.</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Vaxt</th>
+              <th scope="col">İcraçı</th>
+              <th scope="col">Əməliyyat</th>
+              <th scope="col">Obyekt</th>
+              <th scope="col">Məlumat</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (log of list.items(); track log.id) {
+              <tr>
+                <td>{{ formatDateTime(log.createdAt) }}</td>
+                <td>{{ log.actorType }}<br /><span class="hint">{{ log.actorId ?? '—' }}</span></td>
+                <td>{{ log.action }}</td>
+                <td>{{ log.entityType }}<br /><span class="hint">{{ log.entityId ?? '—' }}</span></td>
+                <td>
+                  @for (e of entries(log.data); track e.key) {
+                    <span class="hint">{{ e.key }}:</span> {{ e.value }}<br />
+                  } @empty {
+                    —
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <qn-pager [page]="list.page()" [pageSize]="list.pageSize" [total]="list.total()" (pageChange)="list.load($event)" />
+    }
+  }
+  @default {
+    <p class="state" role="status">Yüklənir…</p>
+  }
+}

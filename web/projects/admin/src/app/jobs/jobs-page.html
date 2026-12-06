@@ -1,0 +1,128 @@
+<div class="head">
+  <h1>Fon işləri</h1>
+  <button qnButton type="button" (click)="store.load(); store.runs.load()">Yenilə</button>
+</div>
+
+<section aria-labelledby="jobs-title">
+  <h2 id="jobs-title">İşlər</h2>
+  @switch (store.state()) {
+    @case ('error') {
+      <div class="state" role="alert">
+        <p>{{ store.error() }}</p>
+        <button qnButton type="button" (click)="store.load()">Yenidən cəhd et</button>
+      </div>
+    }
+    @case ('ready') {
+      @if (!store.jobs().length) {
+        <p class="state">Hələ heç bir iş işləməyib.</p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">İş</th>
+                <th scope="col">Son vəziyyət</th>
+                <th scope="col">Son işləmə</th>
+                <th scope="col" class="num">Emal olunub</th>
+                <th scope="col" class="num">24 saatda (uğursuz / cəmi)</th>
+                <th scope="col">Son xəta</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (job of store.jobs(); track job.jobName) {
+                <tr>
+                  <th scope="row">{{ job.jobName }}</th>
+                  <td><span class="badge" [class.off]="job.lastStatus === 'Failed'">{{ label(job.lastStatus) }}</span></td>
+                  <td>{{ formatDateTime(job.lastStartedAt) }}</td>
+                  <td class="num">{{ job.lastItemsProcessed }}</td>
+                  <td class="num">{{ job.failuresLast24h }} / {{ job.runsLast24h }}</td>
+                  <td>
+                    @if (job.lastError) {
+                      {{ job.lastError }}<br /><span class="hint">{{ job.lastFailureAt ? formatDateTime(job.lastFailureAt) : '' }}</span>
+                    } @else {
+                      —
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+    @default {
+      <p class="state" role="status">Yüklənir…</p>
+    }
+  }
+</section>
+
+<section aria-labelledby="runs-title">
+  <h2 id="runs-title">Tarixçə</h2>
+  <div class="filters" role="group" aria-label="Tarixçə filtrləri">
+    <div class="field">
+      <label for="run-job">İş</label>
+      <select id="run-job" (change)="setJob($any($event.target).value)">
+        <option value="" [selected]="store.jobName() === ''">Hamısı</option>
+        @for (job of store.jobs(); track job.jobName) {
+          <option [value]="job.jobName" [selected]="store.jobName() === job.jobName">{{ job.jobName }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="run-status">Status</label>
+      <select id="run-status" (change)="setStatus($any($event.target).value)">
+        <option value="" [selected]="store.status() === ''">Hamısı</option>
+        @for (status of statuses; track status) {
+          <option [value]="status" [selected]="store.status() === status">{{ statusLabels[status] }}</option>
+        }
+      </select>
+    </div>
+  </div>
+  @let runs = store.runs;
+  @switch (runs.state()) {
+    @case ('error') {
+      <div class="state" role="alert">
+        <p>{{ runs.error() }}</p>
+        <button qnButton type="button" (click)="runs.load()">Yenidən cəhd et</button>
+      </div>
+    }
+    @case ('ready') {
+      @if (!runs.items().length) {
+        <p class="state">Bu filtrə uyğun işləmə yoxdur.</p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">İş</th>
+                <th scope="col">Başlayıb</th>
+                <th scope="col">Bitib</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="num">Emal olunub</th>
+                <th scope="col">Instans</th>
+                <th scope="col">Xəta</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (run of runs.items(); track run.id) {
+                <tr>
+                  <td>{{ run.jobName }}</td>
+                  <td>{{ formatDateTime(run.startedAt) }}</td>
+                  <td>{{ run.finishedAt ? formatDateTime(run.finishedAt) : '—' }}</td>
+                  <td><span class="badge" [class.off]="run.status === 'Failed'">{{ label(run.status) }}</span></td>
+                  <td class="num">{{ run.itemsProcessed }}</td>
+                  <td>{{ run.instance }}</td>
+                  <td>{{ run.error ?? '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <qn-pager [page]="runs.page()" [pageSize]="runs.pageSize" [total]="runs.total()" (pageChange)="runs.load($event)" />
+      }
+    }
+    @default {
+      <p class="state" role="status">Yüklənir…</p>
+    }
+  }
+</section>

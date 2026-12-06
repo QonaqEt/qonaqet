@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Qonaqet.Application.Abstractions.Persistence;
+using Qonaqet.Application.Features.Plus.Common;
 using Qonaqet.Application.Features.Plus.Commands.AdminBrands;
 using Qonaqet.Application.Features.Plus.Commands.AdminCoupons;
 using Qonaqet.Domain.Plus;
@@ -14,10 +16,12 @@ namespace Qonaqet.Api.Controllers;
 public sealed class AdminPlusController(ISender sender) : ControllerBase
 {
     [HttpGet("brands")]
+    [ProducesResponseType<IReadOnlyList<BrandDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> ListBrands(CancellationToken cancellationToken) =>
         (await sender.Send(new ListBrandsQuery(), cancellationToken)).ToActionResult();
 
     [HttpPost("brands")]
+    [ProducesResponseType<BrandDto>(StatusCodes.Status201Created)]
     public async Task<IActionResult> CreateBrand(BrandRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -26,6 +30,7 @@ public sealed class AdminPlusController(ISender sender) : ControllerBase
     }
 
     [HttpPut("brands/{brandId:guid}")]
+    [ProducesResponseType<BrandDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> UpdateBrand(Guid brandId, BrandRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -34,6 +39,7 @@ public sealed class AdminPlusController(ISender sender) : ControllerBase
 
     /// <summary>Mövcud istifadəçini brendə bağlayır (<c>BrandUser</c> rolu).</summary>
     [HttpPost("brands/{brandId:guid}/users")]
+    [ProducesResponseType<BrandUserDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> AssignBrandUser(Guid brandId, BrandUserRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -41,10 +47,12 @@ public sealed class AdminPlusController(ISender sender) : ControllerBase
     }
 
     [HttpGet("coupons")]
+    [ProducesResponseType<IReadOnlyList<CouponDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> ListCoupons([FromQuery] Guid? brandId, CancellationToken cancellationToken) =>
         (await sender.Send(new ListCouponsQuery(brandId is { } id ? BrandId.From(id) : null), cancellationToken)).ToActionResult();
 
     [HttpPost("coupons")]
+    [ProducesResponseType<CouponDto>(StatusCodes.Status201Created)]
     public async Task<IActionResult> CreateCoupon(CreateCouponRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -54,6 +62,7 @@ public sealed class AdminPlusController(ISender sender) : ControllerBase
     }
 
     [HttpPut("coupons/{couponId:guid}")]
+    [ProducesResponseType<CouponDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> UpdateCoupon(Guid couponId, UpdateCouponRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -63,6 +72,7 @@ public sealed class AdminPlusController(ISender sender) : ControllerBase
 
     /// <summary><c>Unique</c> kupona kodlar yükləyir (bir dəfəyə ≤ 5000).</summary>
     [HttpPost("coupons/{couponId:guid}/codes")]
+    [ProducesResponseType<CouponCodeImport>(StatusCodes.Status200OK)]
     public async Task<IActionResult> AddCodes(Guid couponId, CouponCodesRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
