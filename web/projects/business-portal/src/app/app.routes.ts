@@ -6,6 +6,8 @@ import { PORTAL_ROLES, SECTIONS } from './navigation';
 /** Hazır bölmələrin öz route-ları; qalanları hələ skeletdir (SectionPage). */
 const SECTION_ROUTES: Partial<Record<string, () => Promise<Routes>>> = {
   redeem: () => import('./redeem/redeem.routes').then((m) => m.REDEEM_ROUTES),
+  dashboard: () => import('./reports/reports.routes').then((m) => m.DASHBOARD_ROUTES),
+  sales: () => import('./reports/reports.routes').then((m) => m.SALES_ROUTES),
 };
 
 /** Girişdən sonra rola uyğun ilk bölmə (guard kimi: istifadəçi yükləndikdən sonra işləyir). */

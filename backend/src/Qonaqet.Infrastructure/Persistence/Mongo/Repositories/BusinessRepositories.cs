@@ -112,6 +112,7 @@ public static class BusinessRegistration
         services.AddScoped<IBusinessRepository, BusinessRepository>();
         services.AddScoped<IBusinessMembershipRepository, BusinessMembershipRepository>();
         services.AddScoped<BusinessAccess>();
+        services.AddScoped<Application.Features.Businesses.Queries.GetBusinessReport.BusinessReportBuilder>();
         services.AddScoped<IBusinessSearch, MongoBusinessSearch>();
         services.AddScoped<ICatalogItemRepository, CatalogItemRepository>();
         services.AddScoped<BusinessImageCheck>();

@@ -35,3 +35,26 @@ export function formatBakuDay(instant: string | Date | number): string {
   const [year, month, day] = bakuDate(new Date(instant)).split('-');
   return `${day}.${month}.${year}`;
 }
+
+/** `yyyy-MM-dd` tarixinə gün əlavə edir (təqvim hesabı, saat qurşağından asılı deyil). */
+export function addDays(date: string, days: number): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Həftənin başlanğıcı (bazar ertəsi). */
+export function weekStart(date: string): string {
+  const day = new Date(`${date}T00:00:00Z`).getUTCDay();
+  return addDays(date, -((day + 6) % 7));
+}
+
+/** Ayın birinci günü. */
+export function monthStart(date: string): string {
+  return `${date.slice(0, 8)}01`;
+}
+
+/** İki `yyyy-MM-dd` tarixi arasında gün sayı (`to - from`). */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
+}

@@ -13,7 +13,7 @@ const COUNTER: Role[] = ['BusinessOwner', 'BusinessStaff'];
 
 export const SECTIONS: readonly PortalSection[] = [
   { path: 'redeem', title: 'Kod yoxla / Təhvil ver', roles: COUNTER, task: 'E17-T04' },
-  { path: 'dashboard', title: 'Panel', roles: COUNTER, task: 'E17-T05' },
+  { path: 'dashboard', title: 'Panel', roles: OWNER, task: 'E17-T05' },
   { path: 'sales', title: 'Satışlar və təhvillər', roles: OWNER, task: 'E17-T05' },
   { path: 'catalog', title: 'Kataloq', roles: OWNER, task: 'E17-T06' },
   { path: 'offers', title: 'Təkliflər və askıda', roles: COUNTER, task: 'E17-T06' },

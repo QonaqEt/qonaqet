@@ -1,0 +1,100 @@
+<h1>Satışlar və təhvillər</h1>
+
+<form class="filters" (submit)="apply($event, fromInput.value, toInput.value)" novalidate>
+  <div class="field">
+    <label for="report-from">Başlanğıc</label>
+    <input #fromInput id="report-from" type="date" [value]="range().from" [max]="maxDate" aria-describedby="report-range-error" />
+  </div>
+  <div class="field">
+    <label for="report-to">Son</label>
+    <input #toInput id="report-to" type="date" [value]="range().to" [max]="maxDate" aria-describedby="report-range-error" />
+  </div>
+  <button qnButton type="submit">Göstər</button>
+  <button qnButton variant="ghost" type="button" [loading]="store.exporting()" [disabled]="store.state() !== 'ready'" (click)="exportCsv()">
+    CSV yüklə
+  </button>
+  <p id="report-range-error" class="error" aria-live="polite">{{ rangeError() }}</p>
+</form>
+
+@switch (store.state()) {
+  @case ('error') {
+    <div role="alert" class="state">
+      <p>{{ store.error() }}</p>
+      <button qnButton type="button" (click)="reload()">Yenidən cəhd et</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (store.report(); as report) {
+      @if (report.truncated) {
+        <p class="warning" role="status">Aralıqda çox yazı var, cəmlər natamam ola bilər. Aralığı qısaldın.</p>
+      }
+      <div class="stats">
+        <qn-stat label="Satılan hədiyyələr" [value]="report.giftsSoldCount.toString()" [hint]="formatQepik(report.giftsSoldQepik)" />
+        <qn-stat label="Təhvillər" [value]="report.redemptionCount.toString()" [hint]="formatQepik(report.redeemedQepik)" />
+        <qn-stat label="Onlayn ödənilmiş təhvillər" [value]="formatQepik(report.creditedQepik)" />
+        <qn-stat label="Komissiya" [value]="formatQepik(report.commissionQepik)" />
+        <qn-stat label="Balans" [value]="formatQepik(report.balanceQepik)" hint="Bu günə, bütün dövrlər" />
+      </div>
+
+      <section aria-labelledby="sources-title">
+        <h2 id="sources-title">Mənbəyə görə təhvillər</h2>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Mənbə</th>
+              <th scope="col" class="num">Say</th>
+              <th scope="col" class="num">Dəyər</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of sources(); track row.source) {
+              <tr>
+                <th scope="row">{{ sourceLabel(row.source) }}</th>
+                <td class="num">{{ row.count }}</td>
+                <td class="num">{{ formatQepik(row.valueQepik) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <p class="hint">Günlük təklif və askıda pulsuzdur: dəyəri 0, komissiya yoxdur.</p>
+      </section>
+
+      <section aria-labelledby="days-title">
+        <h2 id="days-title">Günlər üzrə</h2>
+        @if (report.redemptionCount === 0 && report.giftsSoldCount === 0) {
+          <p class="state">Bu aralıqda satış və təhvil yoxdur.</p>
+        } @else {
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Tarix</th>
+                  <th scope="col" class="num">Satılan hədiyyə</th>
+                  <th scope="col" class="num">Satış dəyəri</th>
+                  <th scope="col" class="num">Təhvil</th>
+                  <th scope="col" class="num">Təhvil dəyəri</th>
+                  <th scope="col" class="num">Komissiya</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (day of days(); track day.date) {
+                  <tr>
+                    <th scope="row" class="num-cell">{{ formatDay(day.date) }}</th>
+                    <td class="num">{{ day.giftsSoldCount }}</td>
+                    <td class="num">{{ formatQepik(day.giftsSoldQepik) }}</td>
+                    <td class="num">{{ day.redemptionCount }}</td>
+                    <td class="num">{{ formatQepik(day.redeemedQepik) }}</td>
+                    <td class="num">{{ formatQepik(day.commissionQepik) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    }
+  }
+  @default {
+    <p role="status" class="state">Yüklənir…</p>
+  }
+}

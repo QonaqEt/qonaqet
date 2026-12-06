@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Qonaqet.Application.Features.Businesses.Commands.AddStaff;
 using Qonaqet.Application.Features.Businesses.Commands.ChangeBusinessSettings;
 using Qonaqet.Application.Features.Businesses.Commands.RemoveStaff;
+using Qonaqet.Application.Features.Businesses.Queries.GetBusinessReport;
 using Qonaqet.Application.Features.Businesses.Queries.GetMyBusiness;
 using Qonaqet.Application.Features.Businesses.Queries.ListBusinessRedemptions;
 using Qonaqet.Application.Features.Businesses.Queries.ListStaff;
@@ -62,6 +63,21 @@ public sealed class BusinessPanelController(ISender sender) : ControllerBase
     [ProducesResponseType<BusinessRedemptionsDayDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Redemptions(Guid businessId, [FromQuery] DateOnly? date, CancellationToken cancellationToken) =>
         (await sender.Send(new ListBusinessRedemptionsQuery(BusinessId.From(businessId), date), cancellationToken)).ToActionResult();
+
+    /// <summary>Hesabat: Bakı tarixləri ilə <c>[from, to]</c> (ən çox 92 gün) satışlar, mənbəyə görə təhvillər, komissiya, balans; yalnız sahib.</summary>
+    [HttpGet("report")]
+    [ProducesResponseType<BusinessReportDto>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Report(Guid businessId, [FromQuery] DateOnly from, [FromQuery] DateOnly to, CancellationToken cancellationToken) =>
+        (await sender.Send(new GetBusinessReportQuery(BusinessId.From(businessId), from, to), cancellationToken)).ToActionResult();
+
+    /// <summary>Eyni hesabat günlük sətirlərlə CSV (UTF-8 BOM); yalnız sahib.</summary>
+    [HttpGet("export.csv")]
+    [ProducesResponseType<byte[]>(StatusCodes.Status200OK, "text/csv")]
+    public async Task<IActionResult> ExportCsv(Guid businessId, [FromQuery] DateOnly from, [FromQuery] DateOnly to, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new ExportBusinessReportCsvQuery(BusinessId.From(businessId), from, to), cancellationToken);
+        return result.IsSuccess ? File(result.Value.Content, result.Value.ContentType, result.Value.FileName) : result.ToActionResult();
+    }
 
     /// <summary>Balans (ledger-dən) və yazılar; yalnız sahib.</summary>
     [HttpGet("ledger")]

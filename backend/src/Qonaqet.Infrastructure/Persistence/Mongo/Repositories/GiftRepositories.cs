@@ -47,6 +47,34 @@ public sealed class GiftRepository(MongoContext context, IAggregateTracker track
         await Collection.Find(Active(Filter.Gt(x => x.RefundDueQepik, 0))).SortBy(x => x.UpdatedAt).Limit(limit)
             .ToListAsync(cancellationToken).ConfigureAwait(false);
 
+    /// <summary>Ödənilməmiş və ya ləğv olunmuş (pulu tam qaytarılmış) hədiyyə satış sayılmır.</summary>
+    private static readonly GiftStatus[] NotSold = [GiftStatus.AwaitingPayment, GiftStatus.Cancelled];
+
+    public async Task<IReadOnlyList<GiftSale>> ListSalesAtBusinessAsync(
+        BusinessId businessId, DateTimeOffset from, DateTimeOffset to, int limit, CancellationToken cancellationToken)
+    {
+        // İndeks: (businessId, status), partial isDeleted = false.
+        var filter = Active(Filter.And(
+            Filter.Eq(x => x.BusinessId, businessId), Filter.Nin(x => x.Status, NotSold),
+            Filter.Gte(x => x.CreatedAt, from), Filter.Lte(x => x.CreatedAt, to)));
+        var rows = await Collection.Find(filter).SortByDescending(x => x.CreatedAt).Limit(limit)
+            .Project(x => new { x.CreatedAt, x.AmountQepik }).ToListAsync(cancellationToken).ConfigureAwait(false);
+        return [.. rows.Select(r => new GiftSale(r.CreatedAt, r.AmountQepik))];
+    }
+
+    public async Task<IReadOnlyDictionary<GiftId, GiftScope>> ScopesAsync(IReadOnlyCollection<GiftId> giftIds, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(giftIds);
+        if (giftIds.Count == 0)
+        {
+            return new Dictionary<GiftId, GiftScope>();
+        }
+
+        var rows = await Collection.Find(Active(Filter.In(x => x.Id, giftIds)))
+            .Project(x => new { x.Id, x.Scope }).ToListAsync(cancellationToken).ConfigureAwait(false);
+        return rows.ToDictionary(r => r.Id, r => r.Scope);
+    }
+
     private static readonly GiftStatus[] LiveStatuses = [GiftStatus.Delivered, GiftStatus.Opened, GiftStatus.PartiallyRedeemed];
 
     public async Task<IReadOnlyList<Gift>> ListDueForExpiryAsync(DateTimeOffset now, int limit, CancellationToken cancellationToken) =>
@@ -133,6 +161,21 @@ public sealed class GiftRedemptionRepository(MongoContext context) : IGiftRedemp
         var items = await _collection.Find(filter).SortByDescending(x => x.CreatedAt).Limit(limit).ToListAsync(cancellationToken).ConfigureAwait(false);
         var total = await _collection.CountDocumentsAsync(filter, cancellationToken: cancellationToken).ConfigureAwait(false);
         return (items, total);
+    }
+
+    public async Task<IReadOnlyList<GiftRedemptionValue>> ListValuesAtBusinessAsync(
+        BusinessId businessId, DateTimeOffset from, DateTimeOffset to, int limit, CancellationToken cancellationToken)
+    {
+        // İndeks: (businessId, createdAt), partial isDeleted = false.
+        var filter = Builders<GiftRedemption>.Filter.And(
+            Builders<GiftRedemption>.Filter.Eq(x => x.IsDeleted, false),
+            Builders<GiftRedemption>.Filter.Eq(x => x.BusinessId, businessId),
+            Builders<GiftRedemption>.Filter.Gte(x => x.CreatedAt, from),
+            Builders<GiftRedemption>.Filter.Lte(x => x.CreatedAt, to));
+        var rows = await _collection.Find(filter).SortByDescending(x => x.CreatedAt).Limit(limit)
+            .Project(x => new { x.CreatedAt, x.GiftId, x.ValueQepik, x.ReversesRedemptionId })
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        return [.. rows.Select(r => new GiftRedemptionValue(r.CreatedAt, r.GiftId, r.ValueQepik, r.ReversesRedemptionId is not null))];
     }
 }
 

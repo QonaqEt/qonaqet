@@ -153,3 +153,56 @@ test('işçi kodu skanerlə oxudur, məhsul seçib təhvil verir, qəbzi görür
   await expect(page.getByRole('button', { name: 'Geri al' })).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test('sahib paneldə göstəriciləri və qrafiki, satışlarda cədvəli görür və CSV yükləyir', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const owner = { ...staff, roles: ['BusinessOwner'] };
+  const dayList = (from: string, to: string) => {
+    const days = [];
+    for (let d = new Date(`${from}T00:00:00Z`); d.toISOString().slice(0, 10) <= to; d.setUTCDate(d.getUTCDate() + 1)) {
+      const date = d.toISOString().slice(0, 10);
+      const n = d.getUTCDate() % 4;
+      days.push({ date, giftsSoldCount: n % 2, giftsSoldQepik: (n % 2) * 2500, redemptionCount: n, redeemedQepik: n * 700, commissionQepik: n * 49, bySource: [] });
+    }
+    return days;
+  };
+  await mockApi(page, {
+    'GET /api/v1/me': () => ({ status: 200, json: owner }),
+    'GET /api/v1/business/mine': () => ({
+      status: 200,
+      json: { businesses: [{ businessId: 'b1', name: 'Çayxana', slug: 'cayxana', type: 'Cafe', status: 'Active', role: 'Owner' }], applications: [] },
+    }),
+  });
+  await page.route('**/api/v1/business/b1/report?**', (route) => {
+    const url = new URL(route.request().url());
+    const days = dayList(url.searchParams.get('from')!, url.searchParams.get('to')!);
+    const sum = (k: 'giftsSoldCount' | 'giftsSoldQepik' | 'redemptionCount' | 'redeemedQepik' | 'commissionQepik') => days.reduce((s, d) => s + d[k], 0);
+    return route.fulfill({
+      json: {
+        from: url.searchParams.get('from'), to: url.searchParams.get('to'),
+        giftsSoldCount: sum('giftsSoldCount'), giftsSoldQepik: sum('giftsSoldQepik'),
+        redemptionCount: sum('redemptionCount'), redeemedQepik: sum('redeemedQepik'),
+        bySource: [{ source: 'Gift', count: sum('redemptionCount'), valueQepik: sum('redeemedQepik') }],
+        creditedQepik: sum('redeemedQepik'), commissionQepik: sum('commissionQepik'), balanceQepik: 123_45, days, truncated: false,
+      },
+    });
+  });
+  await page.route('**/api/v1/business/b1/export.csv?**', (route) =>
+    route.fulfill({ status: 200, contentType: 'text/csv', body: '﻿Tarix,Təhvil (say)\r\n' }),
+  );
+  await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [KEY, JSON.stringify(tokens('a1'))] as const);
+
+  await page.goto('/dashboard');
+  await expect(page.getByRole('heading', { level: 2, name: 'Bu ay' })).toBeVisible();
+  await expect(page.getByText('123,45 ₼')).toBeVisible();
+  await expect(page.getByRole('img', { name: /Son 30 gündə günlük təhvil dəyəri/ }).locator('svg')).toBeVisible();
+
+  await page.getByRole('link', { name: 'Satışlar və təhvillər' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Satışlar və təhvillər' })).toBeVisible();
+  await expect(page.getByRole('row', { name: /Hədiyyə/ })).toBeVisible();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'CSV yüklə' }).click();
+  expect((await download).suggestedFilename()).toMatch(/^qonaqet-hesabat-\d{4}-\d{2}-\d{2}-\d{4}-\d{2}-\d{2}\.csv$/);
+  expect(errors).toEqual([]);
+});

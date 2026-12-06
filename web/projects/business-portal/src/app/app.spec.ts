@@ -42,7 +42,7 @@ describe('business-portal routing', () => {
   it('işçi təhvil ekranına düşür və yalnız piştaxta bölmələrini görür', async () => {
     const { router, root } = await start(['BusinessStaff']);
     expect(router.url).toBe('/redeem');
-    expect(navLinks(root)).toEqual(['Kod yoxla / Təhvil ver', 'Panel', 'Təkliflər və askıda']);
+    expect(navLinks(root)).toEqual(['Kod yoxla / Təhvil ver', 'Təkliflər və askıda']);
     expect(root.querySelector('main h1')?.textContent).toBe('Kod yoxla / Təhvil ver');
   });
 
