@@ -1,0 +1,93 @@
+<div class="head">
+  <h1>Təsdiq sorğusu</h1>
+  <a qnButton variant="ghost" routerLink="/verifications">Növbəyə qayıt</a>
+</div>
+
+@switch (store.state()) {
+  @case ('error') {
+    <div class="state" role="alert">
+      <p>{{ store.error() }}</p>
+      <button qnButton type="button" (click)="store.load(id())">Yenidən cəhd et</button>
+    </div>
+  }
+  @case ('ready') {
+    @let item = store.item()!;
+    @let request = item.request;
+    <section class="card" aria-labelledby="request-title">
+      <h2 id="request-title">{{ request.categoryName ?? 'Kateqoriya' }}{{ subtypeName() ? ' · ' + subtypeName() : '' }}</h2>
+      <dl class="facts">
+        <dt>İstifadəçi</dt>
+        <dd>{{ item.userEmail ?? '—' }}</dd>
+        <dt>Status</dt>
+        <dd><span class="badge" [class.off]="request.status !== 'Pending'">{{ labels[request.status] }}</span></dd>
+        <dt>Göndərilib</dt>
+        <dd>{{ formatTime(request.createdAt) }}</dd>
+        @if (request.reviewedAt) {
+          <dt>Baxılıb</dt>
+          <dd>{{ formatTime(request.reviewedAt) }}</dd>
+        }
+        @if (request.status === 'Approved') {
+          <dt>Etibarlıdır</dt>
+          <dd>{{ request.validUntil ? formatDay(request.validUntil) + ' tarixinə qədər' : 'Müddətsiz' }}</dd>
+        }
+        @if (request.rejectReason) {
+          <dt>Rədd səbəbi</dt>
+          <dd>{{ request.rejectReason }}</dd>
+        }
+        <dt>FIN</dt>
+        <dd>{{ item.hasFin ? 'Verilib (yalnız hash saxlanılır)' : 'Verilməyib' }}</dd>
+        @for (field of fields(); track field.key) {
+          <dt>{{ field.label }}</dt>
+          <dd>{{ field.value }}</dd>
+        }
+      </dl>
+    </section>
+
+    <section class="card" aria-labelledby="documents-title">
+      <h2 id="documents-title">Sənədlər</h2>
+      @if (!item.fileIds.length) {
+        <p class="state">Sənəd yoxdur.</p>
+      } @else {
+        <ul class="documents">
+          @for (fileId of item.fileIds; track fileId; let i = $index) {
+            <li>
+              <button qnButton variant="secondary" type="button" [loading]="store.opening() === fileId" (click)="openFile(fileId)">Sənəd {{ i + 1 }}-ə bax</button>
+            </li>
+          }
+        </ul>
+        <p class="hint">Sənəd yeni pəncərədə açılır. Yükləmə və paylaşma etməyin: sənədlər yalnız təsdiq üçündür.</p>
+      }
+    </section>
+
+    <p class="notice" role="status" aria-live="polite">{{ store.notice() }}</p>
+    @if (store.actionError()) {
+      <p class="error" role="alert">{{ store.actionError() }}</p>
+    }
+
+    @if (request.status !== 'Rejected') {
+      <section class="card form" aria-labelledby="decision-title">
+        <h2 id="decision-title">{{ request.status === 'Pending' ? 'Qərar' : 'Müddəti dəyiş' }}</h2>
+        <div class="field">
+          <label for="valid-until">Etibarlıdır (tarixə qədər)</label>
+          <input id="valid-until" type="date" [min]="today" [value]="validUntil()" (input)="validUntil.set($any($event.target).value)"
+            [attr.aria-invalid]="validUntilError() ? 'true' : null" aria-describedby="valid-until-hint valid-until-error" />
+          <p id="valid-until-hint" class="hint">
+            {{ request.status === 'Pending' ? 'Boş qalsa, kateqoriyanın etibarlılıq qaydası tətbiq olunur.' : 'Boş qalsa, status müddətsiz olur.' }}
+          </p>
+          <p id="valid-until-error" class="field-error">{{ validUntilError() }}</p>
+        </div>
+        <div class="actions">
+          @if (request.status === 'Pending') {
+            <button qnButton variant="danger" type="button" [disabled]="store.busy()" (click)="reject()">Rədd et</button>
+            <button qnButton variant="primary" type="button" [loading]="store.busy()" (click)="approve()">Təsdiqlə</button>
+          } @else {
+            <button qnButton variant="primary" type="button" [loading]="store.busy()" (click)="changeValidUntil()">Müddəti saxla</button>
+          }
+        </div>
+      </section>
+    }
+  }
+  @default {
+    <p class="state" role="status">Yüklənir…</p>
+  }
+}

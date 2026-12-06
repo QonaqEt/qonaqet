@@ -1,0 +1,40 @@
+import { HttpErrorResponse } from '@angular/common/http';
+
+/** ProblemDetails `code` → Azərbaycan mətni (portalda bir yer; UI guidelines → Feedback). */
+const MESSAGES: Record<string, string> = {
+  category_not_found: 'Kateqoriya tapılmadı.',
+  category_code_taken: 'Bu kodla kateqoriya artıq var.',
+  category_code_in_use: 'Kateqoriya istifadədədir: kodu dəyişmək olmaz.',
+  category_in_use: 'Kateqoriya istifadədədir: silmək olmaz, yalnız deaktiv etmək olar.',
+  category_icon_invalid: 'İkon faylı tapılmadı və ya ikon təyinatlı şəkil deyil.',
+  color_invalid: 'Rəng #RRGGBB formatında olmalıdır.',
+  verification_not_found: 'Təsdiq sorğusu tapılmadı.',
+  verification_already_reviewed: 'Bu sorğuya artıq baxılıb. Siyahını yeniləyin.',
+  verification_not_approved: 'Müddət yalnız təsdiqlənmiş sorğuda dəyişdirilir.',
+  identity_already_used: 'Bu FIN ilə bu kateqoriyada artıq başqa hesab təsdiqlənib.',
+  user_not_found: 'İstifadəçi tapılmadı.',
+  file_not_found: 'Fayl tapılmadı.',
+  forbidden: 'Bu əməliyyata icazəniz yoxdur.',
+  rate_limited: 'Çox sürətli sorğu. Bir az gözləyib yenidən cəhd edin.',
+};
+
+export function errorCode(error: unknown): string | null {
+  if (!(error instanceof HttpErrorResponse)) return null;
+  if (error.status === 429) return 'rate_limited';
+  return (error.error as { code?: string } | null)?.code ?? null;
+}
+
+export function errorMessage(error: unknown): string {
+  const code = errorCode(error);
+  if (code && MESSAGES[code]) return MESSAGES[code];
+  if (error instanceof HttpErrorResponse) {
+    if (error.status === 0) return 'Serverə qoşulmaq olmadı. İnterneti yoxlayın.';
+    if (error.status === 403) return MESSAGES['forbidden'];
+    // Backend ProblemDetails mətnləri (title, errors[].message) artıq Azərbaycan dilindədir: validasiya xətaları üçün.
+    const problem = error.error as { title?: string; errors?: { message?: string }[] } | null;
+    const fields = (Array.isArray(problem?.errors) ? problem.errors : []).map((e) => e.message).filter(Boolean);
+    if (fields.length) return fields.join(' ');
+    if (code && problem?.title) return problem.title;
+  }
+  return 'Gözlənilməz xəta baş verdi. Yenidən cəhd edin.';
+}

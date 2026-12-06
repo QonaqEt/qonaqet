@@ -35,7 +35,9 @@ public sealed class FilesController(ISender sender) : ControllerBase
         return result.IsSuccess ? StatusCode(StatusCodes.Status201Created, result.Value) : result.ToActionResult();
     }
 
+    /// <summary>Faylın məzmunu (sahib, admin və ya ictimai fayl). Admin təsdiq sənədlərinə buradan baxır.</summary>
     [HttpGet("{id:guid}")]
+    [ProducesResponseType<byte[]>(StatusCodes.Status200OK, "application/octet-stream")]
     public async Task<IActionResult> Get(Guid id, CancellationToken cancellationToken)
     {
         var result = await sender.Send(new GetFileContentQuery(FileId.From(id)), cancellationToken);

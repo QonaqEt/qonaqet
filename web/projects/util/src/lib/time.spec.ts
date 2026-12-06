@@ -1,4 +1,4 @@
-import { addDays, bakuDate, daysBetween, formatBakuDateTime, formatBakuDay, formatBakuTime, isExpired, monthStart, weekStart } from './time';
+import { addDays, bakuDate, bakuEndOfDay, daysBetween, formatBakuDateTime, formatBakuDay, formatBakuTime, isExpired, monthStart, weekStart } from './time';
 
 describe('time', () => {
   it('UTC gecə yarısından sonra Bakıda növbəti gündür', () => {
@@ -29,5 +29,16 @@ describe('təqvim köməkçiləri', () => {
     expect(weekStart('2026-11-30')).toBe('2026-11-30');
     expect(monthStart('2026-12-06')).toBe('2026-12-01');
     expect(daysBetween('2026-12-01', '2026-12-06')).toBe(5);
+  });
+});
+
+describe('bakuEndOfDay', () => {
+  it('Bakı gününün sonunu UTC-yə çevirir', () => {
+    expect(bakuEndOfDay('2027-09-30')).toBe('2027-09-30T19:59:59.000Z');
+    expect(bakuDate(new Date(bakuEndOfDay('2027-01-01')))).toBe('2027-01-01');
+  });
+
+  it('yanlış formatı rədd edir', () => {
+    expect(() => bakuEndOfDay('30.09.2027')).toThrow(RangeError);
   });
 });

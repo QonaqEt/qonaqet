@@ -58,3 +58,12 @@ export function monthStart(date: string): string {
 export function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
 }
+
+/**
+ * Bakı günü (`YYYY-MM-DD`) → həmin günün sonu ISO kimi (`…T23:59:59+04:00`). Azərbaycanda 2016-dan yay vaxtı yoxdur, ofset sabitdir.
+ * Admin "etibarlıdır: … qədər" kimi tarixləri belə göndərir.
+ */
+export function bakuEndOfDay(date: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new RangeError(`tarix YYYY-MM-DD olmalıdır: ${date}`);
+  return new Date(`${date}T23:59:59+04:00`).toISOString();
+}

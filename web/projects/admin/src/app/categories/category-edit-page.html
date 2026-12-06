@@ -1,0 +1,246 @@
+<div class="head">
+  <h1>{{ isNew() ? 'Yeni kateqoriya' : 'Kateqoriyanı redaktə et' }}</h1>
+  <a qnButton variant="ghost" routerLink="/categories">Siyahıya qayıt</a>
+</div>
+
+@if (!isNew() && store.state() === 'error') {
+  <div class="state" role="alert">
+    <p>{{ store.error() }}</p>
+    <button qnButton type="button" (click)="store.load(id()!)">Yenidən cəhd et</button>
+  </div>
+} @else if (!isNew() && store.state() !== 'ready') {
+  <p class="state" role="status">Yüklənir…</p>
+} @else {
+  @let d = draft();
+  @let e = errors();
+  <form class="card form" (submit)="save($event)" novalidate aria-labelledby="category-form-title">
+    <h2 id="category-form-title" class="qn-visually-hidden">Kateqoriya sahələri</h2>
+    @if (formError()) {
+      <p class="error" role="alert">{{ formError() }}</p>
+    }
+
+    <fieldset>
+      <legend>Əsas</legend>
+      <div class="row">
+        <div class="field">
+          <label for="cat-name">Ad</label>
+          <input id="cat-name" maxlength="100" [value]="d.name" (input)="set('name', value($event))" (blur)="blur()"
+            [attr.aria-invalid]="e['name'] ? 'true' : null" aria-describedby="cat-name-error" />
+          <p id="cat-name-error" class="field-error">{{ e['name'] }}</p>
+        </div>
+        <div class="field">
+          <label for="cat-code">Kod</label>
+          <input id="cat-code" maxlength="50" autocomplete="off" [value]="d.code" (input)="set('code', value($event))" (blur)="blur()"
+            [attr.aria-invalid]="e['code'] ? 'true' : null" aria-describedby="cat-code-hint cat-code-error" />
+          <p id="cat-code-hint" class="hint">Kiçik latın hərfləri və tire. İstifadədə olan kateqoriyanın kodu dəyişmir.</p>
+          <p id="cat-code-error" class="field-error">{{ e['code'] }}</p>
+        </div>
+      </div>
+      <div class="field">
+        <label for="cat-description">Təsvir</label>
+        <textarea id="cat-description" rows="2" maxlength="500" [value]="d.description" (input)="set('description', value($event))"></textarea>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="cat-color">Rəng</label>
+          <input id="cat-color" class="color" type="color" [value]="d.color" (input)="set('color', value($event))"
+            aria-describedby="cat-color-error" />
+          <p id="cat-color-error" class="field-error">{{ e['color'] }}</p>
+        </div>
+        <div class="field">
+          <label for="cat-sort">Sıra</label>
+          <input id="cat-sort" inputmode="numeric" [value]="d.sortOrder" (input)="set('sortOrder', value($event))" (blur)="blur()"
+            aria-describedby="cat-sort-hint cat-sort-error" />
+          <p id="cat-sort-hint" class="hint">Kiçik ədəd siyahıda əvvəl gəlir.</p>
+          <p id="cat-sort-error" class="field-error">{{ e['sortOrder'] }}</p>
+        </div>
+      </div>
+      <label class="check"><input id="cat-active" type="checkbox" [checked]="d.isActive" (change)="set('isActive', checked($event))" />
+        <span><strong>Aktiv</strong> Deaktiv kateqoriya tətbiqdə görünmür; istifadədə olan kateqoriyanı silmək əvəzinə deaktiv edin.</span></label>
+      <label class="check"><input id="cat-open" type="checkbox" [checked]="d.isOpen" (change)="set('isOpen', checked($event))" />
+        <span><strong>Açıq kateqoriya</strong> Təsdiq tələb olunmur: hər istifadəçi uyğundur.</span></label>
+      <div class="field">
+        <label for="cat-privacy">Məxfilik</label>
+        <select id="cat-privacy" [value]="d.privacyLevel" (change)="set('privacyLevel', $any(value($event)))" aria-describedby="cat-privacy-hint">
+          <option value="Public">İctimai: ad hər yerdə görünə bilər</option>
+          <option value="Sensitive">Həssas: biznes və lövhələrdə "Qonaq" kimi görünür</option>
+        </select>
+        <p id="cat-privacy-hint" class="hint">Həssas kateqoriyanın adı və sənədləri yalnız adminə görünür.</p>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Limitlər</legend>
+      <div class="row">
+        <div class="field">
+          <label for="cat-per-day">Gündə</label>
+          <input id="cat-per-day" inputmode="numeric" [value]="d.perDay" (input)="set('perDay', value($event))" (blur)="blur()" aria-describedby="cat-per-day-error" />
+          <p id="cat-per-day-error" class="field-error">{{ e['perDay'] }}</p>
+        </div>
+        <div class="field">
+          <label for="cat-per-month">Ayda</label>
+          <input id="cat-per-month" inputmode="numeric" [value]="d.perMonth" (input)="set('perMonth', value($event))" (blur)="blur()" aria-describedby="cat-per-month-error" />
+          <p id="cat-per-month-error" class="field-error">{{ e['perMonth'] }}</p>
+        </div>
+      </div>
+      <label class="check"><input id="cat-pool" type="checkbox" [checked]="d.poolAccess" (change)="set('poolAccess', checked($event))" />
+        <span><strong>Hovuza giriş</strong> Bu kateqoriya hovuzdan pulsuz məhsul ala bilər.</span></label>
+      @if (d.poolAccess) {
+        <div class="field">
+          <label for="cat-pool-spend">Hovuzdan gündəlik xərc (AZN)</label>
+          <input id="cat-pool-spend" inputmode="decimal" [value]="d.poolSpendPerDay" (input)="set('poolSpendPerDay', value($event))" (blur)="blur()" aria-describedby="cat-pool-spend-error" />
+          <p id="cat-pool-spend-error" class="field-error">{{ e['poolSpendPerDay'] }}</p>
+        </div>
+      }
+    </fieldset>
+
+    @if (!d.isOpen) {
+      <fieldset>
+        <legend>Təsdiq</legend>
+        <label class="check"><input id="cat-fin" type="checkbox" [checked]="d.requiresFin" (change)="set('requiresFin', checked($event))" />
+          <span><strong>FIN tələb olunur</strong> FIN yalnız hash kimi saxlanılır; bir FIN bu kateqoriyada bir hesab.</span></label>
+        <div class="row">
+          <div class="field">
+            <label for="cat-min-files">Minimum sənəd</label>
+            <input id="cat-min-files" inputmode="numeric" [value]="d.minFiles" (input)="set('minFiles', value($event))" (blur)="blur()" aria-describedby="cat-min-files-error" />
+            <p id="cat-min-files-error" class="field-error">{{ e['minFiles'] }}</p>
+          </div>
+          <div class="field">
+            <label for="cat-max-files">Maksimum sənəd</label>
+            <input id="cat-max-files" inputmode="numeric" [value]="d.maxFiles" (input)="set('maxFiles', value($event))" (blur)="blur()" aria-describedby="cat-max-files-error" />
+            <p id="cat-max-files-error" class="field-error">{{ e['maxFiles'] }}</p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="cat-hint">Sənəd izahı</label>
+          <textarea id="cat-hint" rows="2" maxlength="300" [value]="d.documentHint" (input)="set('documentHint', value($event))" aria-describedby="cat-hint-hint"></textarea>
+          <p id="cat-hint-hint" class="hint">İstifadəçi sihirbazda görür, məsələn "e-gov.az-dan tələbə arayışı".</p>
+        </div>
+
+        <h3 id="subtypes-title">Alt növlər</h3>
+        @if (!d.subtypes.length) {
+          <p class="hint">Alt növ yoxdur. Məsələn "qazi" və "şəhid ailəsi".</p>
+        }
+        <ul class="builder" aria-labelledby="subtypes-title">
+          @for (subtype of d.subtypes; track $index; let i = $index) {
+            <li>
+              <div class="row">
+                <div class="field">
+                  <label [for]="'subtype-' + i + '-code'">Kod</label>
+                  <input [id]="'subtype-' + i + '-code'" [value]="subtype.code" (input)="updateSubtype(i, { code: value($event) })" (blur)="blur()"
+                    [attr.aria-describedby]="'subtype-' + i + '-code-error'" />
+                  <p [id]="'subtype-' + i + '-code-error'" class="field-error">{{ e['subtype-' + i + '-code'] }}</p>
+                </div>
+                <div class="field">
+                  <label [for]="'subtype-' + i + '-name'">Ad</label>
+                  <input [id]="'subtype-' + i + '-name'" [value]="subtype.name" (input)="updateSubtype(i, { name: value($event) })" (blur)="blur()"
+                    [attr.aria-describedby]="'subtype-' + i + '-name-error'" />
+                  <p [id]="'subtype-' + i + '-name-error'" class="field-error">{{ e['subtype-' + i + '-name'] }}</p>
+                </div>
+              </div>
+              <div class="actions">
+                <button qnButton variant="ghost" type="button" (click)="removeSubtype(i)" [attr.aria-label]="'Alt növü çıxar: ' + (subtype.name || i + 1)">Çıxar</button>
+              </div>
+            </li>
+          }
+        </ul>
+        <div><button qnButton variant="secondary" type="button" (click)="addSubtype()">Alt növ əlavə et</button></div>
+
+        <h3 id="fields-title">Sahələr</h3>
+        @if (!d.fields.length) {
+          <p class="hint">Əlavə sahə yoxdur. Məsələn "Universitet" (seçim) və ya "Doğum tarixi" (tarix).</p>
+        }
+        <ol class="builder" aria-labelledby="fields-title">
+          @for (field of d.fields; track $index; let i = $index; let first = $first; let last = $last) {
+            <li>
+              <div class="builder-head">
+                <strong>Sahə {{ i + 1 }}{{ field.label ? ': ' + field.label : '' }}</strong>
+                <div class="row-actions">
+                  <button qnButton variant="ghost" type="button" [disabled]="first" (click)="moveField(i, -1)" [attr.aria-label]="'Yuxarı: sahə ' + (i + 1)">Yuxarı</button>
+                  <button qnButton variant="ghost" type="button" [disabled]="last" (click)="moveField(i, 1)" [attr.aria-label]="'Aşağı: sahə ' + (i + 1)">Aşağı</button>
+                  <button qnButton variant="ghost" type="button" (click)="removeField(i)" [attr.aria-label]="'Sahəni çıxar: ' + (i + 1)">Çıxar</button>
+                </div>
+              </div>
+              <div class="row">
+                <div class="field">
+                  <label [for]="'field-' + i + '-label'">Etiket</label>
+                  <input [id]="'field-' + i + '-label'" [value]="field.label" (input)="updateField(i, { label: value($event) })" (blur)="blur()"
+                    [attr.aria-describedby]="'field-' + i + '-label-error'" />
+                  <p [id]="'field-' + i + '-label-error'" class="field-error">{{ e['field-' + i + '-label'] }}</p>
+                </div>
+                <div class="field">
+                  <label [for]="'field-' + i + '-key'">Açar</label>
+                  <input [id]="'field-' + i + '-key'" autocomplete="off" [value]="field.key" (input)="updateField(i, { key: value($event) })" (blur)="blur()"
+                    [attr.aria-describedby]="'field-' + i + '-key-error'" />
+                  <p [id]="'field-' + i + '-key-error'" class="field-error">{{ e['field-' + i + '-key'] }}</p>
+                </div>
+                <div class="field">
+                  <label [for]="'field-' + i + '-type'">Növ</label>
+                  <select [id]="'field-' + i + '-type'" [value]="field.type" (change)="updateField(i, { type: $any(value($event)) })">
+                    @for (type of fieldTypes; track type.value) {
+                      <option [value]="type.value" [selected]="type.value === field.type">{{ type.label }}</option>
+                    }
+                  </select>
+                </div>
+              </div>
+              <label class="check"><input [id]="'field-' + i + '-required'" type="checkbox" [checked]="field.required" (change)="updateField(i, { required: checked($event) })" />
+                <span><strong>Məcburi</strong></span></label>
+              @if (field.type === 'Select') {
+                <div class="field">
+                  <label [for]="'field-' + i + '-options'">Variantlar</label>
+                  <textarea [id]="'field-' + i + '-options'" rows="4" [value]="field.options" (input)="updateField(i, { options: value($event) })" (blur)="blur()"
+                    [attr.aria-describedby]="'field-' + i + '-options-hint field-' + i + '-options-error'"></textarea>
+                  <p [id]="'field-' + i + '-options-hint'" class="hint">Hər sətirdə bir variant.</p>
+                  <p [id]="'field-' + i + '-options-error'" class="field-error">{{ e['field-' + i + '-options'] }}</p>
+                </div>
+              }
+            </li>
+          }
+        </ol>
+        <div><button qnButton variant="secondary" type="button" (click)="addField()">Sahə əlavə et</button></div>
+
+        <h3 id="validity-title">Etibarlılıq</h3>
+        <div class="radios" role="radiogroup" aria-labelledby="validity-title">
+          @for (type of validityTypes; track type.value) {
+            <label class="check">
+              <input type="radio" name="validity" [id]="'validity-' + type.value" [value]="type.value" [checked]="d.validityType === type.value"
+                (change)="set('validityType', type.value)" />
+              <span><strong>{{ type.label }}</strong> {{ type.hint }}</span>
+            </label>
+          }
+        </div>
+        @if (d.validityType === 'FixedDate') {
+          <div class="row">
+            <div class="field">
+              <label for="validity-month">Ay</label>
+              <select id="validity-month" [value]="d.validityMonth" (change)="set('validityMonth', value($event))" aria-describedby="validity-month-error">
+                <option value="">Seçin</option>
+                @for (month of months; track $index) {
+                  <option [value]="$index + 1" [selected]="d.validityMonth === '' + ($index + 1)">{{ month }}</option>
+                }
+              </select>
+              <p id="validity-month-error" class="field-error">{{ e['validityMonth'] }}</p>
+            </div>
+            <div class="field">
+              <label for="validity-day">Gün</label>
+              <input id="validity-day" inputmode="numeric" [value]="d.validityDay" (input)="set('validityDay', value($event))" (blur)="blur()" aria-describedby="validity-day-error" />
+              <p id="validity-day-error" class="field-error">{{ e['validityDay'] }}</p>
+            </div>
+          </div>
+        }
+        @if (d.validityType === 'Months') {
+          <div class="field">
+            <label for="validity-months">Neçə ay</label>
+            <input id="validity-months" inputmode="numeric" [value]="d.validityMonths" (input)="set('validityMonths', value($event))" (blur)="blur()" aria-describedby="validity-months-error" />
+            <p id="validity-months-error" class="field-error">{{ e['validityMonths'] }}</p>
+          </div>
+        }
+      </fieldset>
+    }
+
+    <div class="actions">
+      <a qnButton variant="ghost" routerLink="/categories">İmtina</a>
+      <button qnButton variant="primary" type="submit" [loading]="store.saving()">Saxla</button>
+    </div>
+  </form>
+}
