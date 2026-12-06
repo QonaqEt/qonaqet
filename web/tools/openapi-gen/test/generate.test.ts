@@ -67,3 +67,14 @@ test('eyni tip adına düşən sxemlər xəta verir', () => {
   const doc = { openapi: '3.1.0', components: { schemas: { 'a-b': {}, AB: {} } } } as OpenApiDocument;
   assert.throws(() => generate(doc), /eyni tip adını/);
 });
+
+test('yoldakı \\, ` və $ şablon sətrində qaçırılır', () => {
+  const doc = {
+    openapi: '3.1.0',
+    paths: { '/x\\y`z$/{id}': { get: { tags: ['T'], operationId: 'T_Get', parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }], responses: { '204': {} } } } },
+  } as unknown as OpenApiDocument;
+  const source = generate(doc).find((f) => f.path === 't.api.ts')!.content;
+  const url = /url: (`.*`), responseType/.exec(source)![1]!;
+  const render = new Function('params', `return ${url.replace('${this.baseUrl}', '')};`) as (p: unknown) => string;
+  assert.deepEqual(render({ id: 'a/b' }), '/x\\y`z$/a%2Fb');
+});

@@ -98,12 +98,16 @@ function paramsType(params: Parameter[], refs: Set<string>): string {
 
 function urlExpression(path: string, params: Parameter[]): string {
   const pathParams = new Set(params.filter((p) => p.in === 'path').map((p) => p.name));
-  const escaped = path.replace(/`/g, '\\`').replace(/\$\{/g, '\\${');
-  const withParams = escaped.replace(/\{([^}]+)\}/g, (_, name: string) => {
+  // Literal hissələr şablon sətri üçün qaçırılır (`\\`, `` ` ``, `${`); `{ad}` parametrləri kodlanır.
+  const literal = (text: string) => text.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${');
+  const parts = path.split(/(\{[^}]+\})/).map((part) => {
+    const match = /^\{([^}]+)\}$/.exec(part);
+    if (!match) return literal(part);
+    const name = match[1]!;
     if (!pathParams.has(name)) throw new Error(`${path}: path parametri təsvir olunmayıb: ${name}`);
     return `\${encodeURIComponent(String(params[${JSON.stringify(name)}]))}`;
   });
-  return `\`\${this.baseUrl}${withParams}\``;
+  return `\`\${this.baseUrl}${parts.join('')}\``;
 }
 
 function pick(params: Parameter[], location: Parameter['in']): string {
