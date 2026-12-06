@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Qonaqet.Application.Features.Admin.Commands.RecordPayout;
 using Qonaqet.Application.Features.Admin.Queries.GetReconciliation;
 using Qonaqet.Application.Features.Admin.Queries.ListPayouts;
+using Qonaqet.Application.Features.Ledger.Common;
 using Qonaqet.Domain.Businesses;
 using Qonaqet.Infrastructure.Web;
 using Qonaqet.SharedKernel.Messaging;
@@ -26,6 +27,7 @@ public sealed class AdminLedgerController(ISender sender) : ControllerBase
         (await sender.Send(new ListPayoutsQuery(businessId, page, pageSize), cancellationToken)).ToActionResult();
 
     [HttpGet("ledger/reconciliation")]
+    [ProducesResponseType<ReconciliationReportDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Reconciliation(CancellationToken cancellationToken) =>
         (await sender.Send(new GetReconciliationQuery(), cancellationToken)).ToActionResult();
 

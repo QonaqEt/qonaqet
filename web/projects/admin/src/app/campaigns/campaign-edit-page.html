@@ -1,0 +1,90 @@
+<div class="head">
+  <h1>{{ isNew() ? 'Yeni kampaniya' : 'Kampaniyanı redaktə et' }}</h1>
+  <a qnButton variant="ghost" routerLink="/campaigns">Siyahıya qayıt</a>
+</div>
+
+@if (store.state() === 'error') {
+  <div class="state" role="alert">
+    <p>{{ store.error() }}</p>
+    <button qnButton type="button" (click)="store.load(id())">Yenidən cəhd et</button>
+  </div>
+} @else if (store.state() !== 'ready') {
+  <p class="state" role="status">Yüklənir…</p>
+} @else {
+  @let d = draft();
+  @let e = errors();
+  <form class="card form" (submit)="save($event)" novalidate aria-label="Kampaniya">
+    @if (store.saveError()) {
+      <p class="error" role="alert">{{ store.saveError() }}</p>
+    }
+    <div class="field">
+      <label for="campaign-title">Başlıq</label>
+      <input id="campaign-title" maxlength="120" [value]="d.title" (input)="set('title', value($event))" (blur)="blur()"
+        [attr.aria-invalid]="e.title ? 'true' : null" aria-describedby="campaign-title-error" />
+      <p id="campaign-title-error" class="field-error">{{ e.title }}</p>
+    </div>
+    <div class="field">
+      <label for="campaign-slug">Slug</label>
+      <input id="campaign-slug" maxlength="80" autocomplete="off" [value]="d.slug" (input)="set('slug', value($event))" (blur)="blur()"
+        [attr.aria-invalid]="e.slug ? 'true' : null" aria-describedby="campaign-slug-hint campaign-slug-error" />
+      <p id="campaign-slug-hint" class="hint">Saytdakı ünvan: /kampaniya/{{ d.slug || '…' }}</p>
+      <p id="campaign-slug-error" class="field-error">{{ e.slug }}</p>
+    </div>
+    <div class="field">
+      <label for="campaign-description">Təsvir</label>
+      <textarea id="campaign-description" rows="4" maxlength="2000" [value]="d.description" (input)="set('description', value($event))"
+        aria-describedby="campaign-description-error"></textarea>
+      <p id="campaign-description-error" class="field-error">{{ e.description }}</p>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="campaign-category">Kateqoriya</label>
+        <select id="campaign-category" [disabled]="isActive()" (change)="set('categoryId', value($event))"
+          [attr.aria-invalid]="e.categoryId ? 'true' : null" aria-describedby="campaign-category-hint campaign-category-error">
+          <option value="" [selected]="!d.categoryId">Seçin</option>
+          @for (category of store.lookups.categories(); track category.id) {
+            <option [value]="category.id" [selected]="d.categoryId === category.id">{{ category.name }}</option>
+          }
+        </select>
+        @if (isActive()) {
+          <p id="campaign-category-hint" class="hint">Aktiv kampaniyanın kateqoriyası dəyişmir.</p>
+        }
+        <p id="campaign-category-error" class="field-error">{{ e.categoryId }}</p>
+      </div>
+      <div class="field">
+        <label for="campaign-goal">Məqsəd (AZN)</label>
+        <input id="campaign-goal" inputmode="decimal" [value]="d.goal" (input)="set('goal', value($event))" (blur)="blur()"
+          [attr.aria-invalid]="e.goal ? 'true' : null" aria-describedby="campaign-goal-error" />
+        <p id="campaign-goal-error" class="field-error">{{ e.goal }}</p>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="campaign-start">Başlama günü</label>
+        <input id="campaign-start" type="date" [value]="d.startDate" (input)="set('startDate', value($event))" (blur)="blur()"
+          [attr.aria-invalid]="e.startDate ? 'true' : null" aria-describedby="campaign-start-error" />
+        <p id="campaign-start-error" class="field-error">{{ e.startDate }}</p>
+      </div>
+      <div class="field">
+        <label for="campaign-end">Son gün</label>
+        <input id="campaign-end" type="date" [value]="d.endDate" (input)="set('endDate', value($event))" (blur)="blur()"
+          [attr.aria-invalid]="e.endDate ? 'true' : null" aria-describedby="campaign-end-hint campaign-end-error" />
+        <p id="campaign-end-hint" class="hint">Bakı vaxtı ilə həmin günün sonunda bitir; qalıq əsas hovuza köçür.</p>
+        <p id="campaign-end-error" class="field-error">{{ e.endDate }}</p>
+      </div>
+    </div>
+    <div class="field">
+      <label for="campaign-corporate">Şirkət (CSR kampaniyası)</label>
+      <select id="campaign-corporate" [disabled]="!isNew()" (change)="set('corporateId', value($event))" aria-describedby="campaign-corporate-hint">
+        <option value="" [selected]="!d.corporateId">Şirkətə bağlı deyil</option>
+        @for (corporate of store.lookups.corporates(); track corporate.id) {
+          <option [value]="corporate.id" [selected]="d.corporateId === corporate.id">{{ corporate.name }}</option>
+        }
+      </select>
+      <p id="campaign-corporate-hint" class="hint">Şirkət öz portalında bu kampaniyanın hesabatını görür. Sonradan dəyişmir.</p>
+    </div>
+    <div class="actions start">
+      <button qnButton type="submit" [loading]="store.saving()">Saxla</button>
+    </div>
+  </form>
+}

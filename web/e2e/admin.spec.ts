@@ -208,3 +208,47 @@ test('bizneslər və istifadəçilər: müraciəti aktivləşdirir, istifadəçi
   await page.getByRole('alertdialog').getByRole('button', { name: 'Blokla' }).click();
   await expect(page.getByRole('row', { name: /leyla@mail.az/ })).toContainText('Bloklanıb');
 });
+
+test('korporativ sifariş və hovuz: bank köçürməsini təsdiqləyir, hovuza depozit yazır', async ({ page }) => {
+  const order = {
+    id: 'o1', kind: 'Voucher', scope: 'Network', businessId: null, items: [], unitPriceQepik: 2000, message: null,
+    deliverAt: '2026-12-10T08:00:00Z', expiryAction: 'DonateToPool', recipientCount: 100, totalQepik: 200000,
+    paymentMethod: 'BankTransfer', paymentId: null, bankReference: null, status: 'AwaitingPayment', sentCount: 0,
+    createdAt: '2026-12-01T08:00:00Z', paidAt: null, completedAt: null,
+  };
+  const pool = {
+    id: 'p1', categoryId: 'c1', categoryName: 'Tələbələr', campaignId: null, campaignTitle: null, campaignStatus: null,
+    balanceQepik: 10000, reservedQepik: 0, availableQepik: 10000, ledgerQepik: 10000, differenceQepik: 0,
+  };
+  let deposited: unknown = null;
+  await login(page, admin, {
+    'GET /api/v1/admin/corporate-orders': () => ({ status: 200, json: { items: [{ order, corporateId: 'co1', corporateName: 'Kapital' }], total: 1 } }),
+    'POST /api/v1/admin/corporate-orders/o1/confirm-bank-transfer': (body) => ({
+      status: 200, json: { ...order, status: 'Paid', bankReference: (body as { bankReference: string }).bankReference, paidAt: '2026-12-06T10:00:00Z' },
+    }),
+    'GET /api/v1/admin/pools': () => ({ status: 200, json: [deposited ? { ...pool, balanceQepik: 160000, availableQepik: 160000, ledgerQepik: 160000 } : pool] }),
+    'GET /api/v1/admin/ledger/reconciliation': () => ({ status: 200, json: { ranAt: null, accountsChecked: 0, mismatches: [] } }),
+    'GET /api/v1/admin/corporates': () => ({ status: 200, json: [{ id: 'co1', name: 'Kapital', voen: '1234567890', contactEmail: 'hr@kapital.az' }] }),
+    'POST /api/v1/admin/pools/p1/deposits': (body) => (
+      (deposited = body), { status: 201, json: { donationId: 'd1', poolId: 'p1', amountQepik: 150000, bankReference: 'KAP-7', createdAt: '2026-12-06T10:00:00Z' } }
+    ),
+  });
+
+  await page.getByRole('link', { name: 'Korporativ sifarişlər' }).click();
+  await page.getByRole('button', { name: 'Köçürməni təsdiqlə: Kapital' }).click();
+  const dialog = page.getByRole('alertdialog');
+  await dialog.getByLabel('Bank referansı').fill('KAPITAL-42');
+  await dialog.getByRole('button', { name: 'Ödənişi təsdiqlə' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Ödəniş təsdiqləndi' })).toBeVisible();
+  await expect(page.getByRole('row', { name: /Kapital/ })).toContainText('Ref: KAPITAL-42');
+
+  await page.getByRole('link', { name: 'Hovuzlar' }).click();
+  await page.getByRole('button', { name: /^Depozit: Tələbələr/ }).click();
+  await page.getByLabel('Məbləğ (AZN)').fill('1500');
+  await page.getByLabel('Bank referansı').fill('KAP-7');
+  await page.getByLabel('Şirkət (istəyə görə)').selectOption('co1');
+  await page.getByRole('button', { name: 'Depoziti yaz' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: /depozit yaz$/ }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Depozit yazıldı' })).toBeVisible();
+  expect(deposited).toEqual({ amountQepik: 150000, bankReference: 'KAP-7', corporateId: 'co1', donorDisplay: 'Anonymous', donorName: null });
+});

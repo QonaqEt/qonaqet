@@ -1,4 +1,4 @@
-import type { AdminGiftDto, AdminUserDto, AdminVerificationDto, BusinessDto, CategoryDto } from '@qonaqet/api-client';
+import type { AdminCorporateOrderDto, AdminGiftDto, AdminPoolDto, AdminUserDto, AdminVerificationDto, BusinessDto, CampaignDto, CategoryDto } from '@qonaqet/api-client';
 
 /** Test məlumatları (yalnız spec fayllarında). */
 export function category(over: Partial<CategoryDto> = {}): CategoryDto {
@@ -142,6 +142,73 @@ export function gift(over: Partial<AdminGiftDto> = {}): AdminGiftDto {
     isDeleted: false,
     canResendEmail: true,
     canRefund: true,
+    ...over,
+  };
+}
+
+export function corporateOrder(over: Partial<AdminCorporateOrderDto['order']> = {}): AdminCorporateOrderDto {
+  return {
+    corporateId: 'co1',
+    corporateName: 'Kapital',
+    order: {
+      id: 'o1',
+      kind: 'Voucher',
+      scope: 'Network',
+      businessId: null,
+      items: [],
+      unitPriceQepik: 2000,
+      message: null,
+      deliverAt: '2026-12-10T08:00:00Z',
+      expiryAction: 'DonateToPool',
+      recipientCount: 100,
+      totalQepik: 200000,
+      paymentMethod: 'BankTransfer',
+      paymentId: null,
+      bankReference: null,
+      status: 'AwaitingPayment',
+      sentCount: 0,
+      createdAt: '2026-12-01T08:00:00Z',
+      paidAt: null,
+      completedAt: null,
+      ...over,
+    },
+  };
+}
+
+export function pool(over: Partial<AdminPoolDto> = {}): AdminPoolDto {
+  return {
+    id: 'p1',
+    categoryId: 'c1',
+    categoryName: 'Tələbələr',
+    campaignId: null,
+    campaignTitle: null,
+    campaignStatus: null,
+    balanceQepik: 10000,
+    reservedQepik: 2000,
+    availableQepik: 8000,
+    ledgerQepik: 8000,
+    differenceQepik: 0,
+    ...over,
+  };
+}
+
+export function campaign(over: Partial<CampaignDto> = {}): CampaignDto {
+  return {
+    id: 'k1',
+    title: 'Novruz süfrəsi',
+    slug: 'novruz-sufresi',
+    description: 'Bayram ısmarlaması',
+    bannerFileId: null,
+    categoryId: 'c1',
+    startsAt: '2027-03-14T20:00:00Z',
+    endsAt: '2027-03-21T20:00:00Z',
+    goalQepik: 500000,
+    raisedQepik: 125000,
+    rolledOverQepik: 0,
+    progressPercent: 25,
+    status: 'Draft',
+    poolId: null,
+    corporateId: null,
     ...over,
   };
 }

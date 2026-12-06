@@ -9,7 +9,7 @@ namespace Qonaqet.Application.Features.Campaigns.Common;
 /// <summary>Admin görünüşü.</summary>
 public sealed record CampaignDto(
     Guid Id, string Title, string Slug, string Description, Guid? BannerFileId, Guid CategoryId, DateTimeOffset StartsAt, DateTimeOffset EndsAt,
-    long GoalQepik, long RaisedQepik, long RolledOverQepik, int ProgressPercent, CampaignStatus Status, Guid? PoolId);
+    long GoalQepik, long RaisedQepik, long RolledOverQepik, int ProgressPercent, CampaignStatus Status, Guid? PoolId, Guid? CorporateId);
 
 /// <summary>Admin formasının sahələri.</summary>
 public sealed record CampaignInput(
@@ -27,7 +27,7 @@ public static class CampaignMappings
         ArgumentNullException.ThrowIfNull(campaign);
         return new CampaignDto(
             campaign.Id.Value, campaign.Title, campaign.Slug, campaign.Description, campaign.BannerFileId, campaign.CategoryId.Value, campaign.StartsAt,
-            campaign.EndsAt, campaign.GoalQepik, campaign.RaisedQepik, campaign.RolledOverQepik, campaign.ProgressPercent, campaign.Status, campaign.PoolId?.Value);
+            campaign.EndsAt, campaign.GoalQepik, campaign.RaisedQepik, campaign.RolledOverQepik, campaign.ProgressPercent, campaign.Status, campaign.PoolId?.Value, campaign.CorporateId);
     }
 }
 

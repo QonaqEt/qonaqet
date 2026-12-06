@@ -55,6 +55,9 @@ public sealed class PoolDonation : AggregateRoot<PoolDonationId>
 
     public Guid? PaymentId { get; private set; }
 
+    /// <summary>Admin-in qeyd etdiyi bank köçürməsinin referansı (əl ilə depozit, E18-T04); kart ianəsində <c>null</c>.</summary>
+    public string? BankReference { get; private set; }
+
     public PoolDonationStatus Status { get; private set; }
 
     public DateTimeOffset? ConfirmedAt { get; private set; }
@@ -92,6 +95,21 @@ public sealed class PoolDonation : AggregateRoot<PoolDonationId>
         PaymentId = Guard.NotEmpty(paymentId);
     }
 
+    /// <summary>
+    /// Admin bank köçürməsini qeyd edir (əl ilə depozit): referans saxlanılır və <see cref="PoolDepositRecorded"/> hadisəsi ledger-ə
+    /// <c>PoolDeposit</c> yazdırır. Təsdiq (<see cref="Confirm"/>) eyni tranzaksiyada repository-də olur.
+    /// </summary>
+    public void RecordBankTransfer(string bankReference, DateTimeOffset at)
+    {
+        if (PaymentId is not null || BankReference is not null)
+        {
+            throw new InvalidOperationException("Ianənin ödənişi artıq bağlanıb.");
+        }
+
+        BankReference = Guard.NotNullOrWhiteSpace(bankReference).Trim();
+        Raise(new PoolDepositRecorded(Id, PoolId, AmountQepik, Guard.Utc(at)));
+    }
+
     /// <summary>Ödəniş təsdiqləndi: <c>Pending</c> → <c>Confirmed</c>; təkrar çağırış <c>false</c>.</summary>
     public bool Confirm(DateTimeOffset at)
     {
@@ -107,3 +125,6 @@ public sealed class PoolDonation : AggregateRoot<PoolDonationId>
         return true;
     }
 }
+
+/// <summary>Bank köçürməsi ilə hovuza əl ilə depozit (ledger: <c>PoolDeposit</c>, mənbə ianənin özü).</summary>
+public sealed record PoolDepositRecorded(PoolDonationId DonationId, PoolId PoolId, long AmountQepik, DateTimeOffset At) : DomainEvent(At);

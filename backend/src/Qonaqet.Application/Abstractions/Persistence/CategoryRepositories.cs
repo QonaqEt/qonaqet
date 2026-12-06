@@ -66,6 +66,9 @@ public interface IPoolRepository : IRepository<Pool, PoolId>
 
     /// <summary>Bütün (silinməmiş) hovuzların balansları — gecəlik ledger uzlaşdırması üçün.</summary>
     Task<IReadOnlyList<PoolBalance>> ListBalancesAsync(CancellationToken cancellationToken);
+
+    /// <summary>Bütün (silinməmiş) hovuzlar: admin siyahısı (E18-T04).</summary>
+    Task<IReadOnlyList<Pool>> ListAllAsync(CancellationToken cancellationToken);
 }
 
 /// <summary>Hovuzun əməliyyat balansı (Mongo). Ledger-də hovuz hesabının cəmi <see cref="Available"/>-a bərabər olmalıdır.</summary>
