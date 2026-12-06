@@ -13,6 +13,7 @@ const SECTION_ROUTES: Partial<Record<string, () => Promise<Routes>>> = {
   ledger: () => import('./ledger/ledger.routes').then((m) => m.LEDGER_ROUTES),
   staff: () => import('./staff/staff.routes').then((m) => m.STAFF_ROUTES),
   settings: () => import('./settings/settings.routes').then((m) => m.SETTINGS_ROUTES),
+  integrations: () => import('./integrations/integrations.routes').then((m) => m.INTEGRATIONS_ROUTES),
 };
 
 /** Girişdən sonra rola uyğun ilk bölmə (guard kimi: istifadəçi yükləndikdən sonra işləyir). */

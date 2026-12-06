@@ -42,6 +42,9 @@ public static class IntegrationErrors
 
     public static readonly Error WebhookDeliveryNotFound = Error.NotFound("webhook_delivery_not_found", "Çatdırılma tapılmadı.");
 
+    public static readonly Error WebhooksScopeMissing =
+        Error.Validation("webhooks_scope_missing", "Bu client-ə webhooks scope-u verilməyib; webhook abunəsi yaratmaq olmaz.");
+
     public static readonly Error WebhookDeliveryBusy = Error.Conflict("webhook_delivery_busy", "Çatdırılma elə indi göndərilir; bir az sonra yenidən cəhd edin.");
 
     /// <summary>Sandbox və real dünya qarışmır (E13-T09): sandbox client/hədiyyə yalnız sandbox biznesdə, real olanlar yalnız real biznesdə.</summary>

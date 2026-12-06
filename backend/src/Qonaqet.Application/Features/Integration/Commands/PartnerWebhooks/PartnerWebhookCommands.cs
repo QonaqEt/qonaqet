@@ -74,77 +74,65 @@ public sealed class CreateWebhookSubscriptionValidator : Validator<CreateWebhook
     }
 }
 
-public sealed class CreateWebhookSubscriptionHandler(
-    PartnerAccess access, IWebhookRepository webhooks, ISecretSealer sealer, ISecureRandom random, IClock clock)
-    : ICommandHandler<CreateWebhookSubscriptionCommand, WebhookSubscriptionCreatedDto>
+/// <summary>
+/// Webhook əməliyyatlarının özü, artıq yoxlanılmış client üzərində: partnyor API-si (öz token-i) və biznes portalı (sahibin client-i, E17-T08)
+/// eyni qaydaları işlədir.
+/// </summary>
+public static class WebhookOperations
 {
-    public async Task<Result<WebhookSubscriptionCreatedDto>> Handle(CreateWebhookSubscriptionCommand request, CancellationToken cancellationToken)
+    public static async Task<Result<WebhookSubscriptionCreatedDto>> CreateAsync(
+        IntegrationClient client, string rawUrl, IReadOnlyList<string> eventTypes, IWebhookRepository webhooks, ISecretSealer sealer, ISecureRandom random,
+        IClock clock, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
-        var client = await access.RequireAsync(cancellationToken).ConfigureAwait(false);
-        if (client.IsFailure)
-        {
-            return client.Error;
-        }
-
-        var url = new Uri(request.Url, UriKind.Absolute);
-        if (!WebhookSubscription.IsValidUrl(url, allowHttp: client.Value.IsSandbox))
+        ArgumentNullException.ThrowIfNull(client);
+        ArgumentNullException.ThrowIfNull(webhooks);
+        ArgumentNullException.ThrowIfNull(sealer);
+        ArgumentNullException.ThrowIfNull(random);
+        ArgumentNullException.ThrowIfNull(clock);
+        if (!Uri.TryCreate(rawUrl, UriKind.Absolute, out var url) || !WebhookSubscription.IsValidUrl(url, allowHttp: client.IsSandbox))
         {
             return IntegrationErrors.WebhookUrlInvalid;
         }
 
-        var existing = await webhooks.ListSubscriptionsAsync(client.Value.Id.Value, cancellationToken).ConfigureAwait(false);
+        var existing = await webhooks.ListSubscriptionsAsync(client.Id.Value, cancellationToken).ConfigureAwait(false);
         if (existing.Count >= WebhookSubscription.MaxPerClient)
         {
             return IntegrationErrors.WebhookLimitReached;
         }
 
         var secret = "whsec_" + random.Token(32);
-        var subscription = WebhookSubscription.Create(client.Value.Id.Value, url, request.EventTypes, sealer.Seal(WebhookMapping.SecretPurpose, secret), clock.UtcNow);
+        var subscription = WebhookSubscription.Create(client.Id.Value, url, eventTypes, sealer.Seal(WebhookMapping.SecretPurpose, secret), clock.UtcNow);
         webhooks.AddSubscription(subscription);
         await webhooks.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return new WebhookSubscriptionCreatedDto(subscription.ToDto(), secret);
     }
-}
 
-public sealed class DeleteWebhookSubscriptionHandler(PartnerAccess access, IWebhookRepository webhooks, IClock clock)
-    : ICommandHandler<DeleteWebhookSubscriptionCommand>
-{
-    public async Task<Result> Handle(DeleteWebhookSubscriptionCommand request, CancellationToken cancellationToken)
+    public static async Task<Result> DeleteAsync(
+        IntegrationClient client, WebhookSubscriptionId subscriptionId, Guid actorId, string reason, IWebhookRepository webhooks, IClock clock,
+        CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
-        var client = await access.RequireAsync(cancellationToken).ConfigureAwait(false);
-        if (client.IsFailure)
-        {
-            return client.Error;
-        }
-
-        var subscription = await webhooks.GetSubscriptionAsync(request.SubscriptionId, cancellationToken).ConfigureAwait(false);
-        if (subscription is null || subscription.ClientId != client.Value.Id.Value)
+        ArgumentNullException.ThrowIfNull(client);
+        ArgumentNullException.ThrowIfNull(webhooks);
+        ArgumentNullException.ThrowIfNull(clock);
+        var subscription = await webhooks.GetSubscriptionAsync(subscriptionId, cancellationToken).ConfigureAwait(false);
+        if (subscription is null || subscription.ClientId != client.Id.Value)
         {
             return IntegrationErrors.WebhookNotFound;
         }
 
-        subscription.SoftDelete(clock.UtcNow, client.Value.Id.Value, "partner_deleted");
+        subscription.SoftDelete(clock.UtcNow, actorId, reason);
         await webhooks.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return Result.Success();
     }
-}
 
-public sealed class RedeliverWebhookHandler(PartnerAccess access, IWebhookRepository webhooks, IClock clock)
-    : ICommandHandler<RedeliverWebhookCommand, WebhookDeliveryDto>
-{
-    public async Task<Result<WebhookDeliveryDto>> Handle(RedeliverWebhookCommand request, CancellationToken cancellationToken)
+    public static async Task<Result<WebhookDeliveryDto>> RedeliverAsync(
+        IntegrationClient client, Guid deliveryId, IWebhookRepository webhooks, IClock clock, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(request);
-        var client = await access.RequireAsync(cancellationToken).ConfigureAwait(false);
-        if (client.IsFailure)
-        {
-            return client.Error;
-        }
-
-        var latest = await webhooks.LatestAsync(request.DeliveryId, cancellationToken).ConfigureAwait(false);
-        if (latest is null || latest.ClientId != client.Value.Id.Value)
+        ArgumentNullException.ThrowIfNull(client);
+        ArgumentNullException.ThrowIfNull(webhooks);
+        ArgumentNullException.ThrowIfNull(clock);
+        var latest = await webhooks.LatestAsync(deliveryId, cancellationToken).ConfigureAwait(false);
+        if (latest is null || latest.ClientId != client.Id.Value)
         {
             return IntegrationErrors.WebhookDeliveryNotFound;
         }
@@ -156,6 +144,63 @@ public sealed class RedeliverWebhookHandler(PartnerAccess access, IWebhookReposi
 
         var queued = latest.Redeliver(clock.UtcNow);
         return await webhooks.TryAppendAsync(queued, cancellationToken).ConfigureAwait(false) ? queued.ToDto() : IntegrationErrors.WebhookDeliveryBusy;
+    }
+
+    public static async Task<IReadOnlyList<WebhookSubscriptionDto>> ListAsync(IntegrationClient client, IWebhookRepository webhooks, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(client);
+        ArgumentNullException.ThrowIfNull(webhooks);
+        return (await webhooks.ListSubscriptionsAsync(client.Id.Value, cancellationToken).ConfigureAwait(false)).Select(s => s.ToDto()).ToList();
+    }
+
+    public static async Task<PagedResult<WebhookDeliveryDto>> ListDeliveriesAsync(
+        IntegrationClient client, PageRequest page, IWebhookRepository webhooks, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(client);
+        ArgumentNullException.ThrowIfNull(webhooks);
+        var result = await webhooks.ListLatestForClientAsync(client.Id.Value, page, cancellationToken).ConfigureAwait(false);
+        return new PagedResult<WebhookDeliveryDto>([.. result.Items.Select(d => d.ToDto())], result.Total);
+    }
+}
+
+public sealed class CreateWebhookSubscriptionHandler(
+    PartnerAccess access, IWebhookRepository webhooks, ISecretSealer sealer, ISecureRandom random, IClock clock)
+    : ICommandHandler<CreateWebhookSubscriptionCommand, WebhookSubscriptionCreatedDto>
+{
+    public async Task<Result<WebhookSubscriptionCreatedDto>> Handle(CreateWebhookSubscriptionCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var client = await access.RequireAsync(cancellationToken).ConfigureAwait(false);
+        return client.IsFailure
+            ? client.Error
+            : await WebhookOperations.CreateAsync(client.Value, request.Url, request.EventTypes, webhooks, sealer, random, clock, cancellationToken).ConfigureAwait(false);
+    }
+}
+
+public sealed class DeleteWebhookSubscriptionHandler(PartnerAccess access, IWebhookRepository webhooks, IClock clock)
+    : ICommandHandler<DeleteWebhookSubscriptionCommand>
+{
+    public async Task<Result> Handle(DeleteWebhookSubscriptionCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var client = await access.RequireAsync(cancellationToken).ConfigureAwait(false);
+        return client.IsFailure
+            ? client.Error
+            : await WebhookOperations.DeleteAsync(client.Value, request.SubscriptionId, client.Value.Id.Value, "partner_deleted", webhooks, clock, cancellationToken)
+                .ConfigureAwait(false);
+    }
+}
+
+public sealed class RedeliverWebhookHandler(PartnerAccess access, IWebhookRepository webhooks, IClock clock)
+    : ICommandHandler<RedeliverWebhookCommand, WebhookDeliveryDto>
+{
+    public async Task<Result<WebhookDeliveryDto>> Handle(RedeliverWebhookCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var client = await access.RequireAsync(cancellationToken).ConfigureAwait(false);
+        return client.IsFailure
+            ? client.Error
+            : await WebhookOperations.RedeliverAsync(client.Value, request.DeliveryId, webhooks, clock, cancellationToken).ConfigureAwait(false);
     }
 }
 
@@ -170,7 +215,7 @@ public sealed class ListWebhookSubscriptionsHandler(PartnerAccess access, IWebho
             return client.Error;
         }
 
-        return (await webhooks.ListSubscriptionsAsync(client.Value.Id.Value, cancellationToken).ConfigureAwait(false)).Select(s => s.ToDto()).ToList();
+        return Result<IReadOnlyList<WebhookSubscriptionDto>>.Success(await WebhookOperations.ListAsync(client.Value, webhooks, cancellationToken).ConfigureAwait(false));
     }
 }
 
@@ -181,12 +226,8 @@ public sealed class ListWebhookDeliveriesHandler(PartnerAccess access, IWebhookR
     {
         ArgumentNullException.ThrowIfNull(request);
         var client = await access.RequireAsync(cancellationToken).ConfigureAwait(false);
-        if (client.IsFailure)
-        {
-            return client.Error;
-        }
-
-        var page = await webhooks.ListLatestForClientAsync(client.Value.Id.Value, request.Page, cancellationToken).ConfigureAwait(false);
-        return new PagedResult<WebhookDeliveryDto>([.. page.Items.Select(d => d.ToDto())], page.Total);
+        return client.IsFailure
+            ? client.Error
+            : await WebhookOperations.ListDeliveriesAsync(client.Value, request.Page, webhooks, cancellationToken).ConfigureAwait(false);
     }
 }
