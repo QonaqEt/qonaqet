@@ -19,6 +19,7 @@ const MESSAGES: Record<string, string> = {
   already_reversed: 'Bu təhvil artıq geri alınıb.',
   reverse_window_passed: 'Geri alma müddəti (15 dəqiqə) bitib.',
   reverse_conflict: 'Təhvil bu arada dəyişdi. Siyahını yeniləyin.',
+  range_invalid: 'Tarix aralığı düzgün deyil: başlanğıc sondan əvvəl olmalı, ən çox 92 gün.',
   rate_limited: 'Çox sürətli sorğu. Bir az gözləyib yenidən cəhd edin.',
 };
 

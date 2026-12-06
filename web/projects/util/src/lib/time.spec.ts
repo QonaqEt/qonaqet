@@ -1,4 +1,4 @@
-import { bakuDate, formatBakuDateTime, formatBakuDay, formatBakuTime, isExpired } from './time';
+import { addDays, bakuDate, daysBetween, formatBakuDateTime, formatBakuDay, formatBakuTime, isExpired, monthStart, weekStart } from './time';
 
 describe('time', () => {
   it('UTC gecə yarısından sonra Bakıda növbəti gündür', () => {
@@ -18,5 +18,16 @@ describe('Bakı vaxtı formatı', () => {
     expect(formatBakuTime('2026-12-06T10:05:00Z')).toBe('14:05');
     expect(formatBakuDay('2026-12-06T21:30:00Z')).toBe('07.12.2026');
     expect(formatBakuDateTime('2026-12-06T10:05:00Z')).toBe('06.12.2026 14:05');
+  });
+});
+
+describe('təqvim köməkçiləri', () => {
+  it('gün, həftə və ay sərhədləri', () => {
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
+    expect(addDays('2026-03-01', -1)).toBe('2026-02-28');
+    expect(weekStart('2026-12-06')).toBe('2026-11-30'); // bazar → bazar ertəsi
+    expect(weekStart('2026-11-30')).toBe('2026-11-30');
+    expect(monthStart('2026-12-06')).toBe('2026-12-01');
+    expect(daysBetween('2026-12-01', '2026-12-06')).toBe(5);
   });
 });

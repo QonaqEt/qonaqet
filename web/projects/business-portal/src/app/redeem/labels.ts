@@ -1,13 +1,4 @@
-import type { RedemptionSource } from '@qonaqet/api-client';
-
-export const SOURCE_LABELS: Record<RedemptionSource, string> = {
-  Gift: 'Hədiyyə',
-  NetworkVoucher: 'Şəbəkə vauçeri',
-  Pool: 'Hovuz',
-  Remote: 'Uzaqdan ısmarlama',
-  BusinessDaily: 'Günlük təklif',
-  Suspended: 'Askıda',
-};
+export { SOURCE_LABELS } from '../redemption-sources';
 
 /** Claim və hədiyyə statusları (önizləmədə mətn kimi gəlir). */
 const STATUS_LABELS: Record<string, string> = {
