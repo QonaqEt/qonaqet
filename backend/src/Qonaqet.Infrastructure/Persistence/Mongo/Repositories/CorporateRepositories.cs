@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using Qonaqet.Application.Abstractions.Persistence;
+using Qonaqet.Application.Common;
 using Qonaqet.Application.Features.Corporate.Common;
 using Qonaqet.Domain.Corporate;
 using Qonaqet.SharedKernel;
@@ -49,6 +50,15 @@ public sealed class CorporateGiftOrderRepository(MongoContext context, IAggregat
     public async Task<IReadOnlyList<CorporateGiftOrder>> ListToFanOutAsync(int limit, CancellationToken cancellationToken) =>
         await Collection.Find(Active(Filter.In(x => x.Status, [CorporateOrderStatus.Paid, CorporateOrderStatus.Sending])))
             .SortBy(x => x.PaidAt).Limit(limit).ToListAsync(cancellationToken).ConfigureAwait(false);
+
+    public async Task<PagedResult<CorporateGiftOrder>> ListForAdminAsync(CorporateOrderStatus? status, PageRequest page, CancellationToken cancellationToken)
+    {
+        var filter = status is { } s ? Active(Filter.Eq(x => x.Status, s)) : Active();
+        var find = Collection.Find(filter);
+        var total = await find.CountDocumentsAsync(cancellationToken).ConfigureAwait(false);
+        var items = await find.SortByDescending(x => x.CreatedAt).Skip(page.Skip).Limit(page.PageSize).ToListAsync(cancellationToken).ConfigureAwait(false);
+        return new PagedResult<CorporateGiftOrder>(items, total);
+    }
 }
 
 public sealed class CorporateReportRepository(MongoContext context, IAggregateTracker tracker, IOutbox outbox, IClock clock)

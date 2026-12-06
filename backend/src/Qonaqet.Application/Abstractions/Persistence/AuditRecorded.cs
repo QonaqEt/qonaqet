@@ -85,3 +85,9 @@ public static class CategoryAuditActions
     public const string RejectVerification = "VerificationReject";
     public const string ChangeVerificationValidity = "VerificationChangeValidity";
 }
+
+/// <summary>Hovuz əməliyyatları (E18-T04).</summary>
+public static class PoolAuditActions
+{
+    public const string ManualDeposit = "PoolManualDeposit";
+}

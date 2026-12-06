@@ -31,6 +31,7 @@ public sealed class LedgerOptions
 /// <item><see cref="GiftRedeemed"/>: hədiyyə həmişə onlayn ödənilib → təhvil verən biznesə <c>RedemptionCredit</c> + 7% <c>Commission</c>
 /// (şəbəkə vauçerində kredit vauçerin alındığı yerə yox, təhvil verən biznesə düşür).</item>
 /// Sandbox hədiyyələrinin təhvili və geri alınması (E13-T09) ledger-ə yazılmır.
+/// <item><see cref="PoolDepositRecorded"/>: admin-in bank köçürməsi ilə hovuza depoziti → <c>PoolDeposit</c> (+).</item>
 /// <item><see cref="GiftExpiryDonated"/>: müddəti bitən hədiyyənin qalığı hovuza <c>GiftExpiryDonation</c> (+).</item>
 /// </summary>
 public sealed class LedgerConsumer(IOptions<LedgerOptions> options) : IIntegrationEventConsumer
@@ -55,9 +56,11 @@ public sealed class LedgerConsumer(IOptions<LedgerOptions> options) : IIntegrati
 
     public static readonly string ClaimRedemptionReversedType = typeof(ClaimRedemptionReversed).FullName!;
 
+    public static readonly string PoolDepositRecordedType = typeof(PoolDepositRecorded).FullName!;
+
     public string Name => "ledger";
 
-    public IReadOnlyCollection<string> EventTypes { get; } = [ClaimRedeemedType, PaymentRefundedType, PoolClaimReservedType, PoolReservationReleasedType, CampaignRolledOverType, GiftRedeemedType, GiftExpiryDonatedType, GiftRedemptionReversedType, ClaimRedemptionReversedType, PartnerGiftCreditedType];
+    public IReadOnlyCollection<string> EventTypes { get; } = [ClaimRedeemedType, PaymentRefundedType, PoolClaimReservedType, PoolReservationReleasedType, CampaignRolledOverType, GiftRedeemedType, GiftExpiryDonatedType, GiftRedemptionReversedType, ClaimRedemptionReversedType, PartnerGiftCreditedType, PoolDepositRecordedType];
 
     public async Task HandleAsync(IntegrationMessage message, QonaqetDbContext context, CancellationToken cancellationToken)
     {
@@ -112,6 +115,14 @@ public sealed class LedgerConsumer(IOptions<LedgerOptions> options) : IIntegrati
             entries = [LedgerEntry.Post(
                 LedgerAccount.Pool(donated.PoolId), LedgerEntryType.GiftExpiryDonation, donated.AmountQepik, "Gift", donated.GiftId, donated.GiftId,
                 "gift-expiry-donation", donated.At)];
+        }
+        else if (message.Type == PoolDepositRecordedType)
+        {
+            // Əl ilə depozit: kart ianəsi ilə eyni yazı (mənbə ianədir, ona görə bir ianə → bir PoolDeposit).
+            var deposit = Read<PoolDepositPayload>(message);
+            entries = [LedgerEntry.Post(
+                LedgerAccount.Pool(deposit.PoolId), LedgerEntryType.PoolDeposit, deposit.AmountQepik, nameof(PoolDonation), deposit.DonationId,
+                deposit.DonationId, "deposit", deposit.At)];
         }
         else if (message.Type == PaymentRefundedType)
         {
@@ -185,6 +196,8 @@ public sealed class LedgerConsumer(IOptions<LedgerOptions> options) : IIntegrati
     private sealed record RolloverPayload(Guid CampaignId, Guid FromPoolId, Guid ToPoolId, long AmountQepik, DateTimeOffset At);
 
     private sealed record PoolMovementPayload(Guid ClaimId, Guid PoolId, long AmountQepik, DateTimeOffset At);
+
+    private sealed record PoolDepositPayload(Guid DonationId, Guid PoolId, long AmountQepik, DateTimeOffset At);
 
     private sealed record PaymentRefundedPayload(Guid PaymentId, long Amount, DateTimeOffset At);
 }

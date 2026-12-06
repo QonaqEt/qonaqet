@@ -1,0 +1,163 @@
+<div class="head">
+  <h1>Hovuzlar</h1>
+</div>
+
+<p class="notice" role="status" aria-live="polite">{{ store.notice() }}</p>
+
+@switch (store.state()) {
+  @case ('error') {
+    <div class="state" role="alert">
+      <p>{{ store.error() }}</p>
+      <button qnButton type="button" (click)="store.load()">Yenidən cəhd et</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (!store.pools().length) {
+      <p class="state">Hələ hovuz yoxdur. Hər kateqoriya yaradılanda əsas hovuzu avtomatik yaranır.</p>
+    } @else {
+      @if (mismatchCount()) {
+        <p class="error" role="alert">{{ mismatchCount() }} hovuzda əməliyyat balansı ledger ilə üst-üstə düşmür. Bir neçə saniyəlik fərq normaldır (ledger hadisələrlə yazılır); qalırsa yoxlayın.</p>
+      }
+      <div class="table-wrap">
+        <table>
+          <caption class="qn-visually-hidden">Hovuzların balansı və ledger ilə fərq</caption>
+          <thead>
+            <tr>
+              <th scope="col">Hovuz</th>
+              <th scope="col" class="num">Balans</th>
+              <th scope="col" class="num">Rezerv</th>
+              <th scope="col" class="num">İstifadə oluna bilən</th>
+              <th scope="col" class="num">Ledger</th>
+              <th scope="col" class="num">Fərq</th>
+              <th scope="col"><span class="qn-visually-hidden">Əməliyyatlar</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (pool of store.pools(); track pool.id) {
+              <tr>
+                <th scope="row">
+                  {{ pool.categoryName }}
+                  @if (pool.campaignTitle) {
+                    <br /><span class="hint">Kampaniya: {{ pool.campaignTitle }}</span>
+                  } @else {
+                    <br /><span class="hint">Əsas hovuz</span>
+                  }
+                </th>
+                <td class="num">{{ money(pool.balanceQepik) }}</td>
+                <td class="num">{{ money(pool.reservedQepik) }}</td>
+                <td class="num">{{ money(pool.availableQepik) }}</td>
+                <td class="num">{{ money(pool.ledgerQepik) }}</td>
+                <td class="num">
+                  @if (pool.differenceQepik) {
+                    <span class="badge off">{{ money(pool.differenceQepik) }}</span>
+                  } @else {
+                    —
+                  }
+                </td>
+                <td>
+                  @if (!pool.campaignId || pool.campaignStatus === 'Active') {
+                    <button qnButton variant="secondary" type="button" (click)="open(pool)" [attr.aria-label]="'Depozit: ' + poolName(pool)">Depozit</button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    @if (selected(); as pool) {
+      @let d = draft();
+      @let e = errors();
+      <form class="card form" (submit)="submit($event)" novalidate aria-labelledby="deposit-title">
+        <h2 id="deposit-title">Bank köçürməsi ilə depozit: {{ poolName(pool) }}</h2>
+        <p class="hint">Şirkətin və ya fondun hovuza köçürdüyü pul hesaba daxil olandan sonra yazın. Ledger-ə <code>PoolDeposit</code> düşür.</p>
+        @if (store.depositError()) {
+          <p class="error" role="alert">{{ store.depositError() }}</p>
+        }
+        <div class="row">
+          <div class="field">
+            <label for="deposit-amount">Məbləğ (AZN)</label>
+            <input id="deposit-amount" inputmode="decimal" autocomplete="off" [value]="d.amount" (input)="set('amount', value($event))"
+              [attr.aria-invalid]="e.amount ? 'true' : null" aria-describedby="deposit-amount-error" />
+            <p id="deposit-amount-error" class="field-error">{{ e.amount }}</p>
+          </div>
+          <div class="field">
+            <label for="deposit-reference">Bank referansı</label>
+            <input id="deposit-reference" maxlength="100" autocomplete="off" [value]="d.bankReference" (input)="set('bankReference', value($event))"
+              [attr.aria-invalid]="e.bankReference ? 'true' : null" aria-describedby="deposit-reference-error" />
+            <p id="deposit-reference-error" class="field-error">{{ e.bankReference }}</p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="deposit-corporate">Şirkət (istəyə görə)</label>
+          <select id="deposit-corporate" [value]="d.corporateId" (change)="set('corporateId', value($event))" aria-describedby="deposit-corporate-hint">
+            <option value="" [selected]="!d.corporateId">Şirkətə bağlı deyil</option>
+            @for (corporate of store.corporates(); track corporate.id) {
+              <option [value]="corporate.id" [selected]="d.corporateId === corporate.id">{{ corporate.name }}</option>
+            }
+          </select>
+          <p id="deposit-corporate-hint" class="hint">Şirkətin CSR hesabatında və reytinqində nəzərə alınır.</p>
+        </div>
+        <fieldset>
+          <legend>İanəçi necə göstərilsin?</legend>
+          <label class="check"><input type="radio" name="deposit-display" value="Anonymous" [checked]="d.donorDisplay === 'Anonymous'"
+            (change)="set('donorDisplay', 'Anonymous')" /> <span>Anonim ("Bir xeyirxah insan")</span></label>
+          <label class="check"><input type="radio" name="deposit-display" value="Named" [checked]="d.donorDisplay === 'Named'"
+            (change)="set('donorDisplay', 'Named')" /> <span>Adı ilə</span></label>
+          @if (d.donorDisplay === 'Named') {
+            <div class="field">
+              <label for="deposit-name">Göstəriləcək ad</label>
+              <input id="deposit-name" maxlength="100" [value]="d.donorName" (input)="set('donorName', value($event))"
+                [attr.aria-invalid]="e.donorName ? 'true' : null" aria-describedby="deposit-name-error" />
+              <p id="deposit-name-error" class="field-error">{{ e.donorName }}</p>
+            </div>
+          }
+        </fieldset>
+        <div class="actions start">
+          <button qnButton type="submit" [loading]="store.depositing()">Depoziti yaz</button>
+          <button qnButton variant="ghost" type="button" (click)="close()">Ləğv et</button>
+        </div>
+      </form>
+    }
+
+    <section class="card" aria-labelledby="reconciliation-title">
+      <h2 id="reconciliation-title">Son gecəlik uzlaşdırma</h2>
+      @let report = store.report();
+      @if (!report?.ranAt) {
+        <p class="state">Uzlaşdırma hələ işləməyib.</p>
+      } @else {
+        <p>{{ formatDateTime(report!.ranAt!) }} · {{ report!.accountsChecked }} hesab yoxlanıb.</p>
+        @if (!report!.mismatches.length) {
+          <p class="badge">Fərq yoxdur</p>
+        } @else {
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Hesab</th>
+                  <th scope="col" class="num">Əməliyyat</th>
+                  <th scope="col" class="num">Ledger</th>
+                  <th scope="col" class="num">Fərq</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (m of report!.mismatches; track m.accountId) {
+                  <tr>
+                    <th scope="row">{{ m.accountType }} · <code>{{ m.accountId }}</code></th>
+                    <td class="num">{{ money(m.operationalBalanceQepik) }}</td>
+                    <td class="num">{{ money(m.ledgerBalanceQepik) }}</td>
+                    <td class="num">{{ money(m.differenceQepik) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      }
+    </section>
+  }
+  @default {
+    <p class="state" role="status">Yüklənir…</p>
+  }
+}

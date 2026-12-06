@@ -1,0 +1,115 @@
+<div class="head">
+  <h1>Şirkətlər</h1>
+  <button qnButton type="button" (click)="create()">Yeni şirkət</button>
+</div>
+
+<p class="notice" role="status" aria-live="polite">{{ store.notice() }}</p>
+
+@if (mode(); as m) {
+  @if (m.kind === 'assign') {
+    <form class="card form" (submit)="saveAssign($event)" novalidate aria-labelledby="assign-title">
+      <h2 id="assign-title">İstifadəçi bağla: {{ m.corporate.name }}</h2>
+      @if (store.formError()) {
+        <p class="error" role="alert">{{ store.formError() }}</p>
+      }
+      <div class="field">
+        <label for="assign-email">İstifadəçinin emaili</label>
+        <input id="assign-email" type="email" autocomplete="off" [value]="email()" (input)="email.set(value($event))"
+          [attr.aria-invalid]="emailError() ? 'true' : null" aria-describedby="assign-email-hint assign-email-error" />
+        <p id="assign-email-hint" class="hint">Hesab artıq mövcud olmalıdır (email ilə bir dəfə daxil olub). Ona "Korporativ istifadəçi" rolu verilir.</p>
+        <p id="assign-email-error" class="field-error">{{ emailError() }}</p>
+      </div>
+      <div class="actions start">
+        <button qnButton type="submit" [loading]="store.saving()">Bağla</button>
+        <button qnButton variant="ghost" type="button" (click)="close()">Ləğv et</button>
+      </div>
+    </form>
+  } @else {
+    @let d = draft();
+    @let e = errors();
+    <form class="card form" (submit)="save($event)" novalidate aria-labelledby="corporate-form-title">
+      <h2 id="corporate-form-title">{{ m.kind === 'create' ? 'Yeni şirkət' : 'Şirkəti redaktə et' }}</h2>
+      @if (store.formError()) {
+        <p class="error" role="alert">{{ store.formError() }}</p>
+      }
+      <div class="row">
+        <div class="field">
+          <label for="corporate-name">Ad</label>
+          <input id="corporate-name" maxlength="200" [value]="d.name" (input)="set('name', value($event))"
+            [attr.aria-invalid]="e.name ? 'true' : null" aria-describedby="corporate-name-error" />
+          <p id="corporate-name-error" class="field-error">{{ e.name }}</p>
+        </div>
+        <div class="field">
+          <label for="corporate-voen">VÖEN</label>
+          <input id="corporate-voen" inputmode="numeric" maxlength="10" [value]="d.voen" (input)="set('voen', value($event))"
+            [attr.aria-invalid]="e.voen ? 'true' : null" aria-describedby="corporate-voen-error" />
+          <p id="corporate-voen-error" class="field-error">{{ e.voen }}</p>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="corporate-email">Əlaqə emaili</label>
+          <input id="corporate-email" type="email" [value]="d.contactEmail" (input)="set('contactEmail', value($event))"
+            [attr.aria-invalid]="e.contactEmail ? 'true' : null" aria-describedby="corporate-email-error" />
+          <p id="corporate-email-error" class="field-error">{{ e.contactEmail }}</p>
+        </div>
+        <div class="field">
+          <label for="corporate-color">Brend rəngi (istəyə görə)</label>
+          <input id="corporate-color" maxlength="7" placeholder="#RRGGBB" [value]="d.brandColor" (input)="set('brandColor', value($event))"
+            [attr.aria-invalid]="e.brandColor ? 'true' : null" aria-describedby="corporate-color-hint corporate-color-error" />
+          <p id="corporate-color-hint" class="hint">Korporativ hədiyyə emaillərində istifadə olunur.</p>
+          <p id="corporate-color-error" class="field-error">{{ e.brandColor }}</p>
+        </div>
+      </div>
+      <div class="actions start">
+        <button qnButton type="submit" [loading]="store.saving()">Saxla</button>
+        <button qnButton variant="ghost" type="button" (click)="close()">Ləğv et</button>
+      </div>
+    </form>
+  }
+}
+
+@switch (store.state()) {
+  @case ('error') {
+    <div class="state" role="alert">
+      <p>{{ store.error() }}</p>
+      <button qnButton type="button" (click)="store.load()">Yenidən cəhd et</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (!store.corporates().length) {
+      <p class="state">Hələ şirkət yoxdur.</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Ad</th>
+              <th scope="col">VÖEN</th>
+              <th scope="col">Əlaqə</th>
+              <th scope="col"><span class="qn-visually-hidden">Əməliyyatlar</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (corporate of store.corporates(); track corporate.id) {
+              <tr>
+                <th scope="row">{{ corporate.name }}</th>
+                <td>{{ corporate.voen }}</td>
+                <td>{{ corporate.contactEmail }}</td>
+                <td>
+                  <div class="row-actions">
+                    <button qnButton variant="secondary" type="button" (click)="edit(corporate)" [attr.aria-label]="'Redaktə et: ' + corporate.name">Redaktə et</button>
+                    <button qnButton variant="secondary" type="button" (click)="assign(corporate)" [attr.aria-label]="'İstifadəçi bağla: ' + corporate.name">İstifadəçi bağla</button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+  @default {
+    <p class="state" role="status">Yüklənir…</p>
+  }
+}

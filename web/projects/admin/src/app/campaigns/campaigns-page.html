@@ -1,0 +1,83 @@
+<div class="head">
+  <h1>Kampaniyalar</h1>
+  <a qnButton routerLink="new">Yeni kampaniya</a>
+</div>
+
+<div class="filters" role="group" aria-label="Filtrlər">
+  <div class="field">
+    <label for="campaign-status">Status</label>
+    <select id="campaign-status" [value]="store.status()" (change)="setStatus($any($event.target).value)">
+      <option value="" [selected]="store.status() === ''">Hamısı</option>
+      @for (status of statuses; track status) {
+        <option [value]="status" [selected]="store.status() === status">{{ statusLabels[status] }}</option>
+      }
+    </select>
+  </div>
+</div>
+
+<p class="notice" role="status" aria-live="polite">{{ store.notice() }}</p>
+@if (store.actionError()) {
+  <p class="error" role="alert">{{ store.actionError() }}</p>
+}
+
+@switch (store.state()) {
+  @case ('error') {
+    <div class="state" role="alert">
+      <p>{{ store.error() }}</p>
+      <button qnButton type="button" (click)="store.load()">Yenidən cəhd et</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (!store.campaigns().length) {
+      <p class="state">Bu filtrə uyğun kampaniya yoxdur.</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Başlıq</th>
+              <th scope="col">Kateqoriya</th>
+              <th scope="col">Müddət</th>
+              <th scope="col" class="num">Toplanıb / məqsəd</th>
+              <th scope="col">Status</th>
+              <th scope="col"><span class="qn-visually-hidden">Əməliyyatlar</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (campaign of store.campaigns(); track campaign.id) {
+              <tr>
+                <th scope="row">
+                  {{ campaign.title }}
+                  @if (store.lookups.corporateName(campaign.corporateId); as corporate) {
+                    <br /><span class="hint">CSR: {{ corporate }}</span>
+                  }
+                </th>
+                <td>{{ store.lookups.categoryName(campaign.categoryId) }}</td>
+                <td>{{ formatDay(campaign.startsAt) }} – {{ lastDay(campaign) }}</td>
+                <td class="num">
+                  {{ money(campaign.raisedQepik) }} / {{ money(campaign.goalQepik) }}
+                  <br /><span class="hint">{{ campaign.progressPercent }}%</span>
+                </td>
+                <td><span class="badge" [class.off]="campaign.status !== 'Active'">{{ statusLabels[campaign.status] }}</span></td>
+                <td>
+                  <div class="row-actions">
+                    @if (campaign.status !== 'Ended') {
+                      <a qnButton variant="secondary" [routerLink]="campaign.id" [attr.aria-label]="'Redaktə et: ' + campaign.title">Redaktə et</a>
+                    }
+                    @if (campaign.status === 'Draft') {
+                      <button qnButton variant="secondary" type="button" [disabled]="store.busyId() === campaign.id" (click)="activate(campaign)"
+                        [attr.aria-label]="'Aktivləşdir: ' + campaign.title">Aktivləşdir</button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+  @default {
+    <p class="state" role="status">Yüklənir…</p>
+  }
+}

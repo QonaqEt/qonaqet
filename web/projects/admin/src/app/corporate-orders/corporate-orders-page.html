@@ -1,0 +1,83 @@
+<div class="head">
+  <h1>Korporativ sifarişlər</h1>
+</div>
+
+<div class="filters" role="group" aria-label="Filtrlər">
+  <div class="field">
+    <label for="order-status">Status</label>
+    <select id="order-status" [value]="store.status()" (change)="setStatus($any($event.target).value)">
+      <option value="" [selected]="store.status() === ''">Hamısı</option>
+      @for (status of statuses; track status) {
+        <option [value]="status" [selected]="store.status() === status">{{ statusLabels[status] }}</option>
+      }
+    </select>
+  </div>
+</div>
+
+<p class="notice" role="status" aria-live="polite">{{ store.notice() }}</p>
+@if (store.actionError()) {
+  <p class="error" role="alert">{{ store.actionError() }}</p>
+}
+
+@let list = store.list;
+@switch (list.state()) {
+  @case ('error') {
+    <div class="state" role="alert">
+      <p>{{ list.error() }}</p>
+      <button qnButton type="button" (click)="list.load()">Yenidən cəhd et</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (!list.items().length) {
+      <p class="state">Bu filtrə uyğun sifariş yoxdur.</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Şirkət</th>
+              <th scope="col">Hədiyyə</th>
+              <th scope="col" class="num">Alıcı</th>
+              <th scope="col" class="num">Cəmi</th>
+              <th scope="col">Ödəniş</th>
+              <th scope="col">Status</th>
+              <th scope="col">Yaradılıb</th>
+              <th scope="col"><span class="qn-visually-hidden">Əməliyyatlar</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of list.items(); track item.order.id) {
+              @let order = item.order;
+              <tr>
+                <th scope="row">{{ item.corporateName }}</th>
+                <td>{{ giftLabel(order.kind, order.scope) }} · {{ money(order.unitPriceQepik) }}</td>
+                <td class="num">{{ order.sentCount }} / {{ order.recipientCount }}</td>
+                <td class="num">{{ money(order.totalQepik) }}</td>
+                <td>
+                  {{ order.paymentMethod ? methodLabels[order.paymentMethod] : '—' }}
+                  @if (order.bankReference) {
+                    <br /><span class="hint">Ref: {{ order.bankReference }}</span>
+                  }
+                </td>
+                <td><span class="badge" [class.off]="order.status === 'Cancelled' || order.status === 'AwaitingPayment'">{{ statusLabels[order.status] }}</span></td>
+                <td>{{ formatDay(order.createdAt) }}</td>
+                <td>
+                  @if (canConfirm(item)) {
+                    <button qnButton variant="secondary" type="button" [disabled]="store.busyId() === order.id" (click)="confirmTransfer(item)"
+                      [attr.aria-label]="'Köçürməni təsdiqlə: ' + item.corporateName">Köçürməni təsdiqlə</button>
+                  } @else if (order.paidAt) {
+                    <span class="hint">Ödənilib: {{ formatDateTime(order.paidAt) }}</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <qn-pager [page]="list.page()" [pageSize]="list.pageSize" [total]="list.total()" (pageChange)="list.load($event)" />
+    }
+  }
+  @default {
+    <p class="state" role="status">Yüklənir…</p>
+  }
+}

@@ -10,6 +10,10 @@ const SECTION_ROUTES: Partial<Record<string, () => Promise<Routes>>> = {
   businesses: () => import('./businesses/businesses.routes').then((m) => m.BUSINESSES_ROUTES),
   users: () => import('./users/users.routes').then((m) => m.USERS_ROUTES),
   gifts: () => import('./gifts/gifts.routes').then((m) => m.GIFTS_ROUTES),
+  'corporate-orders': () => import('./corporate-orders/corporate-orders.routes').then((m) => m.CORPORATE_ORDERS_ROUTES),
+  campaigns: () => import('./campaigns/campaigns.routes').then((m) => m.CAMPAIGNS_ROUTES),
+  pools: () => import('./pools/pools.routes').then((m) => m.POOLS_ROUTES),
+  corporates: () => import('./corporates/corporates.routes').then((m) => m.CORPORATES_ROUTES),
 };
 
 /** Girişdən sonra rola uyğun ilk bölmə (guard kimi: istifadəçi yükləndikdən sonra işləyir). */

@@ -192,6 +192,9 @@ public sealed class PoolRepository(MongoContext context, IAggregateTracker track
         var pools = await FindAsync(Filter.Empty, cancellationToken).ConfigureAwait(false);
         return [.. pools.Select(p => new PoolBalance(p.Id, p.BalanceQepik, p.ReservedQepik))];
     }
+
+    public async Task<IReadOnlyList<Pool>> ListAllAsync(CancellationToken cancellationToken) =>
+        await FindAsync(Filter.Empty, cancellationToken).ConfigureAwait(false);
 }
 
 public sealed class VerificationRequestRepository(MongoContext context, IAggregateTracker tracker, IOutbox outbox, IClock clock)

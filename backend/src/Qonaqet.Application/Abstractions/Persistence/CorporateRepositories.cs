@@ -1,3 +1,4 @@
+using Qonaqet.Application.Common;
 using Qonaqet.Domain.Corporate;
 
 namespace Qonaqet.Application.Abstractions.Persistence;
@@ -23,6 +24,9 @@ public interface ICorporateGiftOrderRepository : IRepository<CorporateGiftOrder,
 
     /// <summary>Hədiyyələri yaradılmalı (<c>Paid</c>) və ya yarımçıq qalmış (<c>Sending</c>) sifarişlər, ən köhnələr əvvəl.</summary>
     Task<IReadOnlyList<CorporateGiftOrder>> ListToFanOutAsync(int limit, CancellationToken cancellationToken);
+
+    /// <summary>Admin siyahısı (E18-T04): bütün şirkətlərin sifarişləri, statusa görə süzgəclə, ən yenilər əvvəl.</summary>
+    Task<PagedResult<CorporateGiftOrder>> ListForAdminAsync(CorporateOrderStatus? status, PageRequest page, CancellationToken cancellationToken);
 }
 
 /// <summary><c>corporateReports</c>: PDF hesabat sorğuları.</summary>

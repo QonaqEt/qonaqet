@@ -15,10 +15,17 @@ namespace Qonaqet.Api.Controllers;
 public sealed class AdminCampaignsController(ISender sender) : ControllerBase
 {
     [HttpGet]
+    [ProducesResponseType<IReadOnlyList<CampaignDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> List([FromQuery] CampaignStatus? status, CancellationToken cancellationToken) =>
         (await sender.Send(new ListCampaignsQuery(status), cancellationToken)).ToActionResult();
 
+    [HttpGet("{id:guid}")]
+    [ProducesResponseType<CampaignDto>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Get(Guid id, CancellationToken cancellationToken) =>
+        (await sender.Send(new GetCampaignForAdminQuery(CampaignId.From(id)), cancellationToken)).ToActionResult();
+
     [HttpPost]
+    [ProducesResponseType<CampaignDto>(StatusCodes.Status201Created)]
     public async Task<IActionResult> Create(CampaignInput input, CancellationToken cancellationToken)
     {
         var result = await sender.Send(new CreateCampaignCommand(input), cancellationToken);
@@ -26,10 +33,12 @@ public sealed class AdminCampaignsController(ISender sender) : ControllerBase
     }
 
     [HttpPut("{id:guid}")]
+    [ProducesResponseType<CampaignDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Update(Guid id, CampaignInput input, CancellationToken cancellationToken) =>
         (await sender.Send(new UpdateCampaignCommand(CampaignId.From(id), input), cancellationToken)).ToActionResult();
 
     [HttpPost("{id:guid}/activate")]
+    [ProducesResponseType<CampaignDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Activate(Guid id, CancellationToken cancellationToken) =>
         (await sender.Send(new ActivateCampaignCommand(CampaignId.From(id)), cancellationToken)).ToActionResult();
 }
