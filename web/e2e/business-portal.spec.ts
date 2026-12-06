@@ -335,3 +335,62 @@ test('sahib balansı və ödənişləri görür, işçi dəvət edib çıxarır,
   expect(settingsBody).toEqual({ acceptsPool: false, acceptsNetworkVouchers: true, voucherMinQepik: 500, voucherMaxQepik: 20000 });
   expect(errors).toEqual([]);
 });
+
+test('sahib client yaradır, secret-i bir dəfə görür, webhook əlavə edib çatdırılmanı yenidən göndərir', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const clients: Record<string, unknown>[] = [];
+  let redelivered = false;
+  await mockApi(page, {
+    'GET /api/v1/me': () => ({ status: 200, json: { ...staff, roles: ['BusinessOwner'] } }),
+    'GET /api/v1/business/mine': () => ({
+      status: 200,
+      json: { businesses: [{ businessId: 'b1', name: 'Çayxana', slug: 'cayxana', type: 'Cafe', status: 'Active', role: 'Owner' }], applications: [] },
+    }),
+    'GET /api/v1/business/integrations/clients': () => ({ status: 200, json: clients }),
+    'POST /api/v1/business/integrations/clients': (body) => {
+      const b = body as { name: string; businessIds: string[]; scopes: string[]; isSandbox: boolean };
+      const client = { id: 'c1', clientId: 'qc_live_abc', ownerType: 'Business', ownerId: 'b1', rateLimitPerMinute: 120, createdAt: new Date().toISOString(), ...b };
+      clients.push(client);
+      return { status: 201, json: { client, clientSecret: 'qs_ONCE_ONLY' } };
+    },
+    'GET /api/v1/business/integrations/clients/c1/webhooks': () => ({ status: 200, json: [] }),
+    'POST /api/v1/business/integrations/clients/c1/webhooks': (body) => ({
+      status: 201,
+      json: { subscription: { id: 's1', isActive: true, createdAt: new Date().toISOString(), ...(body as object) }, secret: 'whsec_ONCE' },
+    }),
+    'GET /api/v1/business/integrations/clients/c1/webhooks/deliveries': () => ({
+      status: 200,
+      json: {
+        total: 1,
+        items: [{ deliveryId: 'd1', subscriptionId: 's1', eventId: 'e1', eventType: 'redemption.created', status: redelivered ? 'Pending' : 'Failed', attempt: 7, nextAttemptAt: new Date().toISOString(), responseCode: 500, updatedAt: new Date().toISOString() }],
+      },
+    }),
+    'POST /api/v1/business/integrations/clients/c1/webhooks/deliveries/d1/redeliver': () => {
+      redelivered = true;
+      return { status: 200, json: { deliveryId: 'd1', subscriptionId: 's1', eventId: 'e1', eventType: 'redemption.created', status: 'Pending', attempt: 8, nextAttemptAt: new Date().toISOString(), updatedAt: new Date().toISOString() } };
+    },
+    'GET /api/v1/business/integrations/clients/c1/requests': () => ({ status: 200, json: { items: [], total: 0 } }),
+  });
+  await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [KEY, JSON.stringify(tokens('a1'))] as const);
+
+  await page.goto('/integrations');
+  await page.getByRole('button', { name: 'Client yarat' }).click();
+  await page.getByLabel('Ad', { exact: true }).fill('Kassa POS');
+  await page.getByLabel(/Webhook-lar/).check();
+  await page.getByRole('button', { name: 'Yarat' }).click();
+  await expect(page.getByText('qs_ONCE_ONLY')).toBeVisible();
+  await page.getByRole('button', { name: 'Saxladım' }).click();
+  await expect(page.getByText('qs_ONCE_ONLY')).toHaveCount(0);
+
+  await page.getByRole('link', { name: 'Webhook və jurnallar' }).click();
+  await page.getByLabel('URL').fill('https://pos.example.az/qonaqet');
+  await page.getByRole('button', { name: 'Əlavə et' }).click();
+  await expect(page.getByText('whsec_ONCE')).toBeVisible();
+
+  await page.getByRole('tab', { name: 'Çatdırılma jurnalı' }).click();
+  await page.getByRole('button', { name: 'Yenidən göndər: Təhvil verildi' }).click();
+  await expect(page.getByText('Yenidən növbəyə qoyuldu: redemption.created')).toBeVisible();
+  expect(redelivered).toBe(true);
+  expect(errors).toEqual([]);
+});

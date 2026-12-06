@@ -1,0 +1,222 @@
+<p><a class="back" routerLink="..">← İnteqrasiyalar</a></p>
+
+@switch (store.state()) {
+  @case ('error') {
+    <div class="state" role="alert">
+      <p>{{ store.error() }}</p>
+      <button qnButton type="button" (click)="store.load(clientId())">Yenidən cəhd et</button>
+    </div>
+  }
+  @case ('missing') {
+    <div class="state" role="alert">
+      <h1>Client tapılmadı</h1>
+      <p>Ləğv olunmuş ola bilər. <a routerLink="..">Client-lərə qayıt</a>.</p>
+    </div>
+  }
+  @case ('ready') {
+    @if (store.client(); as client) {
+      <div class="head title-row">
+        <h1>{{ client.name }}</h1>
+        <span class="badge" [class.sandbox]="client.isSandbox">{{ client.isSandbox ? 'Sandbox' : 'Canlı' }}</span>
+      </div>
+      <p class="hint"><code>{{ client.clientId }}</code></p>
+
+      @if (store.revealed(); as secret) {
+        <qn-secret-reveal [value]="secret" (dismiss)="store.revealed.set(null)" />
+      }
+      <p class="notice" role="status" aria-live="polite">{{ store.notice() }}</p>
+      @if (store.error()) {
+        <p class="error" role="alert">{{ store.error() }}</p>
+      }
+
+      <div class="tabs" role="tablist" aria-label="Client bölmələri">
+        <button id="tab-webhooks" role="tab" type="button" aria-controls="panel" [attr.aria-selected]="tab() === 'webhooks'" [attr.tabindex]="tab() === 'webhooks' ? 0 : -1" (click)="select('webhooks')" (keydown)="select('webhooks', $event)">Webhook-lar</button>
+        <button id="tab-deliveries" role="tab" type="button" aria-controls="panel" [attr.aria-selected]="tab() === 'deliveries'" [attr.tabindex]="tab() === 'deliveries' ? 0 : -1" (click)="select('deliveries')" (keydown)="select('deliveries', $event)">Çatdırılma jurnalı</button>
+        <button id="tab-requests" role="tab" type="button" aria-controls="panel" [attr.aria-selected]="tab() === 'requests'" [attr.tabindex]="tab() === 'requests' ? 0 : -1" (click)="select('requests')" (keydown)="select('requests', $event)">Sorğu jurnalı</button>
+      </div>
+
+      <div id="panel" class="panel" role="tabpanel" [attr.aria-labelledby]="'tab-' + tab()">
+        @switch (tab()) {
+          @case ('webhooks') {
+            @if (!client.scopes.includes('webhooks')) {
+              <p class="state">Bu client-in "Webhook-lar" icazəsi yoxdur. Webhook lazımdırsa, bu icazə ilə yeni client yaradın.</p>
+            } @else {
+              <form class="card form" (submit)="addWebhook($event)" novalidate aria-labelledby="webhook-form-title">
+                <h2 id="webhook-form-title">Webhook əlavə et</h2>
+                <div class="field">
+                  <label for="webhook-url">URL</label>
+                  <input
+                    id="webhook-url"
+                    type="url"
+                    inputmode="url"
+                    [value]="url()"
+                    (input)="url.set($any($event.target).value)"
+                    [attr.aria-invalid]="webhookError() ? 'true' : null"
+                    aria-describedby="webhook-url-hint webhook-url-error"
+                  />
+                  <p id="webhook-url-hint" class="hint">Sorğular <code>X-Qonaqet-Signature</code> başlığı ilə imzalanır; imza secret-i əlavə edəndən sonra bir dəfə göstərilir.</p>
+                  <p id="webhook-url-error" class="field-error">{{ webhookError() }}</p>
+                </div>
+                <fieldset>
+                  <legend>Hadisələr</legend>
+                  <div class="events">
+                    @for (e of events; track e.type) {
+                      <label class="check">
+                        <input type="checkbox" [checked]="eventTypes().includes(e.type)" (change)="toggleEvent(e.type, $any($event.target).checked)" />
+                        <span>{{ e.label }} <span class="hint"><code>{{ e.type }}</code></span></span>
+                      </label>
+                    }
+                  </div>
+                </fieldset>
+                <div class="actions">
+                  <button qnButton variant="primary" type="submit" [loading]="store.saving()">Əlavə et</button>
+                </div>
+              </form>
+            }
+
+            @if (store.webhooks().length === 0) {
+              <p class="state">Hələ webhook yoxdur.</p>
+            } @else {
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">URL</th>
+                      <th scope="col">Hadisələr</th>
+                      <th scope="col">Əlavə olunub</th>
+                      <th scope="col"><span class="qn-visually-hidden">Əməliyyatlar</span></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (s of store.webhooks(); track s.id) {
+                      <tr>
+                        <th scope="row"><code>{{ s.url }}</code></th>
+                        <td>
+                          @for (type of s.eventTypes; track type) {
+                            <span class="chip">{{ eventLabel(type) }}</span>
+                          }
+                        </td>
+                        <td>{{ formatTime(s.createdAt) }}</td>
+                        <td>
+                          <div class="row-actions">
+                            <button qnButton variant="ghost" type="button" (click)="removeWebhook(s)" [attr.aria-label]="'Sil: ' + s.url">Sil</button>
+                          </div>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          }
+          @case ('deliveries') {
+            @switch (store.deliveries().state) {
+              @case ('error') {
+                <div class="state" role="alert">
+                  <p>{{ store.deliveries().error }}</p>
+                  <button qnButton type="button" (click)="store.loadDeliveries(store.deliveries().page)">Yenidən cəhd et</button>
+                </div>
+              }
+              @case ('ready') {
+                @if (store.deliveries().total === 0) {
+                  <p class="state">Hələ çatdırılma yoxdur. Webhook əlavə etdikdən sonra hadisələr burada görünəcək.</p>
+                } @else {
+                  <div class="table-wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th scope="col">Vaxt</th>
+                          <th scope="col">Hadisə</th>
+                          <th scope="col">Vəziyyət</th>
+                          <th scope="col" class="num">Cəhd</th>
+                          <th scope="col">Cavab</th>
+                          <th scope="col"><span class="qn-visually-hidden">Əməliyyatlar</span></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (d of store.deliveries().items; track d.deliveryId) {
+                          <tr>
+                            <td>{{ formatTime(d.updatedAt) }}</td>
+                            <td>{{ eventLabel(d.eventType) }}</td>
+                            <td>
+                              <span class="status" [class.failed]="d.status === 'Failed'">{{ statusLabel(d.status) }}</span>
+                              @if (d.status === 'Retrying') {
+                                <span class="hint">Növbəti: {{ formatTime(d.nextAttemptAt) }}</span>
+                              }
+                            </td>
+                            <td class="num">{{ d.attempt }}</td>
+                            <td>
+                              {{ d.responseCode ?? '—' }}
+                              @if (d.responseBodySnippet) {
+                                <span class="hint">{{ d.responseBodySnippet }}</span>
+                              }
+                            </td>
+                            <td>
+                              @if (canRedeliver(d)) {
+                                <div class="row-actions">
+                                  <button qnButton variant="secondary" type="button" (click)="store.redeliver(d)" [attr.aria-label]="'Yenidən göndər: ' + eventLabel(d.eventType)">Yenidən göndər</button>
+                                </div>
+                              }
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                  <qn-pager label="Çatdırılma səhifələri" [page]="store.deliveries().page" [pageSize]="pageSize" [total]="store.deliveries().total" (pageChange)="store.loadDeliveries($event)" />
+                }
+              }
+              @default {
+                <p class="state" role="status">Yüklənir…</p>
+              }
+            }
+          }
+          @case ('requests') {
+            <p class="hint">Partner API çağırışları: metod, marşrut və cavab statusu. Kodlar, token və sorğu məzmunu yazılmır.</p>
+            @switch (store.requests().state) {
+              @case ('error') {
+                <div class="state" role="alert">
+                  <p>{{ store.requests().error }}</p>
+                  <button qnButton type="button" (click)="store.loadRequests(store.requests().page)">Yenidən cəhd et</button>
+                </div>
+              }
+              @case ('ready') {
+                @if (store.requests().total === 0) {
+                  <p class="state">Hələ sorğu olmayıb.</p>
+                } @else {
+                  <div class="table-wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th scope="col">Vaxt</th>
+                          <th scope="col">Sorğu</th>
+                          <th scope="col" class="num">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (r of store.requests().items; track r.id) {
+                          <tr>
+                            <td>{{ formatTime(r.at) }}</td>
+                            <td><code>{{ r.method }} /{{ r.route }}</code></td>
+                            <td class="num"><span class="status" [class.failed]="r.status >= 400">{{ r.status }}</span></td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                  <qn-pager label="Sorğu səhifələri" [page]="store.requests().page" [pageSize]="pageSize" [total]="store.requests().total" (pageChange)="store.loadRequests($event)" />
+                }
+              }
+              @default {
+                <p class="state" role="status">Yüklənir…</p>
+              }
+            }
+          }
+        }
+      </div>
+    }
+  }
+  @default {
+    <p class="state" role="status">Yüklənir…</p>
+  }
+}

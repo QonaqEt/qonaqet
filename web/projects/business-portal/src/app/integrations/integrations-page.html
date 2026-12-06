@@ -1,0 +1,133 @@
+<div class="head">
+  <h1>İnteqrasiyalar</h1>
+  @if (!creating()) {
+    <button qnButton variant="primary" type="button" (click)="open()">Client yarat</button>
+  }
+</div>
+<p class="hint lead">
+  Kassa (POS) və digər sistemlər QONAQET kodlarını yoxlamaq, təhvil vermək və menyunu sinxronlaşdırmaq üçün Partner API-yə client ilə qoşulur.
+  Texniki bələdçi QONAQET saytının "Tərtibatçılar" bölməsindədir.
+</p>
+
+@if (store.revealed(); as secret) {
+  <qn-secret-reveal [value]="secret" (dismiss)="store.revealed.set(null)" />
+}
+
+<p class="notice" role="status" aria-live="polite">{{ store.notice() }}</p>
+@if (store.error() && store.state() === 'ready' && !creating()) {
+  <p class="error" role="alert">{{ store.error() }}</p>
+}
+
+@if (creating()) {
+  <form class="card form" (submit)="submit($event)" novalidate aria-labelledby="client-form-title">
+    <h2 id="client-form-title">Yeni client</h2>
+    <div class="field">
+      <label for="client-name">Ad</label>
+      <input
+        id="client-name"
+        maxlength="120"
+        [value]="form().name"
+        (input)="setName($any($event.target).value)"
+        (blur)="validateName()"
+        [attr.aria-invalid]="errors().name ? 'true' : null"
+        aria-describedby="client-name-hint client-name-error"
+      />
+      <p id="client-name-hint" class="hint">Sizin üçün: hansı sistem olduğunu tanıyasınız.</p>
+      <p id="client-name-error" class="field-error">{{ errors().name }}</p>
+    </div>
+
+    <fieldset aria-describedby="client-businesses-error">
+      <legend>Bizneslər</legend>
+      @for (business of ownedBusinesses(); track business.businessId) {
+        <label class="check">
+          <input type="checkbox" [checked]="form().businessIds.includes(business.businessId)" (change)="toggle('businessIds', business.businessId, $any($event.target).checked)" />
+          <span>{{ business.name }}</span>
+        </label>
+      }
+      <p id="client-businesses-error" class="field-error">{{ errors().businesses }}</p>
+    </fieldset>
+
+    <fieldset aria-describedby="client-scopes-error">
+      <legend>İcazələr</legend>
+      @for (s of scopes; track s.scope) {
+        <label class="check">
+          <input type="checkbox" [checked]="form().scopes.includes(s.scope)" (change)="toggle('scopes', s.scope, $any($event.target).checked)" />
+          <span>
+            <strong>{{ s.label }}</strong>
+            <span class="hint">{{ s.hint }} · <code>{{ s.scope }}</code></span>
+          </span>
+        </label>
+      }
+      <p id="client-scopes-error" class="field-error">{{ errors().scopes }}</p>
+    </fieldset>
+
+    <label class="check">
+      <input type="checkbox" [checked]="form().isSandbox" (change)="setSandbox($any($event.target).checked)" />
+      <span>
+        <strong>Sandbox (test) client-i</strong>
+        <span class="hint">Yalnız sandbox biznesləri və test kodları ilə işləyir; real pul hərəkət etmir.</span>
+      </span>
+    </label>
+
+    @if (store.error()) {
+      <p class="error" role="alert">{{ store.error() }}</p>
+    }
+    <div class="actions">
+      <button qnButton variant="ghost" type="button" (click)="creating.set(false)">İmtina</button>
+      <button qnButton variant="primary" type="submit" [loading]="store.saving()">Yarat</button>
+    </div>
+  </form>
+}
+
+@switch (store.state()) {
+  @case ('error') {
+    <div class="state" role="alert">
+      <p>{{ store.error() }}</p>
+      <button qnButton type="button" (click)="store.load()">Yenidən cəhd et</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (store.clients().length === 0) {
+      <p class="state">Hələ client yoxdur. POS sisteminiz QONAQET-ə qoşulmalıdırsa, client yaradın və məlumatları ona verin.</p>
+    } @else {
+      <ul class="clients" aria-label="Client-lər">
+        @for (client of store.clients(); track client.id) {
+          <li class="card client">
+            <div class="client-head">
+              <h2>
+                <a [routerLink]="[client.id]">{{ client.name }}</a>
+              </h2>
+              <span class="badge" [class.sandbox]="client.isSandbox">{{ client.isSandbox ? 'Sandbox' : 'Canlı' }}</span>
+            </div>
+            <dl>
+              <dt>client_id</dt>
+              <dd><code>{{ client.clientId }}</code></dd>
+              <dt>Bizneslər</dt>
+              <dd>{{ businessLabel(client) }}</dd>
+              <dt>İcazələr</dt>
+              <dd>
+                @for (scope of client.scopes; track scope) {
+                  <span class="chip">{{ scopeLabel(scope) }}</span>
+                }
+              </dd>
+              <dt>Son istifadə</dt>
+              <dd>{{ client.lastUsedAt ? formatTime(client.lastUsedAt) : 'Hələ istifadə olunmayıb' }}</dd>
+              @if (client.previousSecretExpiresAt) {
+                <dt>Köhnə secret</dt>
+                <dd>{{ formatTime(client.previousSecretExpiresAt) }} tarixinədək işləyir</dd>
+              }
+            </dl>
+            <div class="row-actions">
+              <a qnButton variant="secondary" [routerLink]="[client.id]">Webhook və jurnallar</a>
+              <button qnButton variant="secondary" type="button" (click)="rotate(client)" [attr.aria-label]="'Secret-i yenilə: ' + client.name">Secret-i yenilə</button>
+              <button qnButton variant="ghost" type="button" (click)="revoke(client)" [attr.aria-label]="'Ləğv et: ' + client.name">Ləğv et</button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  }
+  @default {
+    <p class="state" role="status">Yüklənir…</p>
+  }
+}
