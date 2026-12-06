@@ -30,8 +30,9 @@ public sealed record ListBusinessRedemptionsQuery(BusinessId BusinessId, DateOnl
 
 /// <param name="ByMe">Təhvili sorğunu edən aktorun özü edib.</param>
 /// <param name="IsReversal">Geri alma yazısıdır (dəyər mənfidir).</param>
+/// <param name="ReversesId">Geri alma yazısında: geri alınan təhvilin id-si (portal həmin sətirdə "Geri al" düyməsini göstərmir).</param>
 public sealed record BusinessRedemptionItemDto(
-    Guid Id, RedemptionSource Source, string Title, long ValueQepik, bool IsReversal, bool ByMe, DateTimeOffset At);
+    Guid Id, RedemptionSource Source, string Title, long ValueQepik, bool IsReversal, bool ByMe, DateTimeOffset At, Guid? ReversesId = null);
 
 /// <param name="Count">Təhvil sayı (geri alınanlar çıxılmış).</param>
 public sealed record RedemptionSourceTotalDto(RedemptionSource Source, int Count, long ValueQepik);
@@ -81,7 +82,8 @@ public sealed class ListBusinessRedemptionsHandler(
                 var gift = giftById[r.GiftId];
                 var source = gift?.Scope == GiftScope.Network ? RedemptionSource.NetworkVoucher : RedemptionSource.Gift;
                 return new BusinessRedemptionItemDto(
-                    r.Id.Value, source, GiftTitle(gift, r), r.ValueQepik, r.IsReversal, actor is { } a && r.StaffUserId == a, r.CreatedAt);
+                    r.Id.Value, source, GiftTitle(gift, r), r.ValueQepik, r.IsReversal, actor is { } a && r.StaffUserId == a, r.CreatedAt,
+                    r.ReversesRedemptionId?.Value);
             })
             .Concat(claimPage.Items.Select(c => new BusinessRedemptionItemDto(
                 c.Id.Value, SourceOf(c), c.Title, c.AmountQepik ?? 0, false, actor is { } a && c.RedeemedByStaffId == a, c.RedeemedAt!.Value)))

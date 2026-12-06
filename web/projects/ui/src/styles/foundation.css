@@ -1,0 +1,92 @@
+/*
+ * UI foundation (CLAUDE.md → "Angular UI guidelines" → Foundations): spacing, radius, elevation, motion və tipoqrafiya.
+ * Rəng və şriftlər yalnız design token-lərdən (`--qn-color-*`, `--qn-font-family-*`); burada literal rəng yoxdur.
+ * Portal və landing app-ları bunu design-tokens stilindən sonra qoşur (angular.json → styles).
+ */
+:root {
+  --qn-space-1: 0.25rem;
+  --qn-space-2: 0.5rem;
+  --qn-space-3: 0.75rem;
+  --qn-space-4: 1rem;
+  --qn-space-5: 1.5rem;
+  --qn-space-6: 2rem;
+  --qn-space-7: 3rem;
+  --qn-space-8: 4rem;
+
+  --qn-radius-sm: 6px;
+  --qn-radius-md: 12px;
+  --qn-radius-lg: 20px;
+  --qn-radius-pill: 999px;
+
+  /* Kölgələr mürəkkəb (plum) rəngindən aşağı şəffaflıqla. */
+  --qn-shadow-1: 0 1px 3px color-mix(in srgb, var(--qn-color-brand-plum) 12%, transparent);
+  --qn-shadow-2: 0 8px 24px color-mix(in srgb, var(--qn-color-brand-plum) 18%, transparent);
+
+  --qn-font-size-caption: 0.875rem;
+  --qn-font-size-body: 1rem;
+  --qn-font-size-lead: 1.125rem;
+  --qn-font-size-h3: 1.5rem;
+  --qn-font-size-h2: 2rem;
+  --qn-font-size-h1: 2.5rem;
+
+  --qn-motion-micro: 120ms;
+  --qn-motion-enter: 200ms;
+  --qn-motion-page: 320ms;
+  --qn-motion-ease-enter: cubic-bezier(0.2, 0, 0, 1);
+  --qn-motion-ease-leave: cubic-bezier(0.4, 0, 1, 1);
+
+  --qn-topbar-height: 56px;
+  --qn-sidenav-width: 240px;
+  --qn-content-max-width: 1280px;
+  --qn-form-max-width: 640px;
+  --qn-touch-target: 48px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --qn-motion-micro: 0ms;
+    --qn-motion-enter: 0ms;
+    --qn-motion-page: 0ms;
+  }
+}
+
+/* Şrift ailəsi, fon və mətn rəngi design-tokens stilindədir (fallback-larla); burada yalnız ölçü. */
+body {
+  font-size: var(--qn-font-size-body);
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+}
+
+:focus-visible {
+  outline: 2px solid var(--qn-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.qn-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Çap: yalnız `.qn-print-area` (məs. təhvil qəbzi) görünür. */
+@media print {
+  body:has(.qn-print-area) * {
+    visibility: hidden;
+  }
+  body:has(.qn-print-area) .qn-print-area,
+  body:has(.qn-print-area) .qn-print-area * {
+    visibility: visible;
+  }
+  .qn-print-area {
+    position: absolute;
+    inset: 0 auto auto 0;
+  }
+}

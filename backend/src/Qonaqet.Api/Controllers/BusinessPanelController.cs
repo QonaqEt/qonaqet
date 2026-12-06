@@ -59,6 +59,7 @@ public sealed class BusinessPanelController(ISender sender) : ControllerBase
 
     /// <summary>Bir Bakı günündəki təhvillər (default bu gün) və mənbəyə görə say/dəyər; sahib və işçi.</summary>
     [HttpGet("redemptions")]
+    [ProducesResponseType<BusinessRedemptionsDayDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Redemptions(Guid businessId, [FromQuery] DateOnly? date, CancellationToken cancellationToken) =>
         (await sender.Send(new ListBusinessRedemptionsQuery(BusinessId.From(businessId), date), cancellationToken)).ToActionResult();
 

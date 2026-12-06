@@ -2407,7 +2407,24 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessRedemptionsDayDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessRedemptionsDayDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessRedemptionsDayDto"
+                }
+              }
+            }
           }
         }
       }
@@ -2704,7 +2721,24 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/RedemptionPreviewDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RedemptionPreviewDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RedemptionPreviewDto"
+                }
+              }
+            }
           }
         }
       }
@@ -2748,7 +2782,74 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/RedemptionPreviewDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RedemptionPreviewDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RedemptionPreviewDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/business/{businessId}/redemptions/{redemptionId}/reverse": {
+      "post": {
+        "tags": [
+          "BusinessRedeem"
+        ],
+        "operationId": "BusinessRedeem_Reverse",
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "redemptionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReversedRedemption"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReversedRedemption"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReversedRedemption"
+                }
+              }
+            }
           }
         }
       }
@@ -4826,6 +4927,103 @@
         "type": "string",
         "format": "uuid"
       },
+      "BusinessRedemptionItemDto": {
+        "required": [
+          "id",
+          "source",
+          "title",
+          "valueQepik",
+          "isReversal",
+          "byMe",
+          "at"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "source": {
+            "$ref": "#/components/schemas/RedemptionSource"
+          },
+          "title": {
+            "type": "string"
+          },
+          "valueQepik": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "isReversal": {
+            "type": "boolean"
+          },
+          "byMe": {
+            "type": "boolean"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reversesId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "BusinessRedemptionsDayDto": {
+        "required": [
+          "date",
+          "count",
+          "valueQepik",
+          "totals",
+          "items",
+          "truncated"
+        ],
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "count": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "valueQepik": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "totals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RedemptionSourceTotalDto"
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BusinessRedemptionItemDto"
+            }
+          },
+          "truncated": {
+            "type": "boolean"
+          }
+        }
+      },
       "BusinessStatus": {
         "enum": [
           "Pending",
@@ -5709,6 +5907,81 @@
           "Voucher"
         ]
       },
+      "GiftRedeemableItemDto": {
+        "required": [
+          "catalogItemId",
+          "title",
+          "unitPriceQepik",
+          "remainingQty"
+        ],
+        "type": "object",
+        "properties": {
+          "catalogItemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "unitPriceQepik": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "remainingQty": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "GiftRedemptionDetailsDto": {
+        "required": [
+          "kind",
+          "scope",
+          "items",
+          "remainingQepik",
+          "redeemedNowQepik"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/GiftKind"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/GiftScope"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GiftRedeemableItemDto"
+            }
+          },
+          "remainingQepik": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "redeemedNowQepik": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
+      },
       "GiftScope": {
         "enum": [
           "Business",
@@ -6026,6 +6299,123 @@
           }
         }
       },
+      "RedemptionKind": {
+        "enum": [
+          "Claim",
+          "Gift"
+        ]
+      },
+      "RedemptionPreviewDto": {
+        "required": [
+          "kind",
+          "id",
+          "title",
+          "status",
+          "amountQepik",
+          "label",
+          "expiresAt",
+          "canRedeem",
+          "redeemedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/RedemptionKind"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "amountQepik": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "label": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "canRedeem": {
+            "type": "boolean"
+          },
+          "redeemedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "gift": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GiftRedemptionDetailsDto"
+              }
+            ]
+          },
+          "redemptionId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "RedemptionSource": {
+        "enum": [
+          "Gift",
+          "NetworkVoucher",
+          "Pool",
+          "Remote",
+          "BusinessDaily",
+          "Suspended"
+        ]
+      },
+      "RedemptionSourceTotalDto": {
+        "required": [
+          "source",
+          "count",
+          "valueQepik"
+        ],
+        "type": "object",
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/RedemptionSource"
+          },
+          "count": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "valueQepik": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
+      },
       "RefreshSessionCommand": {
         "required": [
           "refreshToken"
@@ -6138,6 +6528,27 @@
           "Business",
           "User"
         ]
+      },
+      "ReversedRedemption": {
+        "required": [
+          "redemptionId",
+          "reversalId",
+          "redemption"
+        ],
+        "type": "object",
+        "properties": {
+          "redemptionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reversalId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "redemption": {
+            "$ref": "#/components/schemas/RedemptionPreviewDto"
+          }
+        }
       },
       "Role": {
         "enum": [

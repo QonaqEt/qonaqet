@@ -1,6 +1,9 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Qonaqet.Application.Features.Social.Commands.RedeemCode;
+using Qonaqet.Application.Features.Social.Commands.ReverseRedemption;
+using Qonaqet.Application.Features.Social.Common;
 using Qonaqet.Application.Features.Social.Queries.PreviewCode;
 using Qonaqet.Domain.Businesses;
 using Qonaqet.Domain.Catalog;
@@ -20,6 +23,7 @@ namespace Qonaqet.Api.Controllers;
 public sealed class BusinessRedeemController(ISender sender) : ControllerBase
 {
     [HttpPost("preview")]
+    [ProducesResponseType<RedemptionPreviewDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Preview(Guid businessId, CodeRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -27,12 +31,22 @@ public sealed class BusinessRedeemController(ISender sender) : ControllerBase
     }
 
     [HttpPost]
+    [ProducesResponseType<RedemptionPreviewDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Redeem(Guid businessId, CodeRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
         return (await sender.Send(new RedeemCodeCommand(BusinessId.From(businessId), request.Code, Lines(request), request.AmountQepik), cancellationToken))
             .ToActionResult();
     }
+
+    /// <summary>
+    /// Öz təhvilini 15 dəqiqə ərzində geri alır (kassada səhv): başqasının təhvili "tapılmadı" sayılır; ledger və xal yazıları
+    /// əks yazılarla düzəlir, qalıq geri qayıdır.
+    /// </summary>
+    [HttpPost("~/api/v1/business/{businessId:guid}/redemptions/{redemptionId:guid}/reverse")]
+    [ProducesResponseType<ReversedRedemption>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Reverse(Guid businessId, Guid redemptionId, CancellationToken cancellationToken) =>
+        (await sender.Send(new ReverseRedemptionCommand(BusinessId.From(businessId), redemptionId), cancellationToken)).ToActionResult();
 
     private static List<GiftLine>? Lines(CodeRequest request) =>
         request.Lines?.Select(l => new GiftLine(CatalogItemId.From(l.CatalogItemId), l.Qty)).ToList();

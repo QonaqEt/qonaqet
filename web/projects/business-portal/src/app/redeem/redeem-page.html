@@ -1,0 +1,205 @@
+<section class="redeem" aria-labelledby="redeem-title">
+  <h1 id="redeem-title">Kod yoxla / Təhvil ver</h1>
+
+  @switch (context.state()) {
+    @case ('error') {
+      <div class="state" role="alert">
+        <p>{{ context.error() }}</p>
+        <button qnButton type="button" (click)="context.load()">Yenidən cəhd et</button>
+      </div>
+    }
+    @case ('ready') {
+      @if (!context.selected()) {
+        <p class="state">Hesabınıza bağlı aktiv biznes yoxdur. Sahibdən sizi işçi kimi əlavə etməsini istəyin.</p>
+      }
+    }
+    @default {
+      <p class="state" role="status">Yüklənir…</p>
+    }
+  }
+
+  @if (context.selected(); as business) {
+    <form class="code-form" (submit)="submitCode($event, codeInput.value)" novalidate>
+      <label for="redeem-code">Kod</label>
+      <div class="code-row">
+        <input
+          #codeInput
+          id="redeem-code"
+          name="code"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          aria-describedby="redeem-code-hint"
+          [attr.aria-invalid]="store.error() ? 'true' : null"
+        />
+        <button
+          qnButton
+          size="large"
+          type="submit"
+          [variant]="store.phase() === 'enter' || store.phase() === 'checking' ? 'primary' : 'secondary'"
+          [loading]="store.phase() === 'checking'"
+        >
+          Yoxla
+        </button>
+      </div>
+      <p id="redeem-code-hint" class="hint">USB skanerlə oxudun, kamera ilə skan edin və ya qısa kodu yazıb Enter basın.</p>
+      <qn-code-scanner (detected)="onScanned($event)" />
+    </form>
+
+    <div aria-live="assertive">
+      @if (store.error(); as error) {
+        <p class="error" role="alert">{{ error }}</p>
+      }
+    </div>
+
+    @if (store.preview(); as preview) {
+      <section class="card preview" aria-labelledby="preview-title" aria-live="polite">
+        <h2 id="preview-title">{{ preview.title }}</h2>
+        <dl class="facts">
+          <div><dt>Növ</dt><dd>{{ preview.label }}</dd></div>
+          <div><dt>Status</dt><dd>{{ statusLabel(preview.status) }}</dd></div>
+          @if (gift(); as g) {
+            @if (g.kind === 'Voucher') {
+              <div><dt>Qalıq</dt><dd class="big">{{ formatQepik(g.remainingQepik) }}</dd></div>
+            }
+          } @else if (preview.amountQepik !== null && preview.amountQepik !== undefined) {
+            <div><dt>Dəyər</dt><dd class="big">{{ formatQepik(preview.amountQepik) }}</dd></div>
+          }
+          <div><dt>Etibarlıdır</dt><dd>{{ formatBakuDateTime(preview.expiresAt) }}-dək</dd></div>
+        </dl>
+
+        @if (!preview.canRedeem) {
+          <p class="error" role="alert" data-focus tabindex="-1">
+            Bu kod təhvil verilə bilməz: {{ statusLabel(preview.status) }}.
+          </p>
+          <button qnButton variant="primary" size="large" type="button" (click)="newCode()">Yeni kod</button>
+        } @else {
+          @if (isItemsGift()) {
+            <fieldset class="lines">
+              <legend>Təhvil veriləcək məhsullar</legend>
+              @for (item of gift()!.items; track item.catalogItemId) {
+                <div class="line">
+                  <label [for]="'qty-' + item.catalogItemId">{{ item.title }}</label>
+                  <span class="hint" [id]="'qty-hint-' + item.catalogItemId">Qalıb: {{ item.remainingQty }}</span>
+                  <input
+                    type="number"
+                    inputmode="numeric"
+                    min="0"
+                    [max]="item.remainingQty"
+                    [id]="'qty-' + item.catalogItemId"
+                    [attr.aria-describedby]="'qty-hint-' + item.catalogItemId"
+                    [value]="quantities()[item.catalogItemId] ?? 0"
+                    (input)="setQty(item, $any($event.target).value)"
+                  />
+                </div>
+              }
+            </fieldset>
+          } @else if (isVoucher()) {
+            <div class="field">
+              <label for="redeem-amount">Məbləğ (AZN)</label>
+              <input
+                id="redeem-amount"
+                inputmode="decimal"
+                autocomplete="off"
+                aria-describedby="redeem-amount-hint redeem-selection-error"
+                [value]="amountText()"
+                (input)="amountText.set($any($event.target).value)"
+                (keydown.enter)="$event.preventDefault(); redeem()"
+              />
+              <p id="redeem-amount-hint" class="hint">Qismən təhvil mümkündür. Qalıq: {{ formatQepik(gift()!.remainingQepik) }}</p>
+            </div>
+          }
+
+          <p id="redeem-selection-error" class="error" aria-live="polite">{{ selectionError() }}</p>
+
+          <div class="actions">
+            <button qnButton variant="ghost" type="button" (click)="newCode()">Ləğv et</button>
+            <button qnButton variant="primary" size="large" type="button" [loading]="store.phase() === 'redeeming'" data-focus (click)="redeem()">
+              Təhvil ver
+              @if (selectedValue(); as value) {
+                · {{ formatQepik(value) }}
+              }
+            </button>
+          </div>
+        }
+      </section>
+    }
+
+    @if (store.receipt(); as receipt) {
+      <section class="card receipt qn-print-area" aria-labelledby="receipt-title" role="status">
+        <h2 id="receipt-title">Təhvil verildi ✓</h2>
+        <dl class="facts">
+          <div><dt>Biznes</dt><dd>{{ business.name }}</dd></div>
+          <div><dt>Nə</dt><dd>{{ receipt.title }}</dd></div>
+          @if (receipt.gift?.redeemedNowQepik ?? receipt.amountQepik; as value) {
+            <div><dt>Dəyər</dt><dd class="big">{{ formatQepik(value) }}</dd></div>
+          }
+          @if (receipt.gift; as g) {
+            @if (g.kind === 'Voucher') {
+              <div><dt>Qalıq</dt><dd>{{ formatQepik(g.remainingQepik) }}</dd></div>
+            }
+          }
+          <div><dt>Vaxt</dt><dd>{{ formatBakuDateTime(receipt.redeemedAt ?? now()) }}</dd></div>
+          <div><dt>Qəbz №</dt><dd class="mono">{{ receipt.redemptionId ?? receipt.id }}</dd></div>
+        </dl>
+        <div class="actions no-print">
+          <button qnButton type="button" (click)="print()">Çap et</button>
+          <button qnButton variant="primary" size="large" type="button" (click)="newCode()">Yeni kod</button>
+        </div>
+      </section>
+    }
+
+    <section class="recent" aria-labelledby="recent-title">
+      <h2 id="recent-title">Bugünkü təhvillər</h2>
+      <p class="notice" role="status" aria-live="polite">{{ store.notice() }}</p>
+      @switch (store.recentState()) {
+        @case ('loading') {
+          <p class="state" role="status">Yüklənir…</p>
+        }
+        @case ('error') {
+          <div class="state" role="alert">
+            <p>Təhvilləri yükləmək olmadı.</p>
+            <button qnButton type="button" (click)="store.loadRecent()">Yenidən cəhd et</button>
+          </div>
+        }
+        @default {
+          @if (store.recent(); as day) {
+            @if (day.items.length === 0) {
+              <p class="state">Bu gün hələ təhvil yoxdur.</p>
+            } @else {
+              <p class="summary">{{ day.count }} təhvil · {{ formatQepik(day.valueQepik) }}</p>
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Vaxt</th>
+                    <th scope="col">Nə</th>
+                    <th scope="col">Mənbə</th>
+                    <th scope="col" class="num">Dəyər</th>
+                    <th scope="col"><span class="qn-visually-hidden">Əməliyyat</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (item of day.items; track item.id) {
+                    <tr [class.reversal]="item.isReversal">
+                      <td class="time">{{ formatBakuTime(item.at) }}</td>
+                      <td>{{ item.isReversal ? 'Geri alma: ' : '' }}{{ item.title }}</td>
+                      <td>{{ sourceLabel(item) }}</td>
+                      <td class="num">{{ formatQepik(item.valueQepik) }}</td>
+                      <td>
+                        @if (canReverse(item)) {
+                          <button qnButton variant="secondary" type="button" [loading]="store.reversing() === item.id" (click)="reverse(item)">
+                            Geri al
+                          </button>
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            }
+          }
+        }
+      }
+    </section>
+  }
+</section>

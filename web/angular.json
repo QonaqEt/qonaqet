@@ -27,6 +27,8 @@
             ],
             "styles": [
               "projects/design-tokens/src/styles.css",
+              "projects/ui/src/styles/foundation.css",
+              "@angular/cdk/overlay-prebuilt.css",
               "projects/business-portal/src/styles.css"
             ]
           },
@@ -94,6 +96,7 @@
             ],
             "styles": [
               "projects/design-tokens/src/styles.css",
+              "projects/ui/src/styles/foundation.css",
               "projects/admin/src/styles.css"
             ]
           },
@@ -158,6 +161,7 @@
             ],
             "styles": [
               "projects/design-tokens/src/styles.css",
+              "projects/ui/src/styles/foundation.css",
               "projects/landing/src/styles.css"
             ]
           },
