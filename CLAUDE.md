@@ -208,7 +208,7 @@ README.md
 | State | Angular signals + small injectable stores (own pattern); RxJS only where streams are natural |
 | HTTP client | **Own generator script** (`tools/openapi-gen`, Node + TypeScript, no deps) → typed interfaces + `HttpClient` services from the OpenAPI JSON |
 | Animations (landing) | **Native first**: CSS scroll-driven animations, View Transitions API, Web Animations API, `@angular/animations`; `lottie-web` (Airbnb) for illustration animations; must respect `prefers-reduced-motion` |
-| UI components | **Angular CDK** + `projects/ui` (own), styled with design tokens. Final rules come from the UI colleague. |
+| UI components | **Angular CDK** + `projects/ui` (own), styled with design tokens (see "Angular UI guidelines"). |
 | Charts | `echarts` (Apache) used directly through a thin own wrapper component |
 | QR scanning (counter) | Native **`BarcodeDetector`** + `getUserMedia` (Chrome/Edge, the supported browsers for the counter) + USB keyboard-wedge scanners + manual input |
 | i18n | `@angular/localize` (built-in) |
@@ -332,13 +332,56 @@ Technical requirements:
 
 ## Angular UI guidelines
 
-> **PENDING — provided by the UI colleague.** When they arrive, they are written into this section verbatim (component library, layout grid, component rules, accessibility, motion rules, naming).
->
-> Until then:
-> - Scaffold apps, routing, auth, the API client, design tokens and page skeletons only.
-> - Do **not** pick or install a component library.
-> - Do **not** build final screens for the portals.
-> - Epics `E17`, `E18` and `E19` stay at "skeleton" level until this section is filled in.
+> Written by the repo owner's decision (ADR 0010) instead of a separate UI colleague. A designer may refine them later by PR; until then they are binding for `business-portal`, `admin` and `landing`.
+
+### Component library
+- **No third-party component library.** Components are our own, in `projects/ui` (`@qonaqet/ui`), built on the **Angular CDK** (`@angular/cdk`: a11y/focus trap, overlay, dialog, listbox/menu, table, clipboard, layout/breakpoints) and styled only with design tokens.
+- Selector prefix `qn-`, class names without a suffix (`Button`, `TextField`, `DataTable`), one component per file, standalone, `ChangeDetectionStrategy.OnPush`, signal `input()`/`output()`/`model()`.
+- A component moves into `projects/ui` as soon as two screens need it. Screen-specific components live next to the screen.
+- Charts: `echarts` (tree-shaken `echarts/core` imports) only through `qn-chart` in `projects/ui`.
+
+### Foundations
+- Colors and fonts: only `var(--qn-…)` from `/design-tokens` (semantic first: `--qn-color-surface-*`, `--qn-color-text-*`, `--qn-color-status-*`, `--qn-color-border-*`, `--qn-color-focus-ring`). The lint forbids hex/rgb()/font literals.
+- Spacing, radius, elevation and motion are CSS variables defined once in `projects/ui/src/styles/foundation.css`:
+  - spacing scale (4 px base): `--qn-space-1` 4 · `-2` 8 · `-3` 12 · `-4` 16 · `-5` 24 · `-6` 32 · `-7` 48 · `-8` 64
+  - radius: `--qn-radius-sm` 6 px (inputs, chips) · `-md` 12 px (buttons, cards) · `-lg` 20 px (dialogs, hero cards) · `-pill`
+  - elevation: `--qn-shadow-1` (cards), `--qn-shadow-2` (menus, dialogs); shadows use the ink color with low alpha
+  - type scale (rem, root 16 px): 0.875 caption · 1 body · 1.125 lead · 1.5 h3 · 2 h2 · 2.5 h1; display headlines use `--qn-font-family-display`, everything else `--qn-font-family-ui`; line-height 1.5 for text, 1.2 for headings; numbers in tables use `font-variant-numeric: tabular-nums`
+- Icons: inline SVG components in `projects/ui/icons` (24 px grid, `currentColor` stroke). No icon fonts.
+
+### Layout grid
+- Breakpoints: `sm` < 600 px, `md` 600–1023 px, `lg` 1024–1439 px, `xl` ≥ 1440 px.
+- **Portals** (`business-portal`, `admin`): app shell = top bar (56 px) + side navigation (240 px on `lg+`, collapsible drawer below `lg`) + content. Content max width 1280 px, padding `--qn-space-5` (`--qn-space-4` on `sm`). Pages use a 12-column CSS grid with `--qn-space-5` gaps; forms are one column, max 640 px.
+- **Counter screens** (redeem, askıda entry) are single-purpose and full-width: one primary action per view, touch targets ≥ 48 px, the code input is always visible and focused, results readable from 1 m (≥ 1.5 rem).
+- **Landing**: 12-column grid, container 1200 px, sections separated by `--qn-space-8`; mobile-first.
+
+### Component rules
+- Buttons: `primary` (nar background, cream text, ≥ 18.66 px bold or 24 px because cream-on-nar is AA-large only), `secondary` (raised surface, ink text, strong border), `ghost`, `danger` (status-danger). One primary button per view. Loading state disables the button and keeps its width.
+- Forms: visible `<label>` for every field (no placeholder-only labels), hint below the field, error text in `--qn-color-status-danger` linked with `aria-describedby`, validation on blur and on submit. Money is entered and shown in AZN, sent as qəpik (`@qonaqet/util`); dates are shown in Asia/Baku.
+- Tables: `qn-data-table` (CDK table) with sticky header, server paging (`page`/`pageSize`, max 50), empty state, loading skeleton and error state with retry. Every list that can contain deleted records has an "include deleted" toggle and a restore action, never a permanent delete.
+- Feedback: inline errors for forms; `qn-toast` (polite live region) for completed actions; `qn-dialog` (CDK dialog) only to confirm destructive or money-moving actions, with the action named on the button ("Geri al", not "OK"). API errors are mapped from ProblemDetails `code` to Azerbaijani text in one place per app.
+- Every data view has four states: loading, empty, error, content.
+- Privacy is a UI rule too: business screens never show recipient or sender identity; sensitive category names appear as "Qonaq".
+
+### Accessibility
+- WCAG 2.2 AA: text contrast ≥ 4.5:1 (token pairs are checked by `design-tokens/contrast.mjs`), UI component contrast ≥ 3:1, target size ≥ 24 px (48 px on counter screens).
+- Full keyboard use; visible focus ring (`outline: 2px solid var(--qn-color-focus-ring); outline-offset: 2px`) on `:focus-visible`; logical tab order; dialogs trap and restore focus (CDK).
+- Semantic HTML first (`button`, `a`, `nav`, `main`, `table`, headings in order, one `h1` per page); ARIA only where HTML has no equivalent. Status changes are announced (`aria-live`).
+- `lang="az"`; all text in Azerbaijani through `@angular/localize`-ready templates; no text in images.
+- Camera scanning always has a manual-entry alternative.
+
+### Motion
+- Durations: 120 ms (micro, hover/press), 200 ms (enter/leave, menus), 320 ms (page/section). Easing: `cubic-bezier(0.2, 0, 0, 1)` for enter, `cubic-bezier(0.4, 0, 1, 1)` for leave. Exposed as `--qn-motion-*` variables.
+- Animate only `transform` and `opacity`; no layout shift.
+- `prefers-reduced-motion: reduce` turns every non-essential animation off (the foundation stylesheet sets durations to 0).
+- Portals use motion only for feedback (state change, success). Playful motion (chain of kindness, podium, confetti) belongs to the landing page and gift moments.
+
+### Naming and structure
+- Files: `kebab-case.ts` with the class name in PascalCase without `Component` suffix (Angular 20+ style): `redeem-page.ts` → `RedeemPage`. Specs next to the file (`*.spec.ts`).
+- Feature folders per section: `src/app/<section>/` with `<section>.routes.ts`, pages (`*-page.ts`), a store (`*.store.ts`: an injectable class with signals, calling the generated `@qonaqet/api-client` services) and local components.
+- Pages are lazy-loaded; guards come from `@qonaqet/auth`; the selected business (chains) comes from one `BusinessContext` store.
+- No `any`; no direct `HttpClient` in components (stores call generated API services).
+- Tests: every store and page has unit tests (Vitest); every section has at least one Playwright flow with a mocked API.
 
 ## Payments
 
@@ -1137,9 +1180,9 @@ Two developers work on the project, each with their own Claude Code session. **O
 | E14 | Mobile foundation | mobile | Project setup, flavors, architecture skeleton, tokens theme, own ApiClient, own plugins (`secure_store`, `code_scanner`, `share_sheet`), auth, routing, push, deep links, QR painter |
 | E15 | Mobile user features | mobile | Home, discover/map, business page, Hədiyyə et flow + payment + share, Hədiyyələrim, social Ismarla + claims, verification wizard, Reytinq, Plus, profile |
 | E16 | Mobile business mode | mobile | Scan/preview/redeem, manual code, today list, askıda entry, quick stats |
-| E17 | Business portal (web) | web-business | Skeleton + auth (now), then — **after the UI guidelines** — redeem screen, dashboard, catalog, offers, sales, ledger/payouts, staff/settings, integrations, brand section |
-| E18 | Admin & corporate portal (web) | web-admin | Skeleton + auth (now), then — **after the UI guidelines** — all admin modules, corporate portal |
-| E19 | Landing website (web) | web-landing | SSR skeleton + tokens (now), then — **after the UI guidelines** — hero + animations, counters, sections, gift page, reytinq, campaigns, developers, forms, Lighthouse ≥ 90 |
+| E17 | Business portal (web) | web-business | Skeleton + auth, then redeem screen, dashboard, catalog, offers, sales, ledger/payouts, staff/settings, integrations, brand section |
+| E18 | Admin & corporate portal (web) | web-admin | Skeleton + auth, then all admin modules, corporate portal |
+| E19 | Landing website (web) | web-landing | SSR skeleton + tokens, then hero + animations, counters, sections, gift page, reytinq, campaigns, developers, forms, Lighthouse ≥ 90 |
 | E20 | Production readiness | infra | Security review (OWASP ASVS L2 checklist), load test (k6) on the redeem + payment paths, backups + restore drills (Mongo, Postgres, RustFS), RustFS version re-evaluation, monitoring/alerts, staging/prod deploy, privacy policy + terms pages |
 
 Epic dependencies live in the `depends:` front matter of `docs/epics/Exx.md` (e.g. E14–E16 can run in parallel with E09–E13 once E02 is done). Change them only by PR.
@@ -1156,7 +1199,7 @@ Epic dependencies live in the `depends:` front matter of `docs/epics/Exx.md` (e.
   - Domain has no external dependencies
   - no `MediatR`, no `AutoMapper`, no package outside `docs/dependencies/allowlist.json` (see "Dependency policy")
 - Cross-store effects go only through outbox events. Consumers are idempotent (inbox / unique `source_event_id`).
-- Angular: follow "Angular UI guidelines". Never install a UI library or invent final screens before that section is filled in.
+- Angular: follow "Angular UI guidelines". No third-party UI component library; build on the Angular CDK and `projects/ui`.
 - Colors and fonts come only from `/design-tokens`. Never hard-code hex values in components.
 - Work only through tasks in `docs/epics`: every PR names its task (`Task: Exx-Tnn`), and every task belongs to an epic.
 - Never branch on a category code or name. All behavior comes from the category document.

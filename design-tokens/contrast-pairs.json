@@ -6,6 +6,18 @@
     { "fg": "color.text.onSaffron", "bg": "color.brand.saffron", "level": "AA" },
     { "fg": "color.text.onPlum",    "bg": "color.brand.plum",    "level": "AA" },
     { "fg": "color.text.default",   "bg": "color.brand.mint",    "level": "AA" },
-    { "fg": "color.text.onNar",     "bg": "color.brand.nar",     "level": "AA-large" }
+    { "fg": "color.text.onNar",     "bg": "color.brand.nar",     "level": "AA-large" },
+    { "fg": "color.text.default",   "bg": "color.surface.raised", "level": "AA" },
+    { "fg": "color.text.muted",     "bg": "color.surface.default", "level": "AA" },
+    { "fg": "color.text.muted",     "bg": "color.surface.raised", "level": "AA" },
+    { "fg": "color.status.danger",  "bg": "color.surface.default", "level": "AA" },
+    { "fg": "color.status.danger",  "bg": "color.surface.raised", "level": "AA" },
+    { "fg": "color.status.success", "bg": "color.surface.default", "level": "AA" },
+    { "fg": "color.status.success", "bg": "color.surface.raised", "level": "AA" },
+    { "fg": "color.status.warning", "bg": "color.surface.default", "level": "AA" },
+    { "fg": "color.status.warning", "bg": "color.surface.raised", "level": "AA" },
+    { "fg": "color.border.strong",  "bg": "color.surface.raised", "level": "AA-large" },
+    { "fg": "color.border.strong",  "bg": "color.surface.default", "level": "AA-large" },
+    { "fg": "color.focus.ring",     "bg": "color.surface.default", "level": "AA-large" }
   ]
 }
