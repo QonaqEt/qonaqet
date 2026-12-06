@@ -1,0 +1,16 @@
+fieldset {
+  display: grid;
+  gap: var(--qn-space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+legend {
+  margin-bottom: var(--qn-space-2);
+  padding: 0;
+  font-weight: 700;
+}
+.section-title {
+  margin-top: var(--qn-space-3);
+  margin-bottom: 0;
+}

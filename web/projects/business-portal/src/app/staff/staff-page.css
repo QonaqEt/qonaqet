@@ -1,0 +1,22 @@
+.invite {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--qn-space-3);
+}
+.invite .field-error,
+.invite .hint {
+  grid-column: 1 / -1;
+}
+.role {
+  display: inline-block;
+  padding: 0 var(--qn-space-2);
+  border-radius: var(--qn-radius-pill);
+  background: var(--qn-color-surface-soft);
+  font-size: var(--qn-font-size-caption);
+}
+@media (max-width: 599px) {
+  .invite {
+    grid-template-columns: 1fr;
+  }
+}

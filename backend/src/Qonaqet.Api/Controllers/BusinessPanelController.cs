@@ -1,5 +1,8 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Qonaqet.Application.Features.Ledger.Common;
+using Qonaqet.Application.Features.Businesses.Common;
+using Qonaqet.Application.Common;
 using Qonaqet.Application.Features.Catalog.Common;
 using Qonaqet.Application.Features.Businesses.Commands.AddStaff;
 using Qonaqet.Application.Features.Businesses.Commands.ChangeBusinessSettings;
@@ -30,10 +33,12 @@ namespace Qonaqet.Api.Controllers;
 public sealed class BusinessPanelController(ISender sender) : ControllerBase
 {
     [HttpGet]
+    [ProducesResponseType<BusinessDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get(Guid businessId, CancellationToken cancellationToken) =>
         (await sender.Send(new GetMyBusinessQuery(BusinessId.From(businessId)), cancellationToken)).ToActionResult();
 
     [HttpPatch("settings")]
+    [ProducesResponseType<BusinessDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> ChangeSettings(Guid businessId, SettingsRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -44,10 +49,12 @@ public sealed class BusinessPanelController(ISender sender) : ControllerBase
     }
 
     [HttpGet("staff")]
+    [ProducesResponseType<IReadOnlyList<StaffMemberDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> ListStaff(Guid businessId, CancellationToken cancellationToken) =>
         (await sender.Send(new ListStaffQuery(BusinessId.From(businessId)), cancellationToken)).ToActionResult();
 
     [HttpPost("staff")]
+    [ProducesResponseType<StaffMemberDto>(StatusCodes.Status201Created)]
     public async Task<IActionResult> AddStaff(Guid businessId, AddStaffRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -56,6 +63,7 @@ public sealed class BusinessPanelController(ISender sender) : ControllerBase
     }
 
     [HttpDelete("staff/{userId:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> RemoveStaff(Guid businessId, Guid userId, [FromQuery] string? reason, CancellationToken cancellationToken) =>
         (await sender.Send(new RemoveStaffCommand(BusinessId.From(businessId), userId, reason), cancellationToken)).ToActionResult();
 
@@ -82,11 +90,13 @@ public sealed class BusinessPanelController(ISender sender) : ControllerBase
 
     /// <summary>Balans (ledger-dən) və yazılar; yalnız sahib.</summary>
     [HttpGet("ledger")]
+    [ProducesResponseType<BusinessLedgerDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Ledger(Guid businessId, [FromQuery] int? page, [FromQuery] int? pageSize, CancellationToken cancellationToken) =>
         (await sender.Send(new GetBusinessLedgerQuery(BusinessId.From(businessId), page, pageSize), cancellationToken)).ToActionResult();
 
     /// <summary>Biznesə edilmiş bank köçürmələri; yalnız sahib.</summary>
     [HttpGet("payouts")]
+    [ProducesResponseType<PagedResult<PayoutDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Payouts(Guid businessId, [FromQuery] int? page, [FromQuery] int? pageSize, CancellationToken cancellationToken) =>
         (await sender.Send(new ListBusinessPayoutsQuery(BusinessId.From(businessId), page, pageSize), cancellationToken)).ToActionResult();
 

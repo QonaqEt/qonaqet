@@ -1,0 +1,92 @@
+<div class="head">
+  <h1>Balans və ödənişlər</h1>
+</div>
+
+<div class="stats">
+  <qn-stat label="Cari balans" [value]="balance()" hint="Təhvil gəlirləri − komissiya − ödənişlər. Bir neçə saniyə gecikə bilər." />
+</div>
+
+<section aria-labelledby="ledger-title">
+  <h2 id="ledger-title">Hesab yazıları</h2>
+  @switch (store.ledger().state) {
+    @case ('error') {
+      <div class="state" role="alert">
+        <p>{{ store.ledger().error }}</p>
+        <button qnButton type="button" (click)="store.loadLedger(store.ledger().page)">Yenidən cəhd et</button>
+      </div>
+    }
+    @case ('ready') {
+      @if (store.ledger().total === 0) {
+        <p class="state">Hələ yazı yoxdur. Onlayn ödənilmiş hədiyyə, hovuz və ya uzaqdan ısmarlama təhvil verildikdə burada görünəcək.</p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+          <thead>
+            <tr>
+              <th scope="col">Tarix</th>
+              <th scope="col">Növ</th>
+              <th scope="col" class="num">Məbləğ</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (entry of store.ledger().items; track entry.id) {
+              <tr>
+                <td>{{ formatTime(entry.createdAt) }}</td>
+                <td>{{ typeLabel(entry.type) }}</td>
+                <td class="num" [class.negative]="entry.amountQepik < 0">{{ signed(entry.amountQepik) }}</td>
+              </tr>
+            }
+          </tbody>
+          </table>
+        </div>
+        <qn-pager label="Hesab yazıları səhifələri" [page]="store.ledger().page" [pageSize]="pageSize" [total]="store.ledger().total" (pageChange)="store.loadLedger($event)" />
+      }
+    }
+    @default {
+      <p class="state" role="status">Yüklənir…</p>
+    }
+  }
+</section>
+
+<section aria-labelledby="payouts-title">
+  <h2 id="payouts-title">Ödənişlər</h2>
+  <p class="hint">Ödənişlər IBAN-ınıza bank köçürməsi ilə edilir və QONAQET admini tərəfindən qeyd olunur.</p>
+  @switch (store.payouts().state) {
+    @case ('error') {
+      <div class="state" role="alert">
+        <p>{{ store.payouts().error }}</p>
+        <button qnButton type="button" (click)="store.loadPayouts(store.payouts().page)">Yenidən cəhd et</button>
+      </div>
+    }
+    @case ('ready') {
+      @if (store.payouts().total === 0) {
+        <p class="state">Hələ ödəniş olmayıb.</p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+          <thead>
+            <tr>
+              <th scope="col">Tarix</th>
+              <th scope="col">Bank arayışı</th>
+              <th scope="col" class="num">Məbləğ</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (payout of store.payouts().items; track payout.id) {
+              <tr>
+                <td>{{ formatTime(payout.createdAt) }}</td>
+                <td>{{ payout.bankReference }}</td>
+                <td class="num">{{ formatQepik(payout.amountQepik) }}</td>
+              </tr>
+            }
+          </tbody>
+          </table>
+        </div>
+        <qn-pager label="Ödəniş səhifələri" [page]="store.payouts().page" [pageSize]="pageSize" [total]="store.payouts().total" (pageChange)="store.loadPayouts($event)" />
+      }
+    }
+    @default {
+      <p class="state" role="status">Yüklənir…</p>
+    }
+  }
+</section>

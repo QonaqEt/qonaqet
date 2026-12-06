@@ -1,0 +1,12 @@
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--qn-space-4);
+}
+section {
+  display: grid;
+  gap: var(--qn-space-3);
+}
+.negative {
+  color: var(--qn-color-text-muted);
+}

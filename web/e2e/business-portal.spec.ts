@@ -261,3 +261,77 @@ test('işçi askıya məhsul əlavə edir; sahib kataloqa məhsul əlavə edir',
   expect(catalogBody).toMatchObject({ title: 'Paxlava', priceQepik: 450, group: 'Şirniyyat', isGiftable: true });
   expect(errors).toEqual([]);
 });
+
+test('sahib balansı və ödənişləri görür, işçi dəvət edib çıxarır, parametrləri dəyişir', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const owner = { userId: 'u1', email: 'sahib@mail.az', firstName: 'Leyla', lastName: null, role: 'Owner', addedAt: '2026-11-01T08:00:00Z' };
+  const members: unknown[] = [owner];
+  let settingsBody: unknown;
+  let removed = false;
+  const business = {
+    id: 'b1', name: 'Çayxana', slug: 'cayxana', type: 'Cafe', address: 'Bakı', latitude: 40.4, longitude: 49.8, phone: '+994', email: 'b@mail.az',
+    workingHours: [], acceptsPool: false, acceptsNetworkVouchers: false, voucherMinQepik: 500, voucherMaxQepik: 10000, status: 'Active',
+    ownerUserId: 'u1', createdAt: '2026-11-01T08:00:00Z', isDeleted: false, isSandbox: false,
+  };
+  await mockApi(page, {
+    'GET /api/v1/me': () => ({ status: 200, json: { ...staff, roles: ['BusinessOwner'] } }),
+    'GET /api/v1/business/mine': () => ({
+      status: 200,
+      json: { businesses: [{ businessId: 'b1', name: 'Çayxana', slug: 'cayxana', type: 'Cafe', status: 'Active', role: 'Owner' }], applications: [] },
+    }),
+    'GET /api/v1/business/b1/ledger': () => ({
+      status: 200,
+      json: {
+        balanceQepik: 4300,
+        total: 2,
+        items: [
+          { id: 'e1', type: 'RedemptionCredit', amountQepik: 10000, refType: 'GiftRedemption', refId: 'r1', createdAt: '2026-12-05T10:00:00Z' },
+          { id: 'e2', type: 'Payout', amountQepik: -5000, refType: 'Payout', refId: 'p1', createdAt: '2026-12-05T12:00:00Z' },
+        ],
+      },
+    }),
+    'GET /api/v1/business/b1/payouts': () => ({
+      status: 200,
+      json: { items: [{ id: 'p1', businessId: 'b1', amountQepik: 5000, bankReference: 'TRX-778', createdAt: '2026-12-05T12:00:00Z' }], total: 1 },
+    }),
+    'GET /api/v1/business/b1/staff': () => ({ status: 200, json: members }),
+    'POST /api/v1/business/b1/staff': (body) => {
+      const created = { userId: 'u2', email: (body as { email: string }).email, firstName: 'Kamran', lastName: null, role: 'Staff', addedAt: new Date().toISOString() };
+      members.push(created);
+      return { status: 201, json: created };
+    },
+    'DELETE /api/v1/business/b1/staff/u2': () => {
+      removed = true;
+      return { status: 204 };
+    },
+    'GET /api/v1/business/b1': () => ({ status: 200, json: business }),
+    'PATCH /api/v1/business/b1/settings': (body) => {
+      settingsBody = body;
+      return { status: 200, json: { ...business, ...(body as object) } };
+    },
+  });
+  await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [KEY, JSON.stringify(tokens('a1'))] as const);
+
+  await page.goto('/ledger');
+  await expect(page.getByText('43,00 ₼')).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'Ödəniş (bank köçürməsi)' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'TRX-778' })).toBeVisible();
+
+  await page.goto('/staff');
+  await page.getByLabel('Email').fill('kamran@mail.az');
+  await page.getByRole('button', { name: 'Dəvət et' }).click();
+  await expect(page.getByText('Əlavə olundu: kamran@mail.az')).toBeVisible();
+  await page.getByRole('button', { name: 'Çıxar: kamran@mail.az' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Çıxar' }).click();
+  await expect(page.getByText('Çıxarıldı: kamran@mail.az')).toBeVisible();
+  expect(removed).toBe(true);
+
+  await page.goto('/settings');
+  await page.getByLabel('Şəbəkə vauçerləri').check();
+  await page.getByLabel('Maksimum (AZN)').fill('200');
+  await page.getByRole('button', { name: 'Yadda saxla' }).click();
+  await expect(page.getByText('Parametrlər yadda saxlandı.')).toBeVisible();
+  expect(settingsBody).toEqual({ acceptsPool: false, acceptsNetworkVouchers: true, voucherMinQepik: 500, voucherMaxQepik: 20000 });
+  expect(errors).toEqual([]);
+});
