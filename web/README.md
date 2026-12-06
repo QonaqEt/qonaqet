@@ -43,6 +43,14 @@ cd backend && QONAQET_OPENAPI_UPDATE=1 dotnet test --project tests/Qonaqet.Integ
 
 Snapshot yenilənəndə veb kodu dəyişən tiplərə uyğun gəlmirsə, veb build-i tip xətası ilə qırılır.
 
+## Giriş və rollar (E17-T03)
+
+`@qonaqet/auth`: `OtpLogin` (email → 6 rəqəmli kod → yeni istifadəçidə ad), `AuthService` (signals: sessiya, istifadəçi, rollar),
+`authInterceptor` (Bearer token; bitməyə 30 s qalanda və ya 401-də refresh rotasiyası, eyni anda gələn sorğular tək refresh-i
+paylaşır; refresh uğursuzdursa sessiya bağlanır və `/login?returnUrl=…`-a qaytarılır), `roleGuard(...roles)`, `guestGuard`.
+`business-portal`-da bölmələr və onları görən rollar `src/app/navigation.ts`-dədir; səhifələr hələ skeletdir.
+Dev-də `ng serve business-portal` `/api`-ni `http://localhost:5080`-ə ötürür (`proxy.conf.json`).
+
 Lokal Chromium başqa versiyadırsa: `PW_CHROMIUM_PATH=/yol/chromium npx playwright test`.
 
 ## Qaydalar

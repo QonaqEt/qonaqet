@@ -49,6 +49,21 @@ public static class WebHostExtensions
                 return Task.CompletedTask;
             });
 
+            // Güclü tipli ID-lər (UserId, BusinessId, …) teldə GUID sətridir (StronglyTypedIdJsonConverter).
+            o.AddSchemaTransformer((schema, context, _) =>
+            {
+                var type = Nullable.GetUnderlyingType(context.JsonTypeInfo.Type) ?? context.JsonTypeInfo.Type;
+                if (StronglyTypedId.IsStronglyTypedId(type))
+                {
+                    schema.Type = Microsoft.OpenApi.JsonSchemaType.String;
+                    schema.Format = "uuid";
+                    schema.Properties?.Clear();
+                    schema.Required?.Clear();
+                }
+
+                return Task.CompletedTask;
+            });
+
             // Sabit operationId (`Controller_Action`): veb client generatoru metod adlarını buradan alır (E17-T02).
             o.AddOperationTransformer((operation, context, _) =>
             {

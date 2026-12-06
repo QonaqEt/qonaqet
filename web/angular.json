@@ -64,7 +64,10 @@
               "buildTarget": "business-portal:build:development"
             }
           },
-          "defaultConfiguration": "development"
+          "defaultConfiguration": "development",
+          "options": {
+            "proxyConfig": "projects/business-portal/proxy.conf.json"
+          }
         },
         "test": {
           "builder": "@angular/build:unit-test"

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Qonaqet.Application.Features.Businesses.Queries.ListMyBusinesses;
 using Qonaqet.Infrastructure.Web;
@@ -11,6 +12,7 @@ namespace Qonaqet.Api.Controllers;
 public sealed class MyBusinessesController(ISender sender) : ControllerBase
 {
     [HttpGet]
+    [ProducesResponseType<MyBusinessesDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> List(CancellationToken cancellationToken) =>
         (await sender.Send(new ListMyBusinessesQuery(), cancellationToken)).ToActionResult();
 }
