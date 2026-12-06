@@ -28,6 +28,21 @@ npx ng build business-portal
 npx playwright test     # e2e smoke: üç app-ın build-i üzərində (tools/e2e/static-server.mjs)
 ```
 
+## API client (E17-T02)
+
+`projects/api-client/openapi/app-v1.json` backend-in "QONAQET API v1" sənədinin snapshot-ıdır. Öz generatorumuz
+(`tools/openapi-gen`, Node + TypeScript, asılılıqsız) ondan `projects/api-client/src/generated/`-i yaradır:
+tipli interfeyslər (`models.ts`) və tag başına `HttpClient` servisləri (`AuthApi`, `BusinessPanelApi`, …).
+Generated kod git-də deyil; `npm run generate:api` (lint/test/build/start-dan əvvəl avtomatik) və CI onu yenidən yaradır.
+
+API dəyişəndə backend testi `AppOpenApiSnapshotTests` qırılır; snapshot-ı yeniləmək üçün:
+
+```bash
+cd backend && QONAQET_OPENAPI_UPDATE=1 dotnet test --project tests/Qonaqet.IntegrationTests -- --filter-class "*AppOpenApiSnapshotTests"
+```
+
+Snapshot yenilənəndə veb kodu dəyişən tiplərə uyğun gəlmirsə, veb build-i tip xətası ilə qırılır.
+
 Lokal Chromium başqa versiyadırsa: `PW_CHROMIUM_PATH=/yol/chromium npx playwright test`.
 
 ## Qaydalar

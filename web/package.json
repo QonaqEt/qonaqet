@@ -5,9 +5,14 @@
   "description": "QONAQET veb workspace-i (Angular CLI multi-project, Nx yoxdur): landing, business-portal, admin + paylaşılan layihələr",
   "scripts": {
     "ng": "ng",
+    "generate:api": "node tools/openapi-gen/src/cli.ts --input projects/api-client/openapi/app-v1.json --output projects/api-client/src/generated",
+    "prestart": "npm run generate:api",
     "start": "ng serve business-portal",
+    "prebuild": "npm run generate:api",
     "build": "ng build",
-    "lint": "node tools/lint/lint.mjs && node --test \"tools/**/*.test.mjs\"",
+    "prelint": "npm run generate:api",
+    "lint": "node tools/lint/lint.mjs && tsc -p tools/openapi-gen && tsc -p projects/api-client/tsconfig.lib.json && node --test \"tools/**/*.test.mjs\" \"tools/**/*.test.ts\"",
+    "pretest": "npm run generate:api",
     "test": "ng test",
     "e2e": "playwright test"
   },

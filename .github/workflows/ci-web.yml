@@ -95,6 +95,12 @@ jobs:
         if: steps.ws.outputs.present == 'true'
         run: npm ci --no-audit --no-fund
 
+      - name: API client (öz OpenAPI generatorumuz)
+        if: steps.ws.outputs.present == 'true'
+        # projects/api-client/openapi/app-v1.json → src/generated (git-də deyil, E17-T02).
+        # Snapshot dəyişibsə və istifadə olunan tip uyğun gəlmirsə, sonrakı build/test addımları tip xətası ilə qırılır.
+        run: npm run generate:api
+
       - name: Lint
         if: steps.ws.outputs.present == 'true'
         run: npm run lint --if-present
