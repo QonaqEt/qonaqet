@@ -44,6 +44,16 @@ public interface IGiftRepository : IRepository<Gift, GiftId>
 
     /// <summary>Alıcının (hesabına bağlı) çatdırılmış hədiyyələri, ən yenilər əvvəl.</summary>
     Task<IReadOnlyList<Gift>> ListReceivedAsync(Guid recipientUserId, int limit, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Biznesdə satılmış hədiyyələr (ödənilmiş: <c>AwaitingPayment</c> və <c>Cancelled</c> xaric), <c>[from, to]</c> yaradılma aralığında,
+    /// ən çox <paramref name="limit"/>; yalnız vaxt və dəyər (hesabat üçün projeksiya).
+    /// </summary>
+    Task<IReadOnlyList<GiftSale>> ListSalesAtBusinessAsync(
+        BusinessId businessId, DateTimeOffset from, DateTimeOffset to, int limit, CancellationToken cancellationToken);
+
+    /// <summary>Hədiyyələrin əhatəsi (biznes / şəbəkə), id-yə görə.</summary>
+    Task<IReadOnlyDictionary<GiftId, GiftScope>> ScopesAsync(IReadOnlyCollection<GiftId> giftIds, CancellationToken cancellationToken);
 }
 
 /// <summary><c>giftRedemptions</c> (append-only).</summary>
@@ -61,4 +71,14 @@ public interface IGiftRedemptionRepository
     /// <summary>Biznesdəki təhvillər (tərs yazılar daxil) <c>[from, to]</c> aralığında, ən yenilər əvvəl, ən çox <paramref name="limit"/>; və ümumi say.</summary>
     Task<(IReadOnlyList<GiftRedemption> Items, long Total)> ListAtBusinessAsync(
         BusinessId businessId, DateTimeOffset from, DateTimeOffset to, int limit, CancellationToken cancellationToken);
+
+    /// <summary>Biznesdəki təhvillərin (tərs yazılar daxil) vaxtı, hədiyyəsi və dəyəri <c>[from, to]</c> aralığında, ən çox <paramref name="limit"/>.</summary>
+    Task<IReadOnlyList<GiftRedemptionValue>> ListValuesAtBusinessAsync(
+        BusinessId businessId, DateTimeOffset from, DateTimeOffset to, int limit, CancellationToken cancellationToken);
 }
+
+/// <summary>Satılmış hədiyyə: yaradılma vaxtı və məbləği.</summary>
+public sealed record GiftSale(DateTimeOffset At, long AmountQepik);
+
+/// <summary>Hədiyyə təhvili: vaxt, hədiyyə, dəyər (tərs yazıda mənfi).</summary>
+public sealed record GiftRedemptionValue(DateTimeOffset At, GiftId GiftId, long ValueQepik, bool IsReversal);

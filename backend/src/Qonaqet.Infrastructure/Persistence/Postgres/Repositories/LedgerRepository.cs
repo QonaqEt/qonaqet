@@ -32,6 +32,19 @@ public sealed class LedgerRepository(QonaqetDbContext context) : ILedgerReposito
         return new PagedResult<LedgerEntry>(items, total);
     }
 
+    public async Task<IReadOnlyList<LedgerAmount>> ListAmountsAsync(
+        LedgerAccount account, DateTimeOffset from, DateTimeOffset to, IReadOnlyCollection<LedgerEntryType> types, int limit, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(types);
+        var typeList = types.ToList();
+        return await context.Set<LedgerEntry>().AsNoTracking()
+            .Where(e => e.AccountType == account.Type && e.AccountId == account.Id && typeList.Contains(e.Type) && e.CreatedAt >= from && e.CreatedAt < to)
+            .OrderByDescending(e => e.CreatedAt)
+            .Take(limit)
+            .Select(e => new LedgerAmount(e.CreatedAt, e.Type, e.Amount))
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+    }
+
     public async Task LockAccountAsync(LedgerAccount account, CancellationToken cancellationToken)
     {
         if (context.Database.CurrentTransaction is null)

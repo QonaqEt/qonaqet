@@ -9,17 +9,6 @@ using Qonaqet.SharedKernel.Messaging;
 
 namespace Qonaqet.Application.Features.Businesses.Queries.ListBusinessRedemptions;
 
-/// <summary>Təhvilin mənbəyi (biznes hesabatlarındakı bölgü).</summary>
-public enum RedemptionSource
-{
-    Gift,
-    NetworkVoucher,
-    Pool,
-    Remote,
-    BusinessDaily,
-    Suspended,
-}
-
 /// <summary>
 /// <c>GET business/{businessId}/redemptions?date=YYYY-MM-DD</c> (E16-T04): bir Bakı iş günündəki təhvillər (default bu gün) — hədiyyə
 /// təhvilləri (geri alma yazıları mənfi dəyərlə) və təhvil olunmuş claim-lər, ən yenilər əvvəl, üstəgəl mənbəyə görə say və dəyər.
@@ -33,9 +22,6 @@ public sealed record ListBusinessRedemptionsQuery(BusinessId BusinessId, DateOnl
 /// <param name="ReversesId">Geri alma yazısında: geri alınan təhvilin id-si (portal həmin sətirdə "Geri al" düyməsini göstərmir).</param>
 public sealed record BusinessRedemptionItemDto(
     Guid Id, RedemptionSource Source, string Title, long ValueQepik, bool IsReversal, bool ByMe, DateTimeOffset At, Guid? ReversesId = null);
-
-/// <param name="Count">Təhvil sayı (geri alınanlar çıxılmış).</param>
-public sealed record RedemptionSourceTotalDto(RedemptionSource Source, int Count, long ValueQepik);
 
 /// <param name="Truncated">Gün <see cref="ListBusinessRedemptionsHandler.MaxItems"/>-dən çox təhvil saxlayır; siyahı və cəmlər kəsilib.</param>
 public sealed record BusinessRedemptionsDayDto(
@@ -80,13 +66,13 @@ public sealed class ListBusinessRedemptionsHandler(
             .Select(r =>
             {
                 var gift = giftById[r.GiftId];
-                var source = gift?.Scope == GiftScope.Network ? RedemptionSource.NetworkVoucher : RedemptionSource.Gift;
+                var source = RedemptionSources.Of(gift?.Scope);
                 return new BusinessRedemptionItemDto(
                     r.Id.Value, source, GiftTitle(gift, r), r.ValueQepik, r.IsReversal, actor is { } a && r.StaffUserId == a, r.CreatedAt,
                     r.ReversesRedemptionId?.Value);
             })
             .Concat(claimPage.Items.Select(c => new BusinessRedemptionItemDto(
-                c.Id.Value, SourceOf(c), c.Title, c.AmountQepik ?? 0, false, actor is { } a && c.RedeemedByStaffId == a, c.RedeemedAt!.Value)))
+                c.Id.Value, RedemptionSources.Of(c), c.Title, c.AmountQepik ?? 0, false, actor is { } a && c.RedeemedByStaffId == a, c.RedeemedAt!.Value)))
             .OrderByDescending(i => i.At)
             .ToList();
 
@@ -100,15 +86,6 @@ public sealed class ListBusinessRedemptionsHandler(
     }
 
     private static int Count(IEnumerable<BusinessRedemptionItemDto> items) => items.Sum(i => i.IsReversal ? -1 : 1);
-
-    private static RedemptionSource SourceOf(Claim claim) => claim.Source == ClaimSource.Pool
-        ? RedemptionSource.Pool
-        : claim.OfferType switch
-        {
-            OfferType.Suspended => RedemptionSource.Suspended,
-            OfferType.Remote => RedemptionSource.Remote,
-            _ => RedemptionSource.BusinessDaily,
-        };
 
     /// <summary>Məhsul təhvilində sətirlərin adları (hədiyyənin snapshot-ından), vauçerdə növü — mesaj və şəxs yoxdur.</summary>
     private static string GiftTitle(Gift? gift, GiftRedemption redemption)

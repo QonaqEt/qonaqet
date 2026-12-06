@@ -19,6 +19,10 @@ public interface ILedgerRepository
     /// <summary>Hesabın yazıları, yenidən köhnəyə.</summary>
     Task<PagedResult<LedgerEntry>> ListAsync(LedgerAccount account, PageRequest page, CancellationToken cancellationToken);
 
+    /// <summary>Hesabın verilmiş tipli yazıları <c>[from, to)</c> aralığında (yalnız vaxt, tip, məbləğ), ən çox <paramref name="limit"/>.</summary>
+    Task<IReadOnlyList<LedgerAmount>> ListAmountsAsync(
+        LedgerAccount account, DateTimeOffset from, DateTimeOffset to, IReadOnlyCollection<LedgerEntryType> types, int limit, CancellationToken cancellationToken);
+
     /// <summary>
     /// Hesab üzrə tranzaksiya kilidi (<c>pg_advisory_xact_lock</c>): balansı yoxlayıb çıxış yazan əmrlər (payout) ardıcıllaşır, ona görə iki eyni anda
     /// payout balansı aşa bilmir. Yalnız açıq Postgres tranzaksiyasında; commit/rollback ilə buraxılır.
@@ -38,3 +42,6 @@ public interface ILedgerRepository
     /// <summary>Açıq tranzaksiya yoxdursa (job) dəyişiklikləri yazır.</summary>
     Task SaveChangesAsync(CancellationToken cancellationToken);
 }
+
+/// <summary>Ledger yazısının hesabat projeksiyası.</summary>
+public sealed record LedgerAmount(DateTimeOffset At, LedgerEntryType Type, long Amount);

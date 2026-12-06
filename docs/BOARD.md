@@ -31,7 +31,9 @@ Mənbə: `docs/epics/Exx.md`. Dəyişmək üçün: `scripts/epic.py claim|releas
 
 ## Hazırda işlənən task-lar
 
-Yoxdur.
+| Task | Ad | Epic sahibi |
+|---|---|---|
+| E17-T05 | Dashboard və hesabatlar | @Tapdiq49 |
 
 ## E00 — Repo, GitHub automation & dev environment
 
@@ -310,7 +312,7 @@ Yoxdur.
 | ✅ | E17-T02 | Öz OpenAPI generatorumuz (tools/openapi-gen) | web-business | p0 | L |
 | ✅ | E17-T03 | business-portal skeleti və auth | web-business | p0 | M |
 | ✅ | E17-T04 | Kod yoxla / Təhvil ver ekranı | web-business | p0 | L |
-| ⬜ | E17-T05 | Dashboard və hesabatlar | web-business | p1 | L |
+| 🔄 | E17-T05 | Dashboard və hesabatlar | web-business | p1 | L |
 | ⬜ | E17-T06 | Kataloq, təkliflər və askıda girişi | web-business | p1 | L |
 | ⬜ | E17-T07 | Ledger, payout-lar və staff/parametrlər | web-business | p1 | M |
 | ⬜ | E17-T08 | İnteqrasiyalar bölməsi | web-business | p1 | L |
