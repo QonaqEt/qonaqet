@@ -31,4 +31,8 @@ public static class AuthErrors
 
     public static readonly Error RefreshTokenReused =
         Error.Unauthorized("refresh_token_reused", "Sessiya təhlükəsizlik səbəbilə bağlandı. Yenidən daxil olun.");
+
+    public static readonly Error UserNotDeleted = Error.Conflict("user_not_deleted", "Hesab silinməyib: bərpa lazım deyil.");
+
+    public static readonly Error EmailTaken = Error.Conflict("email_taken", "Bu email ilə artıq başqa aktiv hesab var: köhnə hesab bərpa oluna bilməz.");
 }

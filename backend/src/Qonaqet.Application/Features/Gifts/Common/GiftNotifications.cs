@@ -25,21 +25,7 @@ public sealed class GiftNotifications(
     public async Task DeliveredAsync(Gift gift, string? token, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(gift);
-        if (gift.RecipientEmail is { } email && token is not null)
-        {
-            var model = new Dictionary<string, string?>
-            {
-                ["recipientName"] = gift.RecipientName,
-                ["senderName"] = gift.SenderDisplayName,
-                ["message"] = gift.Message ?? "🎁",
-                ["contents"] = Contents(gift),
-                ["where"] = await WhereAsync(gift, cancellationToken).ConfigureAwait(false),
-                ["link"] = urls.GiftLink(token).ToString(),
-                ["expiresAt"] = BakuDate(gift.ExpiresAt),
-                ["themeToken"] = ThemeToken(gift.Theme),
-            };
-            await emails.EnqueueAsync(templates.Render(DeliveredTemplate, model).To(email), DeliveredTemplate, cancellationToken).ConfigureAwait(false);
-        }
+        await DeliveryEmailAsync(gift, token, cancellationToken).ConfigureAwait(false);
 
         if (gift.RecipientUserId is { } recipient)
         {
@@ -54,6 +40,30 @@ public sealed class GiftNotifications(
                 UserId.From(sender), NotificationType.GiftStatus,
                 new PushMessage("Hədiyyəniz çatdırıldı", $"{gift.RecipientName} üçün hədiyyəniz çatdırıldı.", Data(gift)), cancellationToken).ConfigureAwait(false);
         }
+    }
+
+    /// <summary>Alıcıya temalı çatdırılma emaili (link ilə). Email və ya açıq token yoxdursa heç nə göndərilmir (<c>false</c>).</summary>
+    public async Task<bool> DeliveryEmailAsync(Gift gift, string? token, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(gift);
+        if (gift.RecipientEmail is not { } email || token is null)
+        {
+            return false;
+        }
+
+        var model = new Dictionary<string, string?>
+        {
+            ["recipientName"] = gift.RecipientName,
+            ["senderName"] = gift.SenderDisplayName,
+            ["message"] = gift.Message ?? "🎁",
+            ["contents"] = Contents(gift),
+            ["where"] = await WhereAsync(gift, cancellationToken).ConfigureAwait(false),
+            ["link"] = urls.GiftLink(token).ToString(),
+            ["expiresAt"] = BakuDate(gift.ExpiresAt),
+            ["themeToken"] = ThemeToken(gift.Theme),
+        };
+        await emails.EnqueueAsync(templates.Render(DeliveredTemplate, model).To(email), DeliveredTemplate, cancellationToken).ConfigureAwait(false);
+        return true;
     }
 
     /// <summary>İlk açılış: göndərənə (anonim olsa da) "Hədiyyənizə baxıldı 🎉".</summary>

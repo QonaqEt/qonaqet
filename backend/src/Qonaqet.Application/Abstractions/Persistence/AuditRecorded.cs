@@ -57,6 +57,13 @@ public static class UserAuditActions
     public const string Unblock = "Unblock";
 }
 
+/// <summary>Admin hədiyyə dəstəyi (E18-T03).</summary>
+public static class GiftAuditActions
+{
+    public const string ResendEmail = "GiftResendEmail";
+    public const string AdminRefund = "GiftAdminRefund";
+}
+
 /// <summary>Biznes üzrə audit əməliyyatları.</summary>
 public static class BusinessAuditActions
 {

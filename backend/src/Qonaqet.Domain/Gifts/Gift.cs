@@ -766,11 +766,44 @@ public sealed class Gift : AggregateRoot<GiftId>
         }
     }
 
+    /// <summary>Admin refundu mümkündürmü: hədiyyə aktivdir, istifadə olunmamış qalıq var və pul kartla və ya partnyor balansından gəlib.</summary>
+    public bool CanRefundByAdmin => IsActive && RemainingQepik > 0 && PaidAt is not null && (PaymentId is not null || PartnerClientId is not null);
+
+    /// <summary>
+    /// Admin refundu (dəstək halı): aktiv hədiyyənin istifadə olunmamış qalığı ödəyiciyə qaytarılır, hədiyyə dərhal <c>Refunded</c> olur
+    /// (artıq təhvil verilmir). Kart ödənişində refund tələb olunur (<see cref="RefundDueQepik"/>), partnyor hədiyyəsində qalıq partnyor
+    /// balansına qayıdır. Təhvil olunmuş hissə dəyişmir.
+    /// </summary>
+    public void RefundByAdmin(DateTimeOffset at, Guid by)
+    {
+        if (!CanRefundByAdmin)
+        {
+            throw new InvalidOperationException($"Hədiyyə {Status} vəziyyətindədir və ya refund olunacaq qalıq yoxdur.");
+        }
+
+        var amount = RemainingQepik;
+        Status = GiftStatus.Refunded;
+        CancelledAt = Guard.Utc(at);
+        RefundReason = GiftRefundReason.AdminRefund;
+        TrimSealedToken();
+        Touch(at, Guard.NotEmpty(by));
+        if (PaymentId is { } paymentId)
+        {
+            RefundDueQepik = amount;
+            Raise(new GiftRefundRequested(Id, paymentId, amount, GiftRefundReason.AdminRefund, at));
+        }
+        else if (PartnerClientId is { } partner)
+        {
+            Raise(new PartnerGiftCredited(Id, partner, amount, GiftRefundReason.AdminRefund, at));
+        }
+    }
+
     /// <summary>Refund uğurla tamamlandı. Müddəti bitmiş hədiyyə <c>Refunded</c> olur; ləğv olunmuş <c>Cancelled</c> qalır. Təkrar çağırış <c>false</c>.</summary>
     public bool MarkRefunded(long amountQepik, DateTimeOffset at)
     {
         Guard.Positive(amountQepik);
-        if (Status is not (GiftStatus.Expired or GiftStatus.Cancelled) || RefundDueQepik <= 0)
+        var adminRefund = Status == GiftStatus.Refunded && RefundReason == GiftRefundReason.AdminRefund;
+        if (!(Status is GiftStatus.Expired or GiftStatus.Cancelled || adminRefund) || RefundDueQepik <= 0)
         {
             return false;
         }
@@ -830,6 +863,9 @@ public enum GiftRefundReason
 {
     Cancelled,
     Expired,
+
+    /// <summary>Admin dəstək refundu (E18-T03).</summary>
+    AdminRefund,
 }
 
 /// <summary>Hədiyyə çatdırıldı (webhook-lar, E13).</summary>

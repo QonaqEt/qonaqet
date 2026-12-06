@@ -7,6 +7,9 @@ import { PORTAL_ROLES, SECTIONS } from './navigation';
 const SECTION_ROUTES: Partial<Record<string, () => Promise<Routes>>> = {
   categories: () => import('./categories/categories.routes').then((m) => m.CATEGORIES_ROUTES),
   verifications: () => import('./verifications/verifications.routes').then((m) => m.VERIFICATIONS_ROUTES),
+  businesses: () => import('./businesses/businesses.routes').then((m) => m.BUSINESSES_ROUTES),
+  users: () => import('./users/users.routes').then((m) => m.USERS_ROUTES),
+  gifts: () => import('./gifts/gifts.routes').then((m) => m.GIFTS_ROUTES),
 };
 
 /** Girişdən sonra rola uyğun ilk bölmə (guard kimi: istifadəçi yükləndikdən sonra işləyir). */

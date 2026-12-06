@@ -1,0 +1,69 @@
+<div class="head">
+  <h1>Hədiyyələr</h1>
+</div>
+
+<form class="search" role="search" (submit)="search($event)">
+  <div class="field">
+    <label for="gift-query">Hədiyyə ID-si və ya email</label>
+    <input id="gift-query" type="search" autocomplete="off" [value]="store.query()" (input)="store.query.set($any($event.target).value)"
+      aria-describedby="gift-query-hint" />
+    <p id="gift-query-hint" class="hint">Email alıcının və ya göndərənin ola bilər. Boş axtarış son hədiyyələri göstərir.</p>
+  </div>
+  <button qnButton variant="secondary" type="submit">Axtar</button>
+  <label class="check toggle">
+    <input id="gift-deleted" type="checkbox" [checked]="store.includeDeleted()" (change)="setIncludeDeleted($any($event.target).checked)" />
+    Silinmişləri göstər
+  </label>
+</form>
+
+@let list = store.list;
+@switch (list.state()) {
+  @case ('error') {
+    <div class="state" role="alert">
+      <p>{{ list.error() }}</p>
+      <button qnButton type="button" (click)="list.load()">Yenidən cəhd et</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (!list.items().length) {
+      <p class="state">Hədiyyə tapılmadı.</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Yaradılıb</th>
+              <th scope="col">Göndərən</th>
+              <th scope="col">Alıcı</th>
+              <th scope="col">Biznes</th>
+              <th scope="col" class="num">Məbləğ / qalıq</th>
+              <th scope="col">Status</th>
+              <th scope="col"><span class="qn-visually-hidden">Əməliyyatlar</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (gift of list.items(); track gift.id) {
+              <tr [class.deleted]="gift.isDeleted">
+                <td>{{ format(gift.createdAt) }}</td>
+                <td>{{ gift.senderEmail ?? gift.senderName }}</td>
+                <th scope="row">{{ gift.recipientName }}{{ gift.recipientEmail ? ' · ' + gift.recipientEmail : '' }}</th>
+                <td>{{ gift.scope === 'Network' ? 'Şəbəkə vauçeri' : (gift.businessName ?? '—') }}</td>
+                <td class="num">{{ money(gift.amountQepik) }} / {{ money(gift.remainingQepik) }}</td>
+                <td><span class="badge" [class.off]="!live.includes(gift.status)">{{ statusLabels[gift.status] }}</span></td>
+                <td>
+                  <div class="row-actions">
+                    <a qnButton variant="secondary" [routerLink]="[gift.id]" [attr.aria-label]="'Bax: ' + gift.recipientName + ' hədiyyəsi'">Bax</a>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <qn-pager [page]="list.page()" [pageSize]="list.pageSize" [total]="list.total()" (pageChange)="list.load($event)" />
+    }
+  }
+  @default {
+    <p class="state" role="status">Yüklənir…</p>
+  }
+}

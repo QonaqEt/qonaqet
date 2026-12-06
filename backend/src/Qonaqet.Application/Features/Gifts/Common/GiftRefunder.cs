@@ -56,7 +56,12 @@ public sealed class GiftRefunder(IGiftRepository gifts, IPaymentRepository payme
 
     /// <summary>Provayderə gedən səbəb: şəxsi məlumatsız, hədiyyə və səbəb üzrə unikal.</summary>
     public static string Reason(GiftId giftId, GiftRefundReason reason) =>
-        $"QONAQET hədiyyə {(reason == GiftRefundReason.Cancelled ? "ləğvi" : "müddəti bitdi")} · {giftId.Value:N}";
+        $"QONAQET hədiyyə {reason switch
+        {
+            GiftRefundReason.Cancelled => "ləğvi",
+            GiftRefundReason.AdminRefund => "admin refundu",
+            _ => "müddəti bitdi",
+        }} · {giftId.Value:N}";
 
     private async Task<bool> MarkAsync(GiftId giftId, long amount, CancellationToken cancellationToken)
     {

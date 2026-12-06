@@ -1,0 +1,122 @@
+<div class="head">
+  <h1>Bizneslər</h1>
+</div>
+
+<div class="filters" role="group" aria-label="Filtrlər">
+  <div class="field">
+    <label for="business-status">Status</label>
+    <select id="business-status" [value]="store.status()" (change)="setStatus($any($event.target).value)">
+      <option value="" [selected]="store.status() === ''">Hamısı</option>
+      @for (status of statuses; track status) {
+        <option [value]="status" [selected]="store.status() === status">{{ statusLabels[status] }}</option>
+      }
+    </select>
+  </div>
+  <label class="check toggle">
+    <input id="business-deleted" type="checkbox" [checked]="store.includeDeleted()" (change)="setIncludeDeleted($any($event.target).checked)" />
+    Silinmişləri göstər
+  </label>
+</div>
+
+<p class="notice" role="status" aria-live="polite">{{ store.notice() }}</p>
+@if (store.actionError()) {
+  <p class="error" role="alert">{{ store.actionError() }}</p>
+}
+
+@let list = store.list;
+@switch (list.state()) {
+  @case ('error') {
+    <div class="state" role="alert">
+      <p>{{ list.error() }}</p>
+      <button qnButton type="button" (click)="list.load()">Yenidən cəhd et</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (!list.items().length) {
+      <p class="state">Bu filtrə uyğun biznes yoxdur.</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Ad</th>
+              <th scope="col">Növ</th>
+              <th scope="col">VÖEN</th>
+              <th scope="col">Status</th>
+              <th scope="col">Yaradılıb</th>
+              <th scope="col"><span class="qn-visually-hidden">Əməliyyatlar</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (business of list.items(); track business.id) {
+              <tr [class.deleted]="business.isDeleted">
+                <th scope="row">
+                  <button type="button" class="link" [attr.aria-expanded]="expanded() === business.id" [attr.aria-controls]="'business-' + business.id"
+                    (click)="toggle(business)">{{ business.name }}</button>
+                  @if (business.isSandbox) {
+                    <span class="badge off">Sandbox</span>
+                  }
+                </th>
+                <td>{{ typeLabels[business.type] }}</td>
+                <td>{{ business.voen ?? '—' }}</td>
+                <td><span class="badge" [class.off]="business.status !== 'Active' || business.isDeleted">{{ business.isDeleted ? 'Silinib' : statusLabels[business.status] }}</span></td>
+                <td>{{ formatDay(business.createdAt) }}</td>
+                <td>
+                  <div class="row-actions">
+                    @if (business.isDeleted) {
+                      <button qnButton variant="secondary" type="button" [disabled]="store.busyId() === business.id" (click)="store.restore(business)"
+                        [attr.aria-label]="'Bərpa et: ' + business.name">Bərpa et</button>
+                    } @else {
+                      @if (business.status !== 'Active') {
+                        <button qnButton variant="secondary" type="button" [disabled]="store.busyId() === business.id" (click)="activate(business)"
+                          [attr.aria-label]="'Aktivləşdir: ' + business.name">Aktivləşdir</button>
+                      } @else {
+                        <button qnButton variant="secondary" type="button" [disabled]="store.busyId() === business.id" (click)="suspend(business)"
+                          [attr.aria-label]="'Dayandır: ' + business.name">Dayandır</button>
+                      }
+                      <button qnButton variant="ghost" type="button" [disabled]="store.busyId() === business.id" (click)="remove(business)"
+                        [attr.aria-label]="'Sil: ' + business.name">Sil</button>
+                    }
+                  </div>
+                </td>
+              </tr>
+              @if (expanded() === business.id) {
+                <tr [id]="'business-' + business.id">
+                  <td colspan="6">
+                    <dl class="facts">
+                      <dt>Ünvan</dt>
+                      <dd>{{ business.address }}</dd>
+                      <dt>Telefon / email</dt>
+                      <dd>{{ business.phone }} · {{ business.email }}</dd>
+                      <dt>IBAN</dt>
+                      <dd>{{ business.iban ?? '—' }}</dd>
+                      <dt>Hovuz / şəbəkə vauçeri</dt>
+                      <dd>{{ business.acceptsPool ? 'Hovuz qəbul edir' : 'Hovuz yox' }} · {{ business.acceptsNetworkVouchers ? 'Şəbəkə vauçeri qəbul edir' : 'Şəbəkə vauçeri yox' }}</dd>
+                      <dt>Vauçer həddi</dt>
+                      <dd>{{ money(business.voucherMinQepik) }} – {{ money(business.voucherMaxQepik) }}</dd>
+                      @if (business.activatedAt) {
+                        <dt>Aktivləşib</dt>
+                        <dd>{{ formatDay(business.activatedAt) }}</dd>
+                      }
+                    </dl>
+                    @if (!business.isDeleted) {
+                      <label class="check">
+                        <input type="checkbox" [checked]="business.isSandbox" [disabled]="store.busyId() === business.id"
+                          (change)="store.setSandbox(business, $any($event.target).checked)" />
+                        <span><strong>Sandbox (test) biznesi</strong> Yalnız sandbox inteqrasiya client-ləri ilə işləyir, axtarışda görünmür, ledger-ə yazılmır.</span>
+                      </label>
+                    }
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+      <qn-pager [page]="list.page()" [pageSize]="list.pageSize" [total]="list.total()" (pageChange)="list.load($event)" />
+    }
+  }
+  @default {
+    <p class="state" role="status">Yüklənir…</p>
+  }
+}

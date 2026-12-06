@@ -141,3 +141,70 @@ test('təsdiqlər: növbədən sorğunu açıb təsdiqləyir', async ({ page }) 
   await expect(page.getByRole('status').filter({ hasText: 'Təsdiqləndi' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Müddəti saxla' })).toBeVisible();
 });
+
+const giftRow = {
+  id: 'g1', kind: 'Voucher', scope: 'Business', businessId: 'b1', businessName: 'Çayxana', items: [],
+  amountQepik: 3000, remainingQepik: 1000, redeemedQepik: 2000, refundedQepik: 0, refundDueQepik: 0, donatedQepik: 0,
+  status: 'PartiallyRedeemed', theme: 'Family', senderDisplay: 'Named', senderName: 'Kamal', senderUserId: 'u2',
+  senderEmail: 'kamal@mail.az', corporateOrderId: null, partnerClientId: null, recipientName: 'Ana',
+  recipientEmail: 'ana@mail.az', recipientUserId: null, paymentId: 'p1', createdAt: '2026-12-01T08:00:00Z',
+  paidAt: '2026-12-01T08:01:00Z', deliverAt: '2026-12-01T08:01:00Z', deliveredAt: '2026-12-01T08:02:00Z', openedAt: null,
+  expiresAt: '2027-01-30T08:02:00Z', expiryAction: 'RefundToPayer', isSandbox: false, isDeleted: false,
+  canResendEmail: true, canRefund: true,
+};
+
+test('hədiyyələr: email ilə tapıb qalığı refund edir (Idempotency-Key ilə)', async ({ page }) => {
+  let key: string | null = null;
+  await login(page, admin, {
+    'GET /api/v1/admin/gifts': (_, url) => ({ status: 200, json: { items: url.searchParams.get('query') ? [giftRow] : [], total: 0 } }),
+    'GET /api/v1/admin/gifts/g1': () => ({ status: 200, json: giftRow }),
+  });
+  // Sonra qeydə alınan route üstünlük təşkil edir: başlığı oxumaq üçün.
+  await page.route('**/api/v1/admin/gifts/g1/refund', async (route) => {
+    key = route.request().headers()['idempotency-key'] ?? null;
+    await route.fulfill({ status: 200, json: { ...giftRow, status: 'Refunded', refundedQepik: 1000, canRefund: false, canResendEmail: false } });
+  });
+  await page.getByRole('link', { name: 'Hədiyyələr' }).click();
+  await page.getByLabel('Hədiyyə ID-si və ya email').fill('ana@mail.az');
+  await page.getByRole('button', { name: 'Axtar' }).click();
+  await page.getByRole('link', { name: 'Bax: Ana hədiyyəsi' }).click();
+  await page.getByRole('button', { name: 'Qalığı refund et' }).click();
+  const dialog = page.getByRole('alertdialog');
+  await dialog.getByLabel('Səbəb').fill('Alıcı xaricdədir');
+  await dialog.getByRole('button', { name: /refund et$/ }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Refund edildi' })).toBeVisible();
+  expect(key).toBeTruthy();
+});
+
+test('bizneslər və istifadəçilər: müraciəti aktivləşdirir, istifadəçini bloklayır', async ({ page }) => {
+  const biz = {
+    id: 'b1', name: 'Çayxana', slug: 'cayxana', type: 'Cafe', voen: '1234567890', address: 'Nizami 1', latitude: 40.4,
+    longitude: 49.8, phone: '+994501112233', email: 'cay@mail.az', iban: null, workingHours: [], logoFileId: null,
+    coverFileId: null, acceptsPool: true, acceptsNetworkVouchers: false, voucherMinQepik: 500, voucherMaxQepik: 10000,
+    status: 'Pending', ownerUserId: 'u9', createdAt: '2026-12-01T08:00:00Z', activatedAt: null, suspendedAt: null,
+    isDeleted: false, isSandbox: false,
+  };
+  const person = {
+    id: 'u9', email: 'leyla@mail.az', firstName: 'Leyla', lastName: null, roles: ['User'], isBlocked: false,
+    blockReason: null, businessId: null, corporateId: null, brandId: null, verifiedCategoryCount: 0,
+    createdAt: '2026-11-01T08:00:00Z', isDeleted: false, deletedAt: null, deleteReason: null,
+  };
+  let blocked = false;
+  await login(page, admin, {
+    'GET /api/v1/admin/businesses': () => ({ status: 200, json: { items: [biz], total: 1 } }),
+    'POST /api/v1/admin/businesses/b1/activate': () => ({ status: 200, json: { ...biz, status: 'Active' } }),
+    'GET /api/v1/admin/users': () => ({ status: 200, json: { items: [person], total: 1 } }),
+    'POST /api/v1/admin/users/u9/block': () => ((blocked = true), { status: 204 }),
+    'GET /api/v1/admin/users/u9': () => ({ status: 200, json: { ...person, isBlocked: blocked, blockReason: 'Spam' } }),
+  });
+  await page.getByRole('link', { name: 'Bizneslər' }).click();
+  await page.getByRole('button', { name: 'Aktivləşdir' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Aktivləşdir' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Aktivləşdirildi' })).toBeVisible();
+
+  await page.getByRole('link', { name: 'İstifadəçilər' }).click();
+  await page.getByRole('button', { name: 'Blokla: leyla@mail.az' }).click();
+  await page.getByRole('alertdialog').getByLabel('Səbəb').fill('Spam');
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Blokla' }).click();
+  await expect(page.getByRole('row', { name: /leyla@mail.az/ })).toContainText('Bloklanıb');
+});

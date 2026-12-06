@@ -1,3 +1,4 @@
+using Qonaqet.Application.Common;
 using Qonaqet.Domain.Businesses;
 using Qonaqet.Domain.Gifts;
 
@@ -11,6 +12,12 @@ public interface IGiftRepository : IRepository<Gift, GiftId>
     /// onun içində). Başqası artıq dəyişibsə <c>false</c>.
     /// </summary>
     Task<bool> TryReplaceAsync(Gift gift, long expectedVersion, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Admin axtarışı (ən yenilər əvvəl): <paramref name="email"/> alıcının email-i və ya <paramref name="senderUserId"/> göndərən hesabıdır
+    /// (ikisi də verilibsə OR). Heç biri yoxdursa son hədiyyələr. <paramref name="includeDeleted"/> yalnız admin üçündür.
+    /// </summary>
+    Task<PagedResult<Gift>> SearchForAdminAsync(string? email, Guid? senderUserId, bool includeDeleted, PageRequest page, CancellationToken cancellationToken);
 
     /// <summary>Link token-inin hash-i ilə (silinməmiş) hədiyyə.</summary>
     Task<Gift?> FindByLinkHashAsync(string linkTokenHash, CancellationToken cancellationToken);

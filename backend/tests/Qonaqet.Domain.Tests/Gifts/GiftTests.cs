@@ -222,6 +222,31 @@ public sealed class GiftTests
     }
 
     [Fact]
+    public void Admin_refunds_only_the_unredeemed_remainder_of_an_active_paid_gift()
+    {
+        var gift = Delivered(GiftContent.ForBusinessVoucher(Shop, 50_00));
+        gift.Redeem(Shop, false, null, 20_00, Guid.CreateVersion7(), Now);
+        gift.DequeueDomainEvents();
+        Assert.True(gift.CanRefundByAdmin);
+
+        gift.RefundByAdmin(Now, Guid.CreateVersion7());
+        Assert.Equal(GiftStatus.Refunded, gift.Status);
+        Assert.False(gift.IsRedeemableAt(Now));
+        Assert.Equal(30_00, gift.RefundDueQepik);
+        var refund = Assert.IsType<GiftRefundRequested>(Assert.Single(gift.DequeueDomainEvents()));
+        Assert.Equal((30_00L, GiftRefundReason.AdminRefund), (refund.AmountQepik, refund.Reason));
+        Assert.False(gift.CanRefundByAdmin);
+        Assert.Throws<InvalidOperationException>(() => gift.RefundByAdmin(Now, Guid.CreateVersion7()));
+
+        Assert.True(gift.MarkRefunded(30_00, Now));
+        Assert.False(gift.MarkRefunded(30_00, Now));
+        Assert.Equal((GiftStatus.Refunded, 30_00L, 0L), (gift.Status, gift.RefundedQepik, gift.RefundDueQepik));
+
+        // Ödənilməmiş hədiyyə refund olunmur.
+        Assert.False(Create().CanRefundByAdmin);
+    }
+
+    [Fact]
     public void Expiry_refunds_the_remaining_value_or_donates_it()
     {
         var refunded = Delivered(GiftContent.ForBusinessVoucher(Shop, 50_00));
