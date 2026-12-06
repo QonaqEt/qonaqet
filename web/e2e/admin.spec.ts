@@ -24,6 +24,10 @@ export async function mockApi(page: Page, handlers: Record<string, Handler>) {
   });
 }
 
+/** Sol naviqasiyadan bölməyə keçid (paneldə eyni adlı kartlar da var). */
+const section = (page: Page, name: string) =>
+  page.getByRole('navigation', { name: 'Portal bölmələri' }).getByRole('link', { name, exact: true }).click();
+
 /** Email + OTP girişi (saxta backend ilə). */
 export async function login(page: Page, user: typeof admin, handlers: Record<string, Handler> = {}) {
   await mockApi(page, {
@@ -103,7 +107,7 @@ test('kateqoriyalar: sahə konstruktoru ilə yeni kateqoriya yaradılır', async
       return { status: 201, json: created };
     },
   });
-  await page.getByRole('link', { name: 'Kateqoriyalar' }).click();
+  await section(page, 'Kateqoriyalar');
   await expect(page.getByRole('row', { name: /Tələbə/ })).toBeVisible();
   await page.getByRole('link', { name: 'Yeni kateqoriya' }).click();
   await page.getByLabel('Ad', { exact: true }).fill('Könüllü');
@@ -134,7 +138,7 @@ test('təsdiqlər: növbədən sorğunu açıb təsdiqləyir', async ({ page }) 
     'GET /api/v1/admin/verifications/v1': () => ({ status: 200, json: item }),
     'POST /api/v1/admin/verifications/v1/approve': () => ({ status: 200, json: { ...request, status: 'Approved', reviewedAt: '2026-12-06T10:00:00Z' } }),
   });
-  await page.getByRole('link', { name: 'Təsdiqlər' }).click();
+  await section(page, 'Təsdiqlər');
   await page.getByRole('link', { name: 'Bax: telebe@mail.az' }).click();
   await page.getByRole('button', { name: 'Təsdiqlə' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Təsdiqlə' }).click();
@@ -164,7 +168,7 @@ test('hədiyyələr: email ilə tapıb qalığı refund edir (Idempotency-Key il
     key = route.request().headers()['idempotency-key'] ?? null;
     await route.fulfill({ status: 200, json: { ...giftRow, status: 'Refunded', refundedQepik: 1000, canRefund: false, canResendEmail: false } });
   });
-  await page.getByRole('link', { name: 'Hədiyyələr' }).click();
+  await section(page, 'Hədiyyələr');
   await page.getByLabel('Hədiyyə ID-si və ya email').fill('ana@mail.az');
   await page.getByRole('button', { name: 'Axtar' }).click();
   await page.getByRole('link', { name: 'Bax: Ana hədiyyəsi' }).click();
@@ -197,12 +201,12 @@ test('bizneslər və istifadəçilər: müraciəti aktivləşdirir, istifadəçi
     'POST /api/v1/admin/users/u9/block': () => ((blocked = true), { status: 204 }),
     'GET /api/v1/admin/users/u9': () => ({ status: 200, json: { ...person, isBlocked: blocked, blockReason: 'Spam' } }),
   });
-  await page.getByRole('link', { name: 'Bizneslər' }).click();
+  await section(page, 'Bizneslər');
   await page.getByRole('button', { name: 'Aktivləşdir' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Aktivləşdir' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Aktivləşdirildi' })).toBeVisible();
 
-  await page.getByRole('link', { name: 'İstifadəçilər' }).click();
+  await section(page, 'İstifadəçilər');
   await page.getByRole('button', { name: 'Blokla: leyla@mail.az' }).click();
   await page.getByRole('alertdialog').getByLabel('Səbəb').fill('Spam');
   await page.getByRole('alertdialog').getByRole('button', { name: 'Blokla' }).click();
@@ -234,7 +238,7 @@ test('korporativ sifariş və hovuz: bank köçürməsini təsdiqləyir, hovuza 
     ),
   });
 
-  await page.getByRole('link', { name: 'Korporativ sifarişlər' }).click();
+  await section(page, 'Korporativ sifarişlər');
   await page.getByRole('button', { name: 'Köçürməni təsdiqlə: Kapital' }).click();
   const dialog = page.getByRole('alertdialog');
   await dialog.getByLabel('Bank referansı').fill('KAPITAL-42');
@@ -242,7 +246,7 @@ test('korporativ sifariş və hovuz: bank köçürməsini təsdiqləyir, hovuza 
   await expect(page.getByRole('status').filter({ hasText: 'Ödəniş təsdiqləndi' })).toBeVisible();
   await expect(page.getByRole('row', { name: /Kapital/ })).toContainText('Ref: KAPITAL-42');
 
-  await page.getByRole('link', { name: 'Hovuzlar' }).click();
+  await section(page, 'Hovuzlar');
   await page.getByRole('button', { name: /^Depozit: Tələbələr/ }).click();
   await page.getByLabel('Məbləğ (AZN)').fill('1500');
   await page.getByLabel('Bank referansı').fill('KAP-7');
@@ -251,4 +255,51 @@ test('korporativ sifariş və hovuz: bank köçürməsini təsdiqləyir, hovuza 
   await page.getByRole('alertdialog').getByRole('button', { name: /depozit yaz$/ }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Depozit yazıldı' })).toBeVisible();
   expect(deposited).toEqual({ amountQepik: 150000, bankReference: 'KAP-7', corporateId: 'co1', donorDisplay: 'Anonymous', donorName: null });
+});
+
+test('partnyorlar və şikayətlər: client yaradılır (secret bir dəfə), şikayət həll olunur', async ({ page }) => {
+  const client = {
+    id: 'ic1', name: 'Kassa POS', clientId: 'qn_pos', ownerType: 'Business', ownerId: 'b1', businessIds: ['b1'],
+    scopes: ['codes:read', 'redemptions:write'], isSandbox: true, rateLimitPerMinute: 120, createdAt: '2026-12-06T10:00:00Z',
+  };
+  const business = { id: 'b1', name: 'Nar Kafe', isSandbox: true, status: 'Active' };
+  let created: Record<string, unknown> | null = null;
+  const openReport = {
+    id: 'r1', reporterUserId: 'u9', reporterEmail: 'leyla@example.az', targetType: 'Business', targetId: 'b1', targetName: 'Nar Kafe',
+    reason: 'Kodu qəbul etmədilər', status: 'Open', createdAt: '2026-12-05T10:00:00Z',
+  };
+  await login(page, admin, {
+    'GET /api/v1/admin/integration-clients': () => ({ status: 200, json: created ? [client] : [] }),
+    'GET /api/v1/admin/integration-clients/balances': () => ({ status: 200, json: [] }),
+    'GET /api/v1/admin/businesses': () => ({ status: 200, json: { items: [business], total: 1 } }),
+    'POST /api/v1/admin/integration-clients': (body) => (
+      (created = body as Record<string, unknown>), { status: 201, json: { client, clientSecret: 'sek-123-bir-dəfə' } }
+    ),
+    'GET /api/v1/admin/reports': () => ({ status: 200, json: { items: [openReport], total: 1 } }),
+    'POST /api/v1/admin/reports/r1/resolve': (body) => ({
+      status: 200, json: { ...openReport, status: 'Resolved', reviewNote: (body as { note: string }).note },
+    }),
+  });
+
+  await section(page, 'Partnyorlar');
+  await page.getByRole('button', { name: 'Yeni client' }).click();
+  await page.getByLabel('Ad', { exact: true }).fill('Kassa POS');
+  await page.getByLabel('Sahib').selectOption('Business');
+  await page.getByLabel('Biznes', { exact: true }).selectOption('b1');
+  await page.getByLabel(/codes:read/).check();
+  await page.getByLabel(/redemptions:write/).check();
+  await page.getByRole('button', { name: 'Yarat' }).click();
+  await expect(page.getByRole('heading', { name: 'Secret-i indi saxlayın' })).toBeVisible();
+  await expect(page.getByText('sek-123-bir-dəfə')).toBeVisible();
+  expect(created).toMatchObject({ name: 'Kassa POS', ownerType: 'Business', ownerId: 'b1', scopes: ['codes:read', 'redemptions:write'] });
+  await page.getByRole('button', { name: 'Saxladım' }).click();
+  await expect(page.getByText('sek-123-bir-dəfə')).toHaveCount(0);
+
+  await section(page, 'Şikayətlər');
+  await page.getByRole('button', { name: 'Həll et: Kodu qəbul etmədilər' }).click();
+  const dialog = page.getByRole('alertdialog');
+  await dialog.getByLabel('Qeyd').fill('Biznesə xəbərdarlıq edildi');
+  await dialog.getByRole('button', { name: 'Həll olundu' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Şikayət həll olundu.' })).toBeVisible();
+  await expect(page.getByRole('row', { name: /Nar Kafe/ })).toContainText('Həll olunub');
 });

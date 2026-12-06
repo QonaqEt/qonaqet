@@ -1,0 +1,95 @@
+<div class="head">
+  <h1>Reytinq moderasiyası</h1>
+</div>
+
+<p class="notice" role="status" aria-live="polite">{{ store.notice() }}</p>
+
+@switch (store.state()) {
+  @case ('error') {
+    <div class="state" role="alert">
+      <p>{{ store.error() }}</p>
+      <button qnButton type="button" (click)="store.load()">Yenidən cəhd et</button>
+    </div>
+  }
+  @case ('ready') {
+    @let d = draft();
+    @let e = errors();
+    <section class="card" aria-labelledby="points-title">
+      <form class="form" (submit)="savePoints($event)" novalidate>
+        <h2 id="points-title">Xal dəyərləri</h2>
+        @if (store.points()?.changedAt; as changed) {
+          <p class="hint">Son dəyişiklik: {{ formatDateTime(changed) }}</p>
+        }
+        @if (store.pointsError()) {
+          <p class="error" role="alert">{{ store.pointsError() }}</p>
+        }
+        <div class="row">
+          @for (f of fields; track f.key) {
+            <div class="field">
+              <label [for]="'points-' + f.key">{{ f.label }}</label>
+              <input [id]="'points-' + f.key" inputmode="numeric" [value]="d[f.key]" (input)="set(f.key, $event)"
+                [attr.aria-invalid]="e[f.key] ? 'true' : null" [attr.aria-describedby]="'points-' + f.key + '-hint points-' + f.key + '-error'" />
+              <p [id]="'points-' + f.key + '-hint'" class="hint">{{ f.hint }}</p>
+              <p [id]="'points-' + f.key + '-error'" class="field-error">{{ e[f.key] }}</p>
+            </div>
+          }
+          <div class="field">
+            <label for="points-step">Vauçer addımı (AZN)</label>
+            <input id="points-step" inputmode="decimal" [value]="d.step" (input)="set('step', $event)"
+              [attr.aria-invalid]="e.step ? 'true' : null" aria-describedby="points-step-hint points-step-error" />
+            <p id="points-step-hint" class="hint">Vauçerin neçə manatı bir addım sayılır.</p>
+            <p id="points-step-error" class="field-error">{{ e.step }}</p>
+          </div>
+        </div>
+        <div class="actions start">
+          <button qnButton variant="primary" type="submit" [loading]="store.saving()">Xalları saxla</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="recompute-title">
+      <form class="form" (submit)="recompute($event)" novalidate>
+        <h2 id="recompute-title">Lövhəni yenidən hesabla</h2>
+        <p class="hint">Postgres-dəki score_events-dən lövhəni yenidən qurur və Valkey keşini yeniləyir (məs. moderasiyadan sonra).</p>
+        <div class="row">
+          <div class="field">
+            <label for="recompute-subject">Lövhə</label>
+            <select id="recompute-subject" (change)="subject.set($any($event.target).value)">
+              @for (s of subjects; track s) {
+                <option [value]="s" [selected]="subject() === s">{{ subjectLabels[s] }}</option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label for="recompute-period">Dövr</label>
+            <select id="recompute-period" (change)="setPeriod($any($event.target).value)">
+              @for (p of periods; track p) {
+                <option [value]="p" [selected]="period() === p">{{ periodLabels[p] }}</option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label for="recompute-key">Dövr açarı</label>
+            <input id="recompute-key" [value]="periodKey()" (input)="periodKey.set($any($event.target).value)"
+              [attr.aria-invalid]="periodKeyError() ? 'true' : null" aria-describedby="recompute-key-error" />
+            <p id="recompute-key-error" class="field-error">{{ periodKeyError() }}</p>
+          </div>
+        </div>
+        @if (store.recomputeError()) {
+          <p class="error" role="alert">{{ store.recomputeError() }}</p>
+        }
+        <p class="notice" role="status" aria-live="polite">
+          @if (store.recomputed(); as r) {
+            Yenidən hesablandı: {{ r.subjects }} iştirakçı, {{ r.changed }} dəyişiklik.
+          }
+        </p>
+        <div class="actions start">
+          <button qnButton type="submit" [loading]="store.recomputing()">Yenidən hesabla</button>
+        </div>
+      </form>
+    </section>
+  }
+  @default {
+    <p class="state" role="status">Yüklənir…</p>
+  }
+}

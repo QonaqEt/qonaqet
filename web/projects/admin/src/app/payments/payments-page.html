@@ -1,0 +1,138 @@
+<div class="head">
+  <h1>Ödənişlər və refund-lar</h1>
+</div>
+
+<section aria-labelledby="payments-title">
+  <h2 id="payments-title">Ödənişlər</h2>
+  <div class="filters" role="group" aria-label="Ödəniş filtrləri">
+    <div class="field">
+      <label for="payment-status">Status</label>
+      <select id="payment-status" (change)="setStatus($any($event.target).value)">
+        <option value="" [selected]="store.status() === ''">Hamısı</option>
+        @for (status of statuses; track status) {
+          <option [value]="status" [selected]="store.status() === status">{{ statusLabels[status] }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="payment-purpose">Məqsəd</label>
+      <select id="payment-purpose" (change)="setPurpose($any($event.target).value)">
+        <option value="" [selected]="store.purpose() === ''">Hamısı</option>
+        @for (purpose of purposes; track purpose) {
+          <option [value]="purpose" [selected]="store.purpose() === purpose">{{ purposeLabels[purpose] }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  @let list = store.payments;
+  @switch (list.state()) {
+    @case ('error') {
+      <div class="state" role="alert">
+        <p>{{ list.error() }}</p>
+        <button qnButton type="button" (click)="list.load()">Yenidən cəhd et</button>
+      </div>
+    }
+    @case ('ready') {
+      @if (!list.items().length) {
+        <p class="state">Bu filtrə uyğun ödəniş yoxdur.</p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Tarix</th>
+                <th scope="col">Məqsəd</th>
+                <th scope="col" class="num">Məbləğ</th>
+                <th scope="col" class="num">Refund</th>
+                <th scope="col">Status</th>
+                <th scope="col">Provayder</th>
+                <th scope="col"><span class="qn-visually-hidden">Əməliyyatlar</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of list.items(); track row.payment.id) {
+                <tr>
+                  <td>{{ formatDateTime(row.payment.createdAt) }}</td>
+                  <td>{{ purposeLabels[row.payment.purpose] }}</td>
+                  <td class="num">{{ money(row.payment.amountQepik) }}</td>
+                  <td class="num">{{ row.payment.refundedQepik ? money(row.payment.refundedQepik) : '—' }}</td>
+                  <td><span class="badge" [class.off]="row.payment.status !== 'Paid'">{{ statusLabels[row.payment.status] }}</span></td>
+                  <td>{{ row.provider }} <br /><span class="hint">{{ row.providerOrderId }}</span></td>
+                  <td><a qnButton variant="secondary" [routerLink]="row.payment.id" [attr.aria-label]="'Bax: ödəniş ' + row.providerOrderId">Bax</a></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <qn-pager [page]="list.page()" [pageSize]="list.pageSize" [total]="list.total()" (pageChange)="list.load($event)" />
+      }
+    }
+    @default {
+      <p class="state" role="status">Yüklənir…</p>
+    }
+  }
+</section>
+
+<section aria-labelledby="refunds-title">
+  <h2 id="refunds-title">Refund-lar</h2>
+  <div class="filters" role="group" aria-label="Refund filtrləri">
+    <div class="field">
+      <label for="refund-status">Status</label>
+      <select id="refund-status" (change)="setRefundStatus($any($event.target).value)">
+        <option value="" [selected]="store.refundStatus() === ''">Hamısı</option>
+        @for (status of refundStatuses; track status) {
+          <option [value]="status" [selected]="store.refundStatus() === status">{{ refundLabels[status] }}</option>
+        }
+      </select>
+    </div>
+  </div>
+  @let refunds = store.refunds;
+  @switch (refunds.state()) {
+    @case ('error') {
+      <div class="state" role="alert">
+        <p>{{ refunds.error() }}</p>
+        <button qnButton type="button" (click)="refunds.load()">Yenidən cəhd et</button>
+      </div>
+    }
+    @case ('ready') {
+      @if (!refunds.items().length) {
+        <p class="state">Refund yoxdur.</p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Tarix</th>
+                <th scope="col" class="num">Məbləğ</th>
+                <th scope="col">Səbəb</th>
+                <th scope="col">Status</th>
+                <th scope="col"><span class="qn-visually-hidden">Ödəniş</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of refunds.items(); track row.refund.id) {
+                <tr>
+                  <td>{{ formatDateTime(row.refund.createdAt) }}</td>
+                  <td class="num">{{ money(row.refund.amountQepik) }}</td>
+                  <td>{{ row.refund.reason }}</td>
+                  <td>
+                    <span class="badge" [class.off]="row.refund.status !== 'Succeeded'">{{ refundLabels[row.refund.status] }}</span>
+                    @if (row.failureReason) {
+                      <br /><span class="hint">{{ row.failureReason }}</span>
+                    }
+                  </td>
+                  <td><a qnButton variant="ghost" [routerLink]="row.paymentId">Ödənişə bax</a></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <qn-pager [page]="refunds.page()" [pageSize]="refunds.pageSize" [total]="refunds.total()" (pageChange)="refunds.load($event)" />
+      }
+    }
+    @default {
+      <p class="state" role="status">Yüklənir…</p>
+    }
+  }
+</section>

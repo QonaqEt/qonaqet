@@ -1,0 +1,257 @@
+<div class="head">
+  <h1>QONAQET Plus</h1>
+  <button qnButton type="button" (click)="open({ kind: 'brand', brand: null })">Yeni brend</button>
+</div>
+
+<p class="notice" role="status" aria-live="polite">{{ store.notice() }}</p>
+
+@if (panel(); as p) {
+  <section class="card" aria-label="Forma">
+    @if (store.formError()) {
+      <p class="error" role="alert">{{ store.formError() }}</p>
+    }
+    @switch (p.kind) {
+      @case ('brand') {
+        @let d = brand();
+        @let e = brandErrors();
+        <form class="form" (submit)="saveBrand($event)" novalidate aria-labelledby="brand-form-title">
+          <h2 id="brand-form-title">{{ p.brand ? 'Brendi redaktə et' : 'Yeni brend' }}</h2>
+          <div class="row">
+            <div class="field">
+              <label for="brand-name">Ad</label>
+              <input id="brand-name" maxlength="100" [value]="d.name" (input)="setBrand('name', value($event))"
+                [attr.aria-invalid]="e.name ? 'true' : null" aria-describedby="brand-name-error" />
+              <p id="brand-name-error" class="field-error">{{ e.name }}</p>
+            </div>
+            <div class="field">
+              <label for="brand-email">Əlaqə emaili</label>
+              <input id="brand-email" type="email" [value]="d.contactEmail" (input)="setBrand('contactEmail', value($event))"
+                [attr.aria-invalid]="e.contactEmail ? 'true' : null" aria-describedby="brand-email-error" />
+              <p id="brand-email-error" class="field-error">{{ e.contactEmail }}</p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="brand-website">Sayt (istəyə görə)</label>
+            <input id="brand-website" type="url" [value]="d.website" (input)="setBrand('website', value($event))"
+              [attr.aria-invalid]="e.website ? 'true' : null" aria-describedby="brand-website-error" />
+            <p id="brand-website-error" class="field-error">{{ e.website }}</p>
+          </div>
+          <label class="check"><input id="brand-active" type="checkbox" [checked]="d.isActive" (change)="setBrand('isActive', checked($event))" />
+            <span><strong>Aktiv</strong> Deaktiv brendin kuponları tətbiqdə görünmür.</span></label>
+          <div class="actions start">
+            <button qnButton type="submit" [loading]="store.busy()">Saxla</button>
+            <button qnButton variant="ghost" type="button" (click)="open(null)">Ləğv et</button>
+          </div>
+        </form>
+      }
+      @case ('brand-user') {
+        <form class="form" (submit)="saveBrandUser($event)" novalidate aria-labelledby="brand-user-title">
+          <h2 id="brand-user-title">Brend istifadəçisi: {{ p.brand.name }}</h2>
+          <div class="field">
+            <label for="brand-user-email">İstifadəçinin emaili</label>
+            <input id="brand-user-email" type="email" [value]="email()" (input)="email.set(value($event))"
+              [attr.aria-invalid]="emailError() ? 'true' : null" aria-describedby="brand-user-hint brand-user-error" />
+            <p id="brand-user-hint" class="hint">Hesab mövcud olmalıdır. Biznes portalında kodları yoxlaya və statistikanı görə bilər.</p>
+            <p id="brand-user-error" class="field-error">{{ emailError() }}</p>
+          </div>
+          <div class="actions start">
+            <button qnButton type="submit" [loading]="store.busy()">Bağla</button>
+            <button qnButton variant="ghost" type="button" (click)="open(null)">Ləğv et</button>
+          </div>
+        </form>
+      }
+      @case ('coupon') {
+        @let c = coupon();
+        @let ce = couponErrors();
+        <form class="form" (submit)="saveCoupon($event)" novalidate aria-labelledby="coupon-form-title">
+          <h2 id="coupon-form-title">{{ p.coupon ? 'Kuponu redaktə et' : 'Yeni kupon' }}</h2>
+          <div class="field">
+            <label for="coupon-title">Başlıq</label>
+            <input id="coupon-title" maxlength="120" [value]="c.title" (input)="setCoupon('title', value($event))"
+              [attr.aria-invalid]="ce.title ? 'true' : null" aria-describedby="coupon-title-error" />
+            <p id="coupon-title-error" class="field-error">{{ ce.title }}</p>
+          </div>
+          <div class="field">
+            <label for="coupon-description">Təsvir</label>
+            <textarea id="coupon-description" rows="2" maxlength="1000" [value]="c.description" (input)="setCoupon('description', value($event))"></textarea>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="coupon-type">Kod növü</label>
+              <select id="coupon-type" [disabled]="!!p.coupon" (change)="setCoupon('codeType', $any(value($event)))" aria-describedby="coupon-type-hint">
+                <option value="Unique" [selected]="c.codeType === 'Unique'">Unikal (hər istifadəçiyə ayrı kod)</option>
+                <option value="Shared" [selected]="c.codeType === 'Shared'">Ortaq (hamıya eyni kod)</option>
+              </select>
+              <p id="coupon-type-hint" class="hint">Sonradan dəyişmir.</p>
+            </div>
+            @if (c.codeType === 'Shared') {
+              <div class="field">
+                <label for="coupon-shared">Ortaq kod</label>
+                <input id="coupon-shared" maxlength="64" [value]="c.sharedCode" (input)="setCoupon('sharedCode', value($event))"
+                  [attr.aria-invalid]="ce.sharedCode ? 'true' : null" aria-describedby="coupon-shared-error" />
+                <p id="coupon-shared-error" class="field-error">{{ ce.sharedCode }}</p>
+              </div>
+            } @else {
+              <div class="field">
+                <label for="coupon-limit">İstifadəçi başına kod</label>
+                <input id="coupon-limit" inputmode="numeric" [value]="c.perUserLimit" (input)="setCoupon('perUserLimit', value($event))"
+                  [attr.aria-invalid]="ce.perUserLimit ? 'true' : null" aria-describedby="coupon-limit-error" />
+                <p id="coupon-limit-error" class="field-error">{{ ce.perUserLimit }}</p>
+              </div>
+            }
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="coupon-from">Başlama günü</label>
+              <input id="coupon-from" type="date" [value]="c.validFrom" (input)="setCoupon('validFrom', value($event))"
+                [attr.aria-invalid]="ce.validFrom ? 'true' : null" aria-describedby="coupon-from-error" />
+              <p id="coupon-from-error" class="field-error">{{ ce.validFrom }}</p>
+            </div>
+            <div class="field">
+              <label for="coupon-until">Son gün</label>
+              <input id="coupon-until" type="date" [value]="c.validUntil" (input)="setCoupon('validUntil', value($event))"
+                [attr.aria-invalid]="ce.validUntil ? 'true' : null" aria-describedby="coupon-until-error" />
+              <p id="coupon-until-error" class="field-error">{{ ce.validUntil }}</p>
+            </div>
+          </div>
+          <fieldset>
+            <legend>Kimlər üçün? (heç biri seçilməsə — hamı)</legend>
+            @for (category of store.categories(); track category.id) {
+              <label class="check"><input type="checkbox" [checked]="c.categoryIds.includes(category.id)"
+                (change)="toggleCategory(category.id, checked($event))" /> <span>{{ category.name }}</span></label>
+            }
+          </fieldset>
+          <label class="check"><input id="coupon-active" type="checkbox" [checked]="c.isActive" (change)="setCoupon('isActive', checked($event))" />
+            <span><strong>Aktiv</strong></span></label>
+          <div class="actions start">
+            <button qnButton type="submit" [loading]="store.busy()">Saxla</button>
+            <button qnButton variant="ghost" type="button" (click)="open(null)">Ləğv et</button>
+          </div>
+        </form>
+      }
+      @case ('codes') {
+        <form class="form" (submit)="saveCodes($event)" novalidate aria-labelledby="codes-title">
+          <h2 id="codes-title">Kod yüklə: {{ p.coupon.title }}</h2>
+          <div class="field">
+            <label for="coupon-codes">Kodlar</label>
+            <textarea id="coupon-codes" rows="6" [value]="codes()" (input)="codes.set(value($event))"
+              [attr.aria-invalid]="submitted() && !parsedCodes().length ? 'true' : null" aria-describedby="coupon-codes-hint coupon-codes-error"></textarea>
+            <p id="coupon-codes-hint" class="hint">Hər sətirdə bir kod (və ya vergüllə). Hazırda: {{ parsedCodes().length }} kod.</p>
+            <p id="coupon-codes-error" class="field-error">{{ submitted() && !parsedCodes().length ? 'Ən azı bir kod yazın.' : '' }}</p>
+          </div>
+          <div class="actions start">
+            <button qnButton type="submit" [loading]="store.busy()">Yüklə</button>
+            <button qnButton variant="ghost" type="button" (click)="open(null)">Ləğv et</button>
+          </div>
+        </form>
+      }
+    }
+  </section>
+}
+
+@switch (store.state()) {
+  @case ('error') {
+    <div class="state" role="alert">
+      <p>{{ store.error() }}</p>
+      <button qnButton type="button" (click)="store.load()">Yenidən cəhd et</button>
+    </div>
+  }
+  @case ('ready') {
+    <section aria-labelledby="brands-title">
+      <h2 id="brands-title">Brendlər</h2>
+      @if (!store.brands().length) {
+        <p class="state">Hələ brend yoxdur.</p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Ad</th>
+                <th scope="col">Əlaqə</th>
+                <th scope="col">Status</th>
+                <th scope="col"><span class="qn-visually-hidden">Əməliyyatlar</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (b of store.brands(); track b.id) {
+                <tr [attr.aria-current]="store.selectedBrand()?.id === b.id ? 'true' : null">
+                  <th scope="row">{{ b.name }}</th>
+                  <td>{{ b.contactEmail }}</td>
+                  <td><span class="badge" [class.off]="!b.isActive">{{ b.isActive ? 'Aktiv' : 'Deaktiv' }}</span></td>
+                  <td>
+                    <div class="row-actions">
+                      <button qnButton variant="secondary" type="button" (click)="store.selectBrand(b)" [attr.aria-label]="'Kuponlar: ' + b.name">Kuponlar</button>
+                      <button qnButton variant="ghost" type="button" (click)="open({ kind: 'brand', brand: b })" [attr.aria-label]="'Redaktə et: ' + b.name">Redaktə et</button>
+                      <button qnButton variant="ghost" type="button" (click)="open({ kind: 'brand-user', brand: b })" [attr.aria-label]="'İstifadəçi bağla: ' + b.name">İstifadəçi bağla</button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    @if (store.selectedBrand(); as brand) {
+      <section aria-labelledby="coupons-title">
+        <div class="head">
+          <h2 id="coupons-title">Kuponlar: {{ brand.name }}</h2>
+          <button qnButton variant="secondary" type="button" (click)="open({ kind: 'coupon', coupon: null })">Yeni kupon</button>
+        </div>
+        @switch (store.couponsState()) {
+          @case ('ready') {
+            @if (!store.coupons().length) {
+              <p class="state">Bu brendin kuponu yoxdur.</p>
+            } @else {
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Kupon</th>
+                      <th scope="col">Kimlər üçün</th>
+                      <th scope="col">Müddət</th>
+                      <th scope="col" class="num">Kodlar (verilib / işlənib / cəmi)</th>
+                      <th scope="col"><span class="qn-visually-hidden">Əməliyyatlar</span></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (c of store.coupons(); track c.id) {
+                      <tr>
+                        <th scope="row">
+                          {{ c.title }}
+                          <span class="badge" [class.off]="!c.isActive">{{ c.isActive ? 'Aktiv' : 'Deaktiv' }}</span>
+                          <br /><span class="hint">{{ c.codeType === 'Shared' ? 'Ortaq kod: ' + c.sharedCode : 'Unikal kodlar' }}</span>
+                        </th>
+                        <td>{{ categoryNames(c.eligibleCategoryIds) }}</td>
+                        <td>{{ formatDay(c.validFrom) }} – {{ formatDay(c.validUntil) }}</td>
+                        <td class="num">{{ c.codes ? c.codes.assigned + ' / ' + c.codes.used + ' / ' + c.codes.total : '—' }}</td>
+                        <td>
+                          <div class="row-actions">
+                            <button qnButton variant="ghost" type="button" (click)="open({ kind: 'coupon', coupon: c })" [attr.aria-label]="'Redaktə et: ' + c.title">Redaktə et</button>
+                            @if (c.codeType === 'Unique') {
+                              <button qnButton variant="secondary" type="button" (click)="open({ kind: 'codes', coupon: c })" [attr.aria-label]="'Kod yüklə: ' + c.title">Kod yüklə</button>
+                            }
+                          </div>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          }
+          @case ('error') {
+            <p class="state" role="alert">Kuponlar yüklənmədi. <button qnButton type="button" (click)="store.selectBrand(brand)">Yenidən cəhd et</button></p>
+          }
+          @default {
+            <p class="state" role="status">Yüklənir…</p>
+          }
+        }
+      </section>
+    }
+  }
+  @default {
+    <p class="state" role="status">Yüklənir…</p>
+  }
+}

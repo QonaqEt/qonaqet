@@ -50,6 +50,7 @@ public static class PaymentsRegistration
 
         services.AddScoped<IPaymentRepository, PaymentRepository>();
         services.AddScoped<ILedgerRepository, LedgerRepository>();
+        services.AddScoped<IAdminLogReader, AdminLogReader>();
         services.AddScoped<PaymentStarter>();
         services.AddScoped<PaymentRefunds>();
         services.AddScoped<PaymentConfirmation>();

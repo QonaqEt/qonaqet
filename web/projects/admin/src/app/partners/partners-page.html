@@ -1,0 +1,180 @@
+<div class="head">
+  <h1>Partnyorlar</h1>
+  <button qnButton type="button" (click)="startCreate()">Yeni client</button>
+</div>
+
+<p class="notice" role="status" aria-live="polite">{{ store.notice() }}</p>
+@if (store.actionError() && !topUpFor()) {
+  <p class="error" role="alert">{{ store.actionError() }}</p>
+}
+
+@if (store.secret(); as s) {
+  <section class="card" role="alert" aria-labelledby="secret-title">
+    <h2 id="secret-title">Secret-i indi saxlayın</h2>
+    <p>Bu secret bir daha göstərilməyəcək. Partnyora təhlükəsiz kanalla göndərin.</p>
+    <dl class="facts">
+      <dt>client_id</dt>
+      <dd><code>{{ s.clientId }}</code></dd>
+      <dt>client_secret</dt>
+      <dd><code>{{ s.secret }}</code></dd>
+    </dl>
+    <button qnButton variant="secondary" type="button" (click)="store.dismissSecret()">Saxladım</button>
+  </section>
+}
+
+@if (creating()) {
+  @let d = draft();
+  @let e = errors();
+  <form class="card form" (submit)="create($event)" novalidate aria-labelledby="client-form-title">
+    <h2 id="client-form-title">Yeni inteqrasiya client-i</h2>
+    <div class="row">
+      <div class="field">
+        <label for="client-name">Ad</label>
+        <input id="client-name" maxlength="100" [value]="d.name" (input)="set('name', value($event))"
+          [attr.aria-invalid]="e.name ? 'true' : null" aria-describedby="client-name-error" />
+        <p id="client-name-error" class="field-error">{{ e.name }}</p>
+      </div>
+      <div class="field">
+        <label for="client-owner-type">Sahib</label>
+        <select id="client-owner-type" (change)="set('ownerType', $any(value($event)))">
+          @for (o of ownerTypes; track o.value) {
+            <option [value]="o.value" [selected]="d.ownerType === o.value">{{ o.label }}</option>
+          }
+        </select>
+      </div>
+    </div>
+    @if (d.ownerType === 'Business') {
+      <div class="field">
+        <label for="client-owner">Biznes</label>
+        <select id="client-owner" (change)="set('ownerId', value($event))" [attr.aria-invalid]="e.ownerId ? 'true' : null" aria-describedby="client-owner-error">
+          <option value="" [selected]="!d.ownerId">Seçin</option>
+          @for (b of store.businesses(); track b.id) {
+            <option [value]="b.id" [selected]="d.ownerId === b.id">{{ b.name }}</option>
+          }
+        </select>
+        <p id="client-owner-error" class="field-error">{{ e.ownerId }}</p>
+      </div>
+    }
+    <fieldset>
+      <legend>Bizneslər (təhvil/kataloq icazəsi olanlar)</legend>
+      @for (b of store.businesses(); track b.id) {
+        <label class="check"><input type="checkbox" [checked]="d.businessIds.includes(b.id) || d.ownerId === b.id"
+          (change)="toggle('businessIds', b.id, checked($event))" /> <span>{{ b.name }}{{ b.isSandbox ? ' (sandbox)' : '' }}</span></label>
+      }
+    </fieldset>
+    <fieldset aria-describedby="client-scopes-error">
+      <legend>İcazələr (scope)</legend>
+      @for (scope of scopes; track scope.value) {
+        <label class="check"><input type="checkbox" [checked]="d.scopes.includes(scope.value)" (change)="toggle('scopes', scope.value, checked($event))" />
+          <span><code>{{ scope.value }}</code> {{ scope.label }}</span></label>
+      }
+      <p id="client-scopes-error" class="field-error">{{ e.scopes }}</p>
+    </fieldset>
+    <div class="row">
+      <div class="field">
+        <label for="client-rate">Limit (sorğu/dəqiqə)</label>
+        <input id="client-rate" inputmode="numeric" [value]="d.rateLimit" (input)="set('rateLimit', value($event))"
+          [attr.aria-invalid]="e.rateLimit ? 'true' : null" aria-describedby="client-rate-error" />
+        <p id="client-rate-error" class="field-error">{{ e.rateLimit }}</p>
+      </div>
+      <label class="check"><input id="client-sandbox" type="checkbox" [checked]="d.isSandbox" (change)="set('isSandbox', checked($event))" />
+        <span><strong>Sandbox</strong> Yalnız sandbox biznesləri və saxta ödəniş.</span></label>
+    </div>
+    @if (store.actionError()) {
+      <p class="error" role="alert">{{ store.actionError() }}</p>
+    }
+    <div class="actions start">
+      <button qnButton type="submit" [loading]="store.busy()">Yarat</button>
+      <button qnButton variant="ghost" type="button" (click)="creating.set(false)">Ləğv et</button>
+    </div>
+  </form>
+}
+
+@if (topUpFor(); as client) {
+  @let te = topUpErrors();
+  <form class="card form" (submit)="submitTopUp($event)" novalidate aria-labelledby="topup-title">
+    <h2 id="topup-title">Balans artımı: {{ client.name }}</h2>
+    <p class="hint">Partnyorun bank köçürməsi hesaba daxil olandan sonra yazın. Ledger-ə <code>PartnerTopUp</code> düşür.</p>
+    @if (store.actionError()) {
+      <p class="error" role="alert">{{ store.actionError() }}</p>
+    }
+    <div class="row">
+      <div class="field">
+        <label for="topup-amount">Məbləğ (AZN)</label>
+        <input id="topup-amount" inputmode="decimal" [value]="topUpAmount()" (input)="editTopUp('amount', value($event))"
+          [attr.aria-invalid]="te.amount ? 'true' : null" aria-describedby="topup-amount-error" />
+        <p id="topup-amount-error" class="field-error">{{ te.amount }}</p>
+      </div>
+      <div class="field">
+        <label for="topup-reference">Bank referansı</label>
+        <input id="topup-reference" maxlength="100" [value]="topUpReference()" (input)="editTopUp('reference', value($event))"
+          [attr.aria-invalid]="te.reference ? 'true' : null" aria-describedby="topup-reference-error" />
+        <p id="topup-reference-error" class="field-error">{{ te.reference }}</p>
+      </div>
+    </div>
+    <div class="actions start">
+      <button qnButton type="submit" [loading]="store.busy()">Balansı artır</button>
+      <button qnButton variant="ghost" type="button" (click)="topUpFor.set(null)">Ləğv et</button>
+    </div>
+  </form>
+}
+
+@switch (store.state()) {
+  @case ('error') {
+    <div class="state" role="alert">
+      <p>{{ store.error() }}</p>
+      <button qnButton type="button" (click)="store.load()">Yenidən cəhd et</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (!store.clients().length) {
+      <p class="state">Hələ inteqrasiya client-i yoxdur.</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Ad</th>
+              <th scope="col">Sahib</th>
+              <th scope="col">İcazələr</th>
+              <th scope="col" class="num">Balans</th>
+              <th scope="col">Son istifadə</th>
+              <th scope="col"><span class="qn-visually-hidden">Əməliyyatlar</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (client of store.clients(); track client.id) {
+              <tr>
+                <th scope="row">
+                  {{ client.name }}
+                  @if (client.isSandbox) {
+                    <span class="badge off">Sandbox</span>
+                  }
+                  <br /><code class="hint">{{ client.clientId }}</code>
+                </th>
+                <td>{{ ownerLabel(client) }}</td>
+                <td>{{ client.scopes.join(', ') }}</td>
+                <td class="num">{{ money(store.balances()[client.id] ?? 0) }}</td>
+                <td>{{ client.lastUsedAt ? formatDateTime(client.lastUsedAt) : '—' }}</td>
+                <td>
+                  <div class="row-actions">
+                    @if (client.scopes.includes('gifts:issue')) {
+                      <button qnButton variant="secondary" type="button" (click)="startTopUp(client)" [attr.aria-label]="'Balans artır: ' + client.name">Balans artır</button>
+                    }
+                    <button qnButton variant="secondary" type="button" [disabled]="store.busy()" (click)="rotate(client)"
+                      [attr.aria-label]="'Secret yenilə: ' + client.name">Secret yenilə</button>
+                    <button qnButton variant="ghost" type="button" [disabled]="store.busy()" (click)="revoke(client)"
+                      [attr.aria-label]="'Ləğv et: ' + client.name">Ləğv et</button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+  @default {
+    <p class="state" role="status">Yüklənir…</p>
+  }
+}
