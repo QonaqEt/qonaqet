@@ -1576,8 +1576,8 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK"
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -1610,7 +1610,24 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/OtpVerifiedDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OtpVerifiedDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OtpVerifiedDto"
+                }
+              }
+            }
           }
         }
       }
@@ -1643,7 +1660,24 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthTokensDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthTokensDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthTokensDto"
+                }
+              }
+            }
           }
         }
       }
@@ -1675,8 +1709,8 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK"
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -3789,7 +3823,24 @@
         "operationId": "Me_Get",
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeDto"
+                }
+              }
+            }
           }
         }
       },
@@ -4007,7 +4058,24 @@
         "operationId": "MyBusinesses_List",
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyBusinessesDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyBusinessesDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyBusinessesDto"
+                }
+              }
+            }
           }
         }
       }
@@ -4650,6 +4718,31 @@
           }
         }
       },
+      "AuthTokensDto": {
+        "required": [
+          "accessToken",
+          "accessTokenExpiresAt",
+          "refreshToken",
+          "refreshTokenExpiresAt"
+        ],
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          },
+          "accessTokenExpiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "refreshToken": {
+            "type": "string"
+          },
+          "refreshTokenExpiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "BankTransferRequest": {
         "required": [
           "bankReference"
@@ -4728,6 +4821,10 @@
             ]
           }
         }
+      },
+      "BusinessId": {
+        "type": "string",
+        "format": "uuid"
       },
       "BusinessStatus": {
         "enum": [
@@ -5682,6 +5779,128 @@
           }
         }
       },
+      "MeDto": {
+        "required": [
+          "id",
+          "email",
+          "firstName",
+          "lastName",
+          "avatarFileId",
+          "roles",
+          "profileCompleted"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UserId"
+          },
+          "email": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "avatarFileId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Role"
+            }
+          },
+          "profileCompleted": {
+            "type": "boolean"
+          }
+        }
+      },
+      "MembershipRole": {
+        "enum": [
+          "Owner",
+          "Staff",
+          null
+        ]
+      },
+      "MyBusinessDto": {
+        "required": [
+          "businessId",
+          "name",
+          "slug",
+          "type",
+          "status",
+          "role",
+          "logoFileId"
+        ],
+        "type": "object",
+        "properties": {
+          "businessId": {
+            "$ref": "#/components/schemas/BusinessId"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/BusinessType"
+          },
+          "status": {
+            "$ref": "#/components/schemas/BusinessStatus"
+          },
+          "role": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MembershipRole"
+              }
+            ]
+          },
+          "logoFileId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "MyBusinessesDto": {
+        "required": [
+          "businesses",
+          "applications"
+        ],
+        "type": "object",
+        "properties": {
+          "businesses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyBusinessDto"
+            }
+          },
+          "applications": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyBusinessDto"
+            }
+          }
+        }
+      },
       "NotificationPreferenceItem": {
         "required": [
           "type",
@@ -5711,6 +5930,29 @@
           "Leaderboard",
           "Campaigns"
         ]
+      },
+      "OtpVerifiedDto": {
+        "required": [
+          "userId",
+          "isNewUser",
+          "profileCompleted",
+          "tokens"
+        ],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "$ref": "#/components/schemas/UserId"
+          },
+          "isNewUser": {
+            "type": "boolean"
+          },
+          "profileCompleted": {
+            "type": "boolean"
+          },
+          "tokens": {
+            "$ref": "#/components/schemas/AuthTokensDto"
+          }
+        }
       },
       "PayRequest": {
         "required": [
@@ -6347,6 +6589,10 @@
             "format": "int32"
           }
         }
+      },
+      "UserId": {
+        "type": "string",
+        "format": "uuid"
       },
       "ValidateCodeRequest": {
         "required": [

@@ -16,6 +16,7 @@
     "paths": {
       "@qonaqet/api-client": ["./projects/api-client/src/public-api.ts"],
       "@qonaqet/auth": ["./projects/auth/src/public-api.ts"],
+      "@qonaqet/auth/testing": ["./projects/auth/src/testing.ts"],
       "@qonaqet/design-tokens": ["./projects/design-tokens/src/public-api.ts"],
       "@qonaqet/ui": ["./projects/ui/src/public-api.ts"],
       "@qonaqet/util": ["./projects/util/src/public-api.ts"]

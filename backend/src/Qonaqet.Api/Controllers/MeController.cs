@@ -1,11 +1,12 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Qonaqet.Application.Features.Leaderboard.Commands.UpdateLeaderboardSettings;
 using Qonaqet.Application.Features.Leaderboard.Queries.GetMyScore;
 using Qonaqet.Application.Features.Users.Commands.DeleteMe;
 using Qonaqet.Application.Features.Users.Commands.RegisterFcmToken;
 using Qonaqet.Application.Features.Users.Commands.RemoveFcmToken;
-using Qonaqet.Application.Features.Users.Commands.UpdateProfile;
 using Qonaqet.Application.Features.Users.Commands.UpdateNotificationPreferences;
+using Qonaqet.Application.Features.Users.Commands.UpdateProfile;
 using Qonaqet.Application.Features.Users.Queries.GetMe;
 using Qonaqet.Application.Features.Users.Queries.GetNotificationPreferences;
 using Qonaqet.Infrastructure.Web;
@@ -19,6 +20,7 @@ namespace Qonaqet.Api.Controllers;
 public sealed class MeController(ISender sender) : ControllerBase
 {
     [HttpGet]
+    [ProducesResponseType<MeDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get(CancellationToken cancellationToken) =>
         (await sender.Send(new GetMeQuery(), cancellationToken)).ToActionResult();
 
