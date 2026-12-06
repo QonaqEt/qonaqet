@@ -59,6 +59,6 @@ Acceptance:
 - `size`: `XS` | `S` | `M` | `L`.
 - Tanınan əlavə `labels`:
   - `parallel-ok` — epic sırasını gözləmədən paralel götürülə bilər
-  - `blocked-ui-guidelines` — `CLAUDE.md` → "Angular UI guidelines" bölməsi doldurulana qədər **başlanmır**
+  - `blocked-ui-guidelines` — tarixi: UI qaydaları gələnə qədər başlanmırdı (ADR 0010-dan sonra istifadə olunmur)
 - Yeni iş çıxırsa — düzgün epic-ə yeni task əlavə et, scope-u səssizcə genişləndirmə (`CLAUDE.md` → "How Claude Code works", 6).
 - `CLAUDE.md`-dən kənara çıxan arxitektura qərarı `docs/adr/` tələb edir.
