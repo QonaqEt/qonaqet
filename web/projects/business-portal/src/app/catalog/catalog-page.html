@@ -1,0 +1,161 @@
+<div class="head">
+  <h1>Kataloq</h1>
+  @if (editing() === null) {
+    <button qnButton variant="primary" type="button" (click)="startCreate()">Məhsul əlavə et</button>
+  }
+</div>
+
+<p class="notice" role="status" aria-live="polite">{{ store.notice() }}</p>
+@if (store.error() && store.state() === 'ready') {
+  <p class="error" role="alert">{{ store.error() }}</p>
+}
+
+@if (editing() !== null) {
+  <form class="card form" (submit)="submit($event)" novalidate aria-labelledby="catalog-form-title">
+    <h2 id="catalog-form-title">{{ editing() ? 'Məhsulu redaktə et' : 'Yeni məhsul' }}</h2>
+
+    <div class="field">
+      <label for="item-title">Ad</label>
+      <input
+        #titleInput
+        id="item-title"
+        maxlength="120"
+        [value]="form().title"
+        (input)="set('title', $any($event.target).value)"
+        (blur)="validateField('title')"
+        [attr.aria-invalid]="errors().title ? 'true' : null"
+        aria-describedby="item-title-error"
+      />
+      <p id="item-title-error" class="field-error">{{ errors().title }}</p>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label for="item-price">Qiymət (AZN)</label>
+        <input
+          id="item-price"
+          inputmode="decimal"
+          [value]="form().price"
+          (input)="set('price', $any($event.target).value)"
+          (blur)="validateField('price')"
+          [attr.aria-invalid]="errors().price ? 'true' : null"
+          aria-describedby="item-price-error"
+        />
+        <p id="item-price-error" class="field-error">{{ errors().price }}</p>
+      </div>
+      <div class="field">
+        <label for="item-group">Qrup</label>
+        <input id="item-group" list="catalog-groups" maxlength="60" [value]="form().group" (input)="set('group', $any($event.target).value)" aria-describedby="item-group-hint" />
+        <datalist id="catalog-groups">
+          @for (name of store.groupNames(); track name) {
+            <option [value]="name"></option>
+          }
+        </datalist>
+        <p id="item-group-hint" class="hint">Məsələn "İsti içkilər". Boş qalsa "Digər".</p>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="item-description">Təsvir</label>
+      <textarea
+        id="item-description"
+        rows="3"
+        maxlength="1000"
+        [value]="form().description"
+        (input)="set('description', $any($event.target).value)"
+        (blur)="validateField('description')"
+        aria-describedby="item-description-error"
+      ></textarea>
+      <p id="item-description-error" class="field-error">{{ errors().description }}</p>
+    </div>
+
+    <div class="field">
+      <label for="item-image">Şəkil</label>
+      <div class="image-row">
+        @if (form().imageFileId; as fileId) {
+          <img class="thumb large" [src]="imageUrl(fileId)" alt="" />
+          <button qnButton variant="ghost" type="button" (click)="set('imageFileId', null)">Şəkli çıxar</button>
+        }
+        <input #imageInput id="item-image" type="file" accept="image/jpeg,image/png" (change)="pickImage(imageInput)" aria-describedby="item-image-hint item-image-error" />
+      </div>
+      <p id="item-image-hint" class="hint">JPG və ya PNG, ən çox 5 MB.@if (uploading()) { Yüklənir…}</p>
+      <p id="item-image-error" class="field-error">{{ errors().image }}</p>
+    </div>
+
+    <div class="checks">
+      <label class="check">
+        <input type="checkbox" [checked]="form().isGiftable" (change)="set('isGiftable', $any($event.target).checked)" />
+        Hədiyyə edilə bilər
+      </label>
+      <label class="check">
+        <input type="checkbox" [checked]="form().isActive" (change)="set('isActive', $any($event.target).checked)" />
+        Aktivdir (müştərilər görür)
+      </label>
+    </div>
+
+    <div class="actions">
+      <button qnButton variant="ghost" type="button" (click)="cancel()">İmtina</button>
+      <button qnButton variant="primary" type="submit" [loading]="store.saving()" [disabled]="uploading()">Yadda saxla</button>
+    </div>
+  </form>
+}
+
+@switch (store.state()) {
+  @case ('error') {
+    <div class="state" role="alert">
+      <p>{{ store.error() }}</p>
+      <button qnButton type="button" (click)="store.load()">Yenidən cəhd et</button>
+    </div>
+  }
+  @case ('ready') {
+    @if (store.items().length === 0) {
+      <p class="state">Kataloq boşdur. İlk məhsulu əlavə edin: hədiyyələr və təkliflər kataloqdan seçilir.</p>
+    }
+    @for (group of store.groups(); track group.name) {
+      <section [attr.aria-label]="group.name">
+        <h2>{{ group.name }}</h2>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col"><span class="qn-visually-hidden">Şəkil</span></th>
+              <th scope="col">Ad</th>
+              <th scope="col" class="num">Qiymət</th>
+              <th scope="col">Hədiyyə</th>
+              <th scope="col">Status</th>
+              <th scope="col"><span class="qn-visually-hidden">Əməliyyatlar</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of group.items; track item.id) {
+              <tr [class.inactive]="!item.isActive">
+                <td>
+                  @if (item.imageFileId; as fileId) {
+                    <img class="thumb" [src]="imageUrl(fileId)" alt="" loading="lazy" />
+                  }
+                </td>
+                <th scope="row">
+                  {{ item.title }}
+                  @if (item.description) {
+                    <span class="hint block">{{ item.description }}</span>
+                  }
+                </th>
+                <td class="num">{{ formatQepik(item.priceQepik) }}</td>
+                <td>{{ item.isGiftable ? 'Bəli' : 'Xeyr' }}</td>
+                <td>{{ item.isActive ? 'Aktiv' : 'Gizli' }}</td>
+                <td>
+<div class="row-actions">
+                  <button qnButton variant="secondary" type="button" (click)="startEdit(item)" [attr.aria-label]="'Redaktə et: ' + item.title">Redaktə</button>
+                  <button qnButton variant="ghost" type="button" (click)="remove(item)" [attr.aria-label]="'Sil: ' + item.title">Sil</button>
+                </div>
+</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    }
+  }
+  @default {
+    <p class="state" role="status">Yüklənir…</p>
+  }
+}

@@ -24,7 +24,7 @@ Mənbə: `docs/epics/Exx.md`. Dəyişmək üçün: `scripts/epic.py claim|releas
 | [E14](epics/E14.md) | Mobile foundation | ✅ done | @Tapdiq49 | 10/10 | — |
 | [E15](epics/E15.md) | Mobile user features | ✅ done | @Tapdiq49 | 10/10 | — |
 | [E16](epics/E16.md) | Mobile business mode | ✅ done | @Tapdiq49 | 5/5 | — |
-| [E17](epics/E17.md) | Business portal (web) | 🔄 in-progress | @Tapdiq49 | 6/10 | — |
+| [E17](epics/E17.md) | Business portal (web) | 🔄 in-progress | @Tapdiq49 | 7/10 | — |
 | [E18](epics/E18.md) | Admin & corporate portal (web) | ⬜ todo · 🟢 götürülə bilər | — | 0/6 | — |
 | [E19](epics/E19.md) | Landing website (web) | ⬜ todo · 🟢 götürülə bilər | — | 0/11 | — |
 | [E20](epics/E20.md) | Production readiness | ⬜ todo | — | 0/7 | E17, E18, E19 |
@@ -302,7 +302,7 @@ Yoxdur.
 
 ## E17 — Business portal (web)
 
-🔄 in-progress · @Tapdiq49 · 6/10 task
+🔄 in-progress · @Tapdiq49 · 7/10 task
 
 | | Task | Ad | Area | Priority | Size |
 |---|---|---|---|---|---|
@@ -311,7 +311,7 @@ Yoxdur.
 | ✅ | E17-T03 | business-portal skeleti və auth | web-business | p0 | M |
 | ✅ | E17-T04 | Kod yoxla / Təhvil ver ekranı | web-business | p0 | L |
 | ✅ | E17-T05 | Dashboard və hesabatlar | web-business | p1 | L |
-| ⬜ | E17-T06 | Kataloq, təkliflər və askıda girişi | web-business | p1 | L |
+| ✅ | E17-T06 | Kataloq, təkliflər və askıda girişi | web-business | p1 | L |
 | ⬜ | E17-T07 | Ledger, payout-lar və staff/parametrlər | web-business | p1 | M |
 | ⬜ | E17-T08 | İnteqrasiyalar bölməsi | web-business | p1 | L |
 | ⬜ | E17-T09 | Brend bölməsi və reytinq sertifikatı | web-business | p2 | M |

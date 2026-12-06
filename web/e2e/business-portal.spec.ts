@@ -206,3 +206,58 @@ test('sahib paneldə göstəriciləri və qrafiki, satışlarda cədvəli görü
   expect((await download).suggestedFilename()).toMatch(/^qonaqet-hesabat-\d{4}-\d{2}-\d{2}-\d{4}-\d{2}-\d{2}\.csv$/);
   expect(errors).toEqual([]);
 });
+
+test('işçi askıya məhsul əlavə edir; sahib kataloqa məhsul əlavə edir', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  let role = 'Staff';
+  const catalog = [{ id: 'i1', businessId: 'b1', title: 'Çay', priceQepik: 300, group: 'İsti içkilər', isActive: true, isGiftable: true }];
+  const offers: unknown[] = [];
+  let suspendedBody: unknown;
+  let catalogBody: unknown;
+  await mockApi(page, {
+    'GET /api/v1/me': () => ({ status: 200, json: { ...staff, roles: [role === 'Owner' ? 'BusinessOwner' : 'BusinessStaff'] } }),
+    'GET /api/v1/business/mine': () => ({
+      status: 200,
+      json: { businesses: [{ businessId: 'b1', name: 'Çayxana', slug: 'cayxana', type: 'Cafe', status: 'Active', role }], applications: [] },
+    }),
+    'GET /api/v1/business/b1/offers': () => ({ status: 200, json: offers }),
+    'GET /api/v1/business/b1/catalog': () => ({ status: 200, json: catalog }),
+    'GET /api/v1/categories': () => ({
+      status: 200,
+      json: [{ id: 'c1', code: 'c1', name: 'Hamı', sortOrder: 0, privacyLevel: 'Public', isActive: true, isDeleted: false }],
+    }),
+    'POST /api/v1/business/b1/offers/suspended': (body) => {
+      suspendedBody = body;
+      const created = { id: 'o1', businessId: 'b1', type: 'Suspended', title: 'Çay', categoryId: 'c1', categoryLabel: 'Hamı', donorDisplay: 'Anonymous', isActive: true, dailyQuota: 0, availableToday: 0, totalQuantity: 2, remaining: 2, createdAt: new Date().toISOString() };
+      offers.push(created);
+      return { status: 201, json: created };
+    },
+    'POST /api/v1/business/b1/catalog': (body) => {
+      catalogBody = body;
+      return { status: 201, json: { id: 'i2', businessId: 'b1', ...(body as object) } };
+    },
+  });
+  await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [KEY, JSON.stringify(tokens('a1'))] as const);
+
+  await page.goto('/offers');
+  await page.getByLabel('Məhsul').selectOption({ label: 'Çay' });
+  await page.getByRole('button', { name: 'Artır' }).click();
+  await page.getByRole('button', { name: 'Askıya əlavə et: 2 × Çay' }).click();
+  await expect(page.getByText('Askıya əlavə olundu: 2 × Çay')).toBeVisible();
+  expect(suspendedBody).toEqual({ categoryId: 'c1', title: 'Çay', catalogItemId: 'i1', quantity: 2, donorDisplay: 'Anonymous', donorName: null });
+  await expect(page.getByRole('button', { name: 'Gündəlik təklif yarat' })).toHaveCount(0);
+
+  role = 'Owner';
+  await page.goto('/catalog');
+  await expect(page.getByRole('heading', { level: 2, name: 'İsti içkilər' })).toBeVisible();
+  await page.getByRole('button', { name: 'Məhsul əlavə et' }).click();
+  await page.getByLabel('Ad', { exact: true }).fill('Paxlava');
+  await page.getByLabel('Qiymət (AZN)').fill('4,50');
+  await page.getByLabel('Qrup').fill('Şirniyyat');
+  await page.getByRole('button', { name: 'Yadda saxla' }).click();
+  await expect(page.getByText('Əlavə olundu: Paxlava')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Şirniyyat' })).toBeVisible();
+  expect(catalogBody).toMatchObject({ title: 'Paxlava', priceQepik: 450, group: 'Şirniyyat', isGiftable: true });
+  expect(errors).toEqual([]);
+});

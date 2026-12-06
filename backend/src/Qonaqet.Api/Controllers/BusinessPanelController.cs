@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Qonaqet.Application.Features.Catalog.Common;
 using Qonaqet.Application.Features.Businesses.Commands.AddStaff;
 using Qonaqet.Application.Features.Businesses.Commands.ChangeBusinessSettings;
 using Qonaqet.Application.Features.Businesses.Commands.RemoveStaff;
@@ -90,10 +91,12 @@ public sealed class BusinessPanelController(ISender sender) : ControllerBase
         (await sender.Send(new ListBusinessPayoutsQuery(BusinessId.From(businessId), page, pageSize), cancellationToken)).ToActionResult();
 
     [HttpGet("catalog")]
+    [ProducesResponseType<IReadOnlyList<CatalogItemDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> ListCatalog(Guid businessId, CancellationToken cancellationToken) =>
         (await sender.Send(new ListCatalogItemsQuery(BusinessId.From(businessId)), cancellationToken)).ToActionResult();
 
     [HttpPost("catalog")]
+    [ProducesResponseType<CatalogItemDto>(StatusCodes.Status201Created)]
     public async Task<IActionResult> CreateCatalogItem(Guid businessId, CatalogItemRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -105,6 +108,7 @@ public sealed class BusinessPanelController(ISender sender) : ControllerBase
     }
 
     [HttpPut("catalog/{itemId:guid}")]
+    [ProducesResponseType<CatalogItemDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> UpdateCatalogItem(Guid businessId, Guid itemId, CatalogItemRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -116,6 +120,7 @@ public sealed class BusinessPanelController(ISender sender) : ControllerBase
     }
 
     [HttpDelete("catalog/{itemId:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> DeleteCatalogItem(Guid businessId, Guid itemId, [FromQuery] string? reason, CancellationToken cancellationToken) =>
         (await sender.Send(new DeleteCatalogItemCommand(BusinessId.From(businessId), CatalogItemId.From(itemId), reason), cancellationToken)).ToActionResult();
 

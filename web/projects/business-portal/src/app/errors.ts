@@ -20,6 +20,17 @@ const MESSAGES: Record<string, string> = {
   reverse_window_passed: 'Geri alma müddəti (15 dəqiqə) bitib.',
   reverse_conflict: 'Təhvil bu arada dəyişdi. Siyahını yeniləyin.',
   range_invalid: 'Tarix aralığı düzgün deyil: başlanğıc sondan əvvəl olmalı, ən çox 92 gün.',
+  catalog_item_not_found: 'Məhsul tapılmadı (silinmiş ola bilər).',
+  catalog_image_invalid: 'Şəkil tapılmadı və ya bu biznesə aid deyil. Yenidən yükləyin.',
+  file_too_large: 'Fayl çox böyükdür (ən çox 5 MB).',
+  file_type_not_allowed: 'Yalnız JPG və ya PNG şəkil yükləmək olar.',
+  file_empty: 'Fayl boşdur.',
+  offer_not_found: 'Təklif tapılmadı (silinmiş ola bilər).',
+  offer_not_editable: 'Bu təklif dəyişdirilə bilməz.',
+  offer_catalog_item_invalid: 'Seçilmiş məhsul bu biznesin kataloqunda yoxdur.',
+  category_inactive: 'Bu kateqoriya aktiv deyil.',
+  category_not_found: 'Kateqoriya tapılmadı.',
+  validation_failed: 'Sahələri yoxlayın: bəziləri düzgün doldurulmayıb.',
   rate_limited: 'Çox sürətli sorğu. Bir az gözləyib yenidən cəhd edin.',
 };
 
