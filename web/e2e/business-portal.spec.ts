@@ -394,3 +394,62 @@ test('sahib client yaradır, secret-i bir dəfə görür, webhook əlavə edib �
   expect(redelivered).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('ayın qalibi sertifikatı PDF kimi endirir; brend istifadəçisi kupon kodunu yoxlayır', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  let roles = ['BusinessOwner'];
+  let polls = 0;
+  const cert = (status: string) => ({ id: 'cert1', periodKey: '2026-12', points: 120, isFinal: false, status, createdAt: new Date().toISOString() });
+  await mockApi(page, {
+    'GET /api/v1/me': () => ({ status: 200, json: { ...staff, roles } }),
+    'GET /api/v1/business/mine': () => ({
+      status: 200,
+      json: { businesses: [{ businessId: 'b1', name: 'Çayxana', slug: 'cayxana', type: 'Cafe', status: 'Active', role: 'Owner' }], applications: [] },
+    }),
+    'GET /api/v1/business/b1/leaderboard': () => ({
+      status: 200,
+      json: {
+        places: [
+          { periodType: 'Week', periodKey: '2026-W49', rank: 2, points: 30 },
+          { periodType: 'Month', periodKey: '2026-12', rank: 1, points: 120 },
+          { periodType: 'Month', periodKey: '2026-11', rank: 4, points: 60 },
+          { periodType: 'AllTime', periodKey: 'all', rank: 5, points: 800 },
+        ],
+        certificatePeriods: ['2026-12'],
+        certificates: [],
+      },
+    }),
+    'POST /api/v1/business/b1/certificates': () => ({ status: 202, json: cert('Pending') }),
+    'GET /api/v1/business/b1/certificates/cert1': () => ({ status: 200, json: cert(++polls > 1 ? 'Ready' : 'Pending') }),
+    'GET /api/v1/brand/coupons': () => ({
+      status: 200,
+      json: [{ id: 'k1', brandId: 'br', title: 'Kino −20%', eligibleCategoryIds: [], codeType: 'Unique', perUserLimit: 1, validFrom: '2026-01-01T00:00:00Z', validUntil: '2099-01-01T00:00:00Z', isActive: true, codes: { total: 100, assigned: 40, used: 10 } }],
+    }),
+    'POST /api/v1/brand/coupons/validate': (body) => ({
+      status: 200,
+      json: { couponId: 'k1', title: 'Kino −20%', codeType: 'Unique', code: (body as { code: string }).code, validatedAt: new Date().toISOString() },
+    }),
+  });
+  await page.route('**/api/v1/business/b1/certificates/cert1/file', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/pdf', headers: { 'Content-Disposition': 'attachment' }, body: '%PDF-1.4\n%%EOF' }),
+  );
+  await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [KEY, JSON.stringify(tokens('a1'))] as const);
+
+  await page.goto('/leaderboard');
+  await expect(page.getByText('Bu ayın ən qonaqpərvər biznesi sizsiniz!')).toBeVisible();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Sertifikatı endir · Dekabr 2026' }).click();
+  expect((await download).suggestedFilename()).toBe('qonaqet-sertifikat-2026-12.pdf');
+  await expect(page.getByText('Sertifikat endirildi: Dekabr 2026')).toBeVisible();
+
+  roles = ['BrandUser'];
+  await page.goto('/brand');
+  await expect(page.getByRole('cell', { name: 'Unikal kodlar' })).toBeVisible();
+  await expect(page.getByLabel('Kupon kodu')).toBeFocused();
+  await page.keyboard.type('kino-7x2q');
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Kod etibarlıdır')).toBeVisible();
+  await expect(page.getByText('KINO-7X2Q')).toBeVisible();
+  expect(errors).toEqual([]);
+});

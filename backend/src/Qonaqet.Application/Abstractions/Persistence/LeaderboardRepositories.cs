@@ -63,3 +63,10 @@ public interface ILeaderboardSubjects
     Task<IReadOnlyDictionary<Guid, LeaderboardSubject>> VisibleAsync(
         ScoreSubjectType subjectType, IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken);
 }
+
+/// <summary><c>businessCertificates</c> (Mongo): "ayın ən qonaqpərvər biznesi" sertifikat sorğuları.</summary>
+public interface IBusinessCertificateRepository : IRepository<BusinessCertificate, BusinessCertificateId>
+{
+    /// <summary>Biznesin son sertifikat sorğuları, ən yenilər əvvəl.</summary>
+    Task<IReadOnlyList<BusinessCertificate>> ListForBusinessAsync(Guid businessId, int limit, CancellationToken cancellationToken);
+}

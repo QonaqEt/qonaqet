@@ -20,6 +20,9 @@ public enum FilePurpose
 
     /// <summary>Korporativ/CSR PDF hesabatı (Worker yaradır).</summary>
     Report,
+
+    /// <summary>Biznesin reytinq sertifikatı, PDF (Worker yaradır).</summary>
+    Certificate,
 }
 
 /// <summary>Faylın sahibi olan obyekt növü.</summary>
@@ -117,7 +120,7 @@ public sealed record FilePolicy(IReadOnlyList<string> ContentTypes, long MaxSize
         FilePurpose.VerificationDocument => Documents,
         FilePurpose.Logo or FilePurpose.Banner or FilePurpose.CatalogImage or FilePurpose.GiftImage => Images,
         FilePurpose.CouponCsv or FilePurpose.RecipientCsv => CsvFiles,
-        FilePurpose.Report => Reports,
+        FilePurpose.Report or FilePurpose.Certificate => Reports,
         _ => throw new ArgumentOutOfRangeException(nameof(purpose), purpose, null),
     };
 }

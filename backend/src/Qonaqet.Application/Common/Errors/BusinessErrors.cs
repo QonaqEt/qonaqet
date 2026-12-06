@@ -31,4 +31,14 @@ public static class BusinessErrors
     public static readonly Error CannotRemoveOwner = Error.Conflict("cannot_remove_owner", "Biznes sahibini işçi kimi çıxarmaq olmaz.");
 
     public static readonly Error NotActive = Error.Conflict("business_not_active", "Biznes aktiv deyil.");
+
+    public static readonly Error CertificatePeriodInvalid =
+        Error.Validation("certificate_period_invalid", "Sertifikat yalnız cari və ya keçən ay üçün istənə bilər.");
+
+    public static readonly Error CertificateNotEligible =
+        Error.Conflict("certificate_not_eligible", "Sertifikat yalnız həmin ay biznes reytinqində 1-ci yerdə olan biznesə verilir.");
+
+    public static readonly Error CertificateNotFound = Error.NotFound("certificate_not_found", "Sertifikat tapılmadı.");
+
+    public static readonly Error CertificateNotReady = Error.Conflict("certificate_not_ready", "Sertifikat hələ hazırlanır.");
 }

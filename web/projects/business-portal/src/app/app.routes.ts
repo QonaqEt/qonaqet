@@ -3,7 +3,7 @@ import { Router, Routes } from '@angular/router';
 import { AuthService, guestGuard, roleGuard } from '@qonaqet/auth';
 import { PORTAL_ROLES, SECTIONS } from './navigation';
 
-/** Hazır bölmələrin öz route-ları; qalanları hələ skeletdir (SectionPage). */
+/** Bölmələrin öz route-ları; route-u olmayan bölmə skelet kimi göstərilir (SectionPage). */
 const SECTION_ROUTES: Partial<Record<string, () => Promise<Routes>>> = {
   redeem: () => import('./redeem/redeem.routes').then((m) => m.REDEEM_ROUTES),
   dashboard: () => import('./reports/reports.routes').then((m) => m.DASHBOARD_ROUTES),
@@ -14,6 +14,8 @@ const SECTION_ROUTES: Partial<Record<string, () => Promise<Routes>>> = {
   staff: () => import('./staff/staff.routes').then((m) => m.STAFF_ROUTES),
   settings: () => import('./settings/settings.routes').then((m) => m.SETTINGS_ROUTES),
   integrations: () => import('./integrations/integrations.routes').then((m) => m.INTEGRATIONS_ROUTES),
+  leaderboard: () => import('./leaderboard/leaderboard.routes').then((m) => m.LEADERBOARD_ROUTES),
+  brand: () => import('./brand/brand.routes').then((m) => m.BRAND_ROUTES),
 };
 
 /** Girişdən sonra rola uyğun ilk bölmə (guard kimi: istifadəçi yükləndikdən sonra işləyir). */

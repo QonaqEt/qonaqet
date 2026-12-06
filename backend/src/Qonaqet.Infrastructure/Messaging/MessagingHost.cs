@@ -43,6 +43,7 @@ public static class MessagingHostRegistration
         services.AddSingleton<IIntegrationEventConsumer, PaymentFulfillmentConsumer>();
         services.AddSingleton<IIntegrationEventConsumer, GiftEventsConsumer>();
         services.AddSingleton<IIntegrationEventConsumer, CorporateReportsConsumer>();
+        services.AddSingleton<IIntegrationEventConsumer, BusinessCertificatesConsumer>();
         services.AddSingleton<IIntegrationEventConsumer, ScoreConsumer>();
         services.AddSingleton<IIntegrationEventConsumer, PartnerGiftConsumer>();
         services.Configure<WebhookOptions>(configuration.GetSection(WebhookOptions.SectionName));

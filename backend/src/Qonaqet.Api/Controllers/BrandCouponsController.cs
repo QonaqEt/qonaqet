@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Qonaqet.Application.Features.Plus.Common;
 using Qonaqet.Application.Features.Plus.Commands.ValidateCouponCode;
 using Qonaqet.Application.Features.Plus.Queries.GetBrandCoupons;
 using Qonaqet.Infrastructure.Web;
@@ -12,11 +14,13 @@ namespace Qonaqet.Api.Controllers;
 public sealed class BrandCouponsController(ISender sender) : ControllerBase
 {
     [HttpGet]
+    [ProducesResponseType<IReadOnlyList<CouponDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> List(CancellationToken cancellationToken) =>
         (await sender.Send(new GetBrandCouponsQuery(), cancellationToken)).ToActionResult();
 
     /// <summary>Kodu yoxlayır; unikal kod istifadə olunmuş kimi işarələnir.</summary>
     [HttpPost("validate")]
+    [ProducesResponseType<CouponValidationDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Validate(ValidateCodeRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);

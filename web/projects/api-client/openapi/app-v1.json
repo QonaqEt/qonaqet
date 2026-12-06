@@ -1723,7 +1723,33 @@
         "operationId": "BrandCoupons_List",
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CouponDto"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CouponDto"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CouponDto"
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1756,7 +1782,24 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/CouponValidationDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CouponValidationDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CouponValidationDto"
+                }
+              }
+            }
           }
         }
       }
@@ -2380,6 +2423,199 @@
               "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PagedResultOfPartnerRequestLogItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/business/{businessId}/leaderboard": {
+      "get": {
+        "tags": [
+          "BusinessLeaderboard"
+        ],
+        "operationId": "BusinessLeaderboard_Standing",
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessStandingDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessStandingDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessStandingDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/business/{businessId}/certificates": {
+      "post": {
+        "tags": [
+          "BusinessLeaderboard"
+        ],
+        "operationId": "BusinessLeaderboard_RequestCertificate",
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CertificateRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CertificateRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CertificateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessCertificateDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessCertificateDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessCertificateDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/business/{businessId}/certificates/{certificateId}": {
+      "get": {
+        "tags": [
+          "BusinessLeaderboard"
+        ],
+        "operationId": "BusinessLeaderboard_Certificate",
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "certificateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessCertificateDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessCertificateDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessCertificateDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/business/{businessId}/certificates/{certificateId}/file": {
+      "get": {
+        "tags": [
+          "BusinessLeaderboard"
+        ],
+        "operationId": "BusinessLeaderboard_CertificateFile",
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "certificateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "byte"
                 }
               }
             }
@@ -5701,6 +5937,59 @@
           }
         }
       },
+      "BusinessCertificateDto": {
+        "required": [
+          "id",
+          "periodKey",
+          "points",
+          "isFinal",
+          "status",
+          "createdAt",
+          "completedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "periodKey": {
+            "type": "string"
+          },
+          "points": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "isFinal": {
+            "type": "boolean"
+          },
+          "status": {
+            "$ref": "#/components/schemas/BusinessCertificateStatus"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "BusinessCertificateStatus": {
+        "enum": [
+          "Pending",
+          "Ready",
+          "Failed"
+        ]
+      },
       "BusinessDto": {
         "required": [
           "id",
@@ -5888,6 +6177,41 @@
               "string"
             ],
             "format": "int64"
+          }
+        }
+      },
+      "BusinessPlaceDto": {
+        "required": [
+          "periodType",
+          "periodKey",
+          "rank",
+          "points"
+        ],
+        "type": "object",
+        "properties": {
+          "periodType": {
+            "$ref": "#/components/schemas/LeaderboardPeriodType"
+          },
+          "periodKey": {
+            "type": "string"
+          },
+          "rank": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "points": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -6147,6 +6471,34 @@
           },
           "truncated": {
             "type": "boolean"
+          }
+        }
+      },
+      "BusinessStandingDto": {
+        "required": [
+          "places",
+          "certificatePeriods",
+          "certificates"
+        ],
+        "type": "object",
+        "properties": {
+          "places": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BusinessPlaceDto"
+            }
+          },
+          "certificatePeriods": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "certificates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BusinessCertificateDto"
+            }
           }
         }
       },
@@ -6597,6 +6949,20 @@
           }
         }
       },
+      "CertificateRequest": {
+        "required": [
+          "periodKey"
+        ],
+        "type": "object",
+        "properties": {
+          "periodKey": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "ClientRequest": {
         "required": [
           "name",
@@ -6733,6 +7099,40 @@
           }
         }
       },
+      "CouponCodeCounts": {
+        "required": [
+          "total",
+          "assigned",
+          "used"
+        ],
+        "type": "object",
+        "properties": {
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "assigned": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "used": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "CouponCodesRequest": {
         "required": [
           "codes"
@@ -6755,6 +7155,124 @@
           "Shared",
           "Unique"
         ]
+      },
+      "CouponDto": {
+        "required": [
+          "id",
+          "brandId",
+          "title",
+          "description",
+          "imageFileId",
+          "eligibleCategoryIds",
+          "codeType",
+          "sharedCode",
+          "perUserLimit",
+          "validFrom",
+          "validUntil",
+          "isActive",
+          "codes"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "brandId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "imageFileId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "eligibleCategoryIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "codeType": {
+            "$ref": "#/components/schemas/CouponCodeType"
+          },
+          "sharedCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "perUserLimit": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "validFrom": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "validUntil": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "codes": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CouponCodeCounts"
+              }
+            ]
+          }
+        }
+      },
+      "CouponValidationDto": {
+        "required": [
+          "couponId",
+          "title",
+          "codeType",
+          "code",
+          "validatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "couponId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "codeType": {
+            "$ref": "#/components/schemas/CouponCodeType"
+          },
+          "code": {
+            "type": "string"
+          },
+          "validatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       },
       "CreateCouponRequest": {
         "required": [
@@ -7133,7 +7651,8 @@
           "CouponCsv",
           "RecipientCsv",
           "GiftImage",
-          "Report"
+          "Report",
+          "Certificate"
         ]
       },
       "GiftExpiryAction": {
@@ -9143,6 +9662,9 @@
     },
     {
       "name": "BusinessIntegrationClients"
+    },
+    {
+      "name": "BusinessLeaderboard"
     },
     {
       "name": "BusinessOffers"

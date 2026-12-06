@@ -139,6 +139,7 @@ public static class LeaderboardRegistration
         services.AddScoped<ILeaderboardRepository, LeaderboardRepository>();
         services.AddScoped<IScorePointSettings, ScorePointSettings>();
         services.AddScoped<LeaderboardReader>();
+        services.AddScoped<Application.Features.Leaderboard.Common.LeaderboardPosition>();
         services.AddScoped<ILeaderboardSubjects, Mongo.Repositories.LeaderboardSubjectsReader>();
         return services;
     }
