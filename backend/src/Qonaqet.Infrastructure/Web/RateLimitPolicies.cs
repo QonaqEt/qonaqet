@@ -31,6 +31,12 @@ public static class RateLimitPolicies
     /// <summary>Hədiyyə linki (ictimai səhifə, paylaşma/yeniləmə): istifadəçi (yoxdursa IP) başına dəqiqədə 30 — token bearer-dir.</summary>
     public const string GiftLink = "gift-link";
 
+    /// <summary>
+    /// Hədiyyə önizləməsi (landing SSR və link önizləmələri): IP başına dəqiqədə 600 — landing serveri bütün ziyarətçilər üçün bir IP-dən
+    /// gəlir. Token 32 təsadüfi baytdır, ona görə yüksək limit təxmin etməyə imkan vermir; önizləmə məzmun və kod qaytarmır.
+    /// </summary>
+    public const string GiftPreview = "gift-preview";
+
     /// <summary>Ödəniş statusu (tətbiq sorğulayır): istifadəçi (yoxdursa IP) başına dəqiqədə 60.</summary>
     public const string Payment = "payment";
 
@@ -70,6 +76,7 @@ public static class RateLimitPolicies
             o.AddValkeyFixedWindowPolicy(Redeem, UserOrIp, 60, TimeSpan.FromMinutes(1));
             o.AddValkeyFixedWindowPolicy(Payment, UserOrIp, 60, TimeSpan.FromMinutes(1));
             o.AddValkeyFixedWindowPolicy(GiftLink, UserOrIp, 30, TimeSpan.FromMinutes(1));
+            o.AddValkeyFixedWindowPolicy(GiftPreview, ClientIp, 600, TimeSpan.FromMinutes(1));
             o.AddValkeyFixedWindowPolicy(PaymentCallback, ClientIp, 120, TimeSpan.FromMinutes(1));
             o.AddPolicy(Partner, context =>
             {

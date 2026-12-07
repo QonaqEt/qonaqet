@@ -17,7 +17,7 @@ export default defineConfig({
   use: { trace: 'off' },
   projects: apps.map((app) => ({
     name: app.name,
-    testMatch: `${app.name}.spec.ts`,
+    testMatch: `${app.name}*.spec.ts`,
     use: {
       ...devices['Desktop Chrome'],
       baseURL: `http://127.0.0.1:${app.port}`,

@@ -69,6 +69,35 @@ public sealed class PublicGiftTests(PaymentsFixture fixture)
     }
 
     [Fact]
+    public async Task Preview_shows_theme_and_sender_without_opening_the_gift()
+    {
+        fixture.SkipIfUnavailable();
+        var push = new RecordingPushSender();
+        await using var host = await fixture.HostAsync(configure: s => s.AddSingleton<IPushSender>(push));
+        var shop = await GiftTestData.ShopAsync(host, "gpreview");
+        var sender = await host.LoginAsync("gpreview-sender@example.az");
+        using (await host.SendAsync(HttpMethod.Post, "/api/v1/me/fcm-token", Access(sender), new { token = "preview-device" }))
+        {
+        }
+
+        var (giftId, token) = await GiftTestData.DeliveredAsync(host, sender, GiftTestData.Voucher(shop, display: "Anonymous", email: "bala@example.az"));
+
+        using var preview = await host.GetAsync($"/api/v1/public/gifts/{token}/preview", null);
+        Assert.Equal(HttpStatusCode.OK, preview.StatusCode);
+        var text = await preview.Content.ReadAsStringAsync(Ct);
+        var body = await host.JsonAsync(preview);
+        Assert.Equal("Anonim dost", body.GetProperty("senderName").GetString());
+        Assert.False(string.IsNullOrEmpty(body.GetProperty("theme").GetString()));
+        Assert.DoesNotContain("codes", text, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("bala@example.az", text, StringComparison.OrdinalIgnoreCase);
+
+        // Önizləmə hədiyyəni açılmış saymır və göndərənə bildiriş getmir.
+        Assert.NotEqual("Opened", (await GiftTestData.GiftDocAsync(host, giftId))["status"].AsString);
+        Assert.Empty(push.TitlesFor("preview-device"));
+        Assert.Equal("gift_not_found", await GiftTestData.ErrorCodeAsync(await host.GetAsync("/api/v1/public/gifts/short/preview", null)));
+    }
+
+    [Fact]
     public async Task Token_is_stored_only_as_a_hash_and_is_never_logged()
     {
         fixture.SkipIfUnavailable();

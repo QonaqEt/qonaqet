@@ -7697,7 +7697,64 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicGiftDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicGiftDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicGiftDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/gifts/{token}/preview": {
+      "get": {
+        "tags": [
+          "PublicGifts"
+        ],
+        "operationId": "PublicGifts_Preview",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicGiftPreviewDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicGiftPreviewDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicGiftPreviewDto"
+                }
+              }
+            }
           }
         }
       }
@@ -7720,7 +7777,24 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceivedGiftDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceivedGiftDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceivedGiftDto"
+                }
+              }
+            }
           }
         }
       }
@@ -11481,6 +11555,67 @@
           "Certificate"
         ]
       },
+      "GiftBusinessDto": {
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "address",
+          "latitude",
+          "longitude"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "latitude": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "longitude": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "GiftCodesDto": {
+        "required": [
+          "qrPayload",
+          "qr",
+          "shortCode"
+        ],
+        "type": "object",
+        "properties": {
+          "qrPayload": {
+            "type": "string"
+          },
+          "qr": {
+            "$ref": "#/components/schemas/QrMatrix"
+          },
+          "shortCode": {
+            "type": "string"
+          }
+        }
+      },
       "GiftExpiryAction": {
         "enum": [
           "RefundToPayer",
@@ -13187,6 +13322,168 @@
             "items": {
               "$ref": "#/components/schemas/CatalogItemDto"
             }
+          }
+        }
+      },
+      "PublicGiftDto": {
+        "required": [
+          "theme",
+          "senderName",
+          "recipientName",
+          "message",
+          "kind",
+          "scope",
+          "items",
+          "amountQepik",
+          "remainingQepik",
+          "status",
+          "deliveredAt",
+          "expiresAt",
+          "isRedeemable",
+          "isClaimedToAccount",
+          "codes",
+          "businesses"
+        ],
+        "type": "object",
+        "properties": {
+          "theme": {
+            "$ref": "#/components/schemas/GiftTheme"
+          },
+          "senderName": {
+            "type": "string"
+          },
+          "recipientName": {
+            "type": "string"
+          },
+          "message": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kind": {
+            "$ref": "#/components/schemas/GiftKind"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/GiftScope"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GiftItemDto"
+            }
+          },
+          "amountQepik": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "remainingQepik": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "status": {
+            "$ref": "#/components/schemas/GiftStatus"
+          },
+          "deliveredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isRedeemable": {
+            "type": "boolean"
+          },
+          "isClaimedToAccount": {
+            "type": "boolean"
+          },
+          "codes": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GiftCodesDto"
+              }
+            ]
+          },
+          "businesses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GiftBusinessDto"
+            }
+          }
+        }
+      },
+      "PublicGiftPreviewDto": {
+        "required": [
+          "theme",
+          "senderName"
+        ],
+        "type": "object",
+        "properties": {
+          "theme": {
+            "$ref": "#/components/schemas/GiftTheme"
+          },
+          "senderName": {
+            "type": "string"
+          }
+        }
+      },
+      "QrMatrix": {
+        "required": [
+          "version",
+          "size",
+          "rows"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "size": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ReceivedGiftDto": {
+        "required": [
+          "id",
+          "gift"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "gift": {
+            "$ref": "#/components/schemas/PublicGiftDto"
           }
         }
       },

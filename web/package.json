@@ -14,7 +14,8 @@
     "lint": "node tools/lint/lint.mjs && tsc -p tools/openapi-gen && tsc -p projects/api-client/tsconfig.lib.json && node --test \"tools/**/*.test.mjs\" \"tools/**/*.test.ts\"",
     "pretest": "npm run generate:api",
     "test": "ng test",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "og": "node tools/og/render-og.mjs"
   },
   "engines": {
     "node": ">=22"
