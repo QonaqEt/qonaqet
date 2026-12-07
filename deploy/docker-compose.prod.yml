@@ -83,7 +83,7 @@ services:
     logging: *logging
 
   postgres:
-    image: postgres:18.6-alpine
+    image: postgres:19.0-alpine
     env_file: *infra-env-file
     volumes:
       - postgres-data-18:/var/lib/postgresql
@@ -108,7 +108,7 @@ services:
     logging: *logging
 
   rabbitmq:
-    image: rabbitmq:4.4.0-management-alpine
+    image: rabbitmq:4.4.1-management-alpine
     env_file: *infra-env-file
     volumes:
       - rabbitmq-data:/var/lib/rabbitmq
@@ -138,7 +138,7 @@ services:
     logging: *logging
 
   rustfs-init:
-    image: amazon/aws-cli:2.40.3
+    image: amazon/aws-cli:2.43.3
     depends_on:
       rustfs:
         condition: service_healthy
