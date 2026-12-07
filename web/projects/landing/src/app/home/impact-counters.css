@@ -1,0 +1,53 @@
+.counters {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--qn-space-4);
+}
+
+ul {
+  display: grid;
+  gap: var(--qn-space-4);
+  margin: 0;
+  padding: var(--qn-space-6) var(--qn-space-5);
+  border-radius: var(--qn-radius-lg);
+  border-bottom: 6px solid var(--qn-color-brand-mint);
+  background: var(--qn-color-brand-plum);
+  color: var(--qn-color-text-on-plum);
+  list-style: none;
+}
+
+@media (min-width: 600px) {
+  ul {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+li {
+  display: grid;
+  gap: var(--qn-space-1);
+  text-align: center;
+}
+
+/* Yer əvvəlcədən ayrılıb: rəqəm dəyişəndə (count-up, yüklənmə) ölçü dəyişmir. */
+.value {
+  min-height: 1.2em;
+  font-family: var(--qn-font-family-display);
+  font-size: clamp(2rem, 6vw, 3rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--qn-color-brand-saffron);
+  font-variant-numeric: tabular-nums;
+}
+
+.label {
+  font-size: var(--qn-font-size-lead);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
