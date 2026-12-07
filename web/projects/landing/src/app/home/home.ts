@@ -5,13 +5,14 @@ import { HomeStore } from './home.store';
 import { HowItWorks } from './how-it-works';
 import { ImpactCounters } from './impact-counters';
 import { LeaderboardTeaser } from './leaderboard-teaser';
+import { BusinessSection, CorporateSection, DevelopersTeaser } from './partner-sections';
 import { SocialSection } from './social-section';
 import { UseCases } from './use-cases';
 
 /** Ana səhifə: bölmələr (hero, sayğaclar, necə işləyir, ssenarilər, yardımlaşma, reytinq, bizneslər, şirkətlər, developers, FAQ). */
 @Component({
   selector: 'qn-home',
-  imports: [Hero, HowItWorks, ImpactCounters, LeaderboardTeaser, SocialSection, UseCases],
+  imports: [BusinessSection, CorporateSection, DevelopersTeaser, Hero, HowItWorks, ImpactCounters, LeaderboardTeaser, SocialSection, UseCases],
   providers: [HomeStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home.html',

@@ -56,6 +56,7 @@ public static class DependencyInjection
         services.AddBusinessCertificates();
         services.AddPlus();
         services.AddModeration();
+        services.AddPublicSite();
         services.AddIntegration();
         services.AddPayments(configuration);
         services.AddLeaderboard(configuration);

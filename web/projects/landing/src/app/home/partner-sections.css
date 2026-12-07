@@ -1,0 +1,132 @@
+.band {
+  padding: var(--qn-space-8) 0;
+}
+
+.soft {
+  background: var(--qn-color-surface-soft);
+}
+
+.dev {
+  background: var(--qn-color-brand-plum);
+  color: var(--qn-color-text-on-plum);
+}
+
+.inner {
+  display: grid;
+  gap: var(--qn-space-6);
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--qn-space-4);
+}
+
+h2 {
+  margin: 0;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+}
+
+h3 {
+  margin: 0 0 var(--qn-space-2);
+  font-size: 1.25rem;
+}
+
+p {
+  margin: 0;
+}
+
+.lead {
+  max-width: 44rem;
+  margin-top: calc(-1 * var(--qn-space-4));
+  font-size: var(--qn-font-size-lead);
+}
+
+.muted {
+  margin-bottom: var(--qn-space-4);
+  color: var(--qn-color-text-muted);
+}
+
+.split {
+  display: grid;
+  gap: var(--qn-space-6);
+  align-items: center;
+}
+
+@media (min-width: 1024px) {
+  .split {
+    grid-template-columns: 3fr 2fr;
+  }
+}
+
+.benefits {
+  display: grid;
+  gap: var(--qn-space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 600px) {
+  .benefits {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 1024px) {
+  .benefits.four {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.benefits li {
+  padding-left: var(--qn-space-4);
+  border-left: 3px solid var(--qn-color-brand-nar);
+}
+
+.benefits p {
+  color: var(--qn-color-text-muted);
+}
+
+.aside {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qn-space-2);
+}
+
+a {
+  color: inherit;
+  font-weight: 700;
+}
+
+a:focus-visible {
+  outline: 2px solid var(--qn-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.form-card {
+  max-width: 720px;
+  padding: var(--qn-space-6) var(--qn-space-5);
+  border-radius: var(--qn-radius-lg);
+  background: var(--qn-color-surface-raised);
+  box-shadow: var(--qn-shadow-1);
+}
+
+.snippet {
+  max-width: 40rem;
+  margin: 0;
+  padding: var(--qn-space-4) var(--qn-space-5);
+  overflow-x: auto;
+  border-radius: var(--qn-radius-md);
+  background: color-mix(in srgb, var(--qn-color-brand-cream) 10%, transparent);
+  font-size: var(--qn-font-size-caption);
+  line-height: 1.6;
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0 var(--qn-space-5);
+  border-radius: var(--qn-radius-md);
+  background: var(--qn-color-brand-saffron);
+  color: var(--qn-color-text-on-saffron);
+  text-decoration: none;
+}

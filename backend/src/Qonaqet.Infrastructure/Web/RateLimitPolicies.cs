@@ -37,6 +37,9 @@ public static class RateLimitPolicies
     /// </summary>
     public const string GiftPreview = "gift-preview";
 
+    /// <summary>Landing formaları (partnyor müraciəti, korporativ sorğu; anonim): IP başına 10 dəqiqədə 5.</summary>
+    public const string PublicForm = "public-form";
+
     /// <summary>Ödəniş statusu (tətbiq sorğulayır): istifadəçi (yoxdursa IP) başına dəqiqədə 60.</summary>
     public const string Payment = "payment";
 
@@ -78,6 +81,7 @@ public static class RateLimitPolicies
             o.AddValkeyFixedWindowPolicy(GiftLink, UserOrIp, 30, TimeSpan.FromMinutes(1));
             o.AddValkeyFixedWindowPolicy(GiftPreview, ClientIp, 600, TimeSpan.FromMinutes(1));
             o.AddValkeyFixedWindowPolicy(PaymentCallback, ClientIp, 120, TimeSpan.FromMinutes(1));
+            o.AddValkeyFixedWindowPolicy(PublicForm, ClientIp, 5, TimeSpan.FromMinutes(10));
             o.AddPolicy(Partner, context =>
             {
                 var (key, limit) = PartnerPartition(context);

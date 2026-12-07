@@ -1,5 +1,10 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Qonaqet.Application.Features.Campaigns.Queries;
+using Qonaqet.Application.Features.PublicSite.Commands.SubmitCorporateInquiry;
+using Qonaqet.Application.Features.PublicSite.Commands.SubmitPartnerApplication;
+using Qonaqet.Application.Features.PublicSite.Common;
 using Qonaqet.Application.Features.PublicSite.Queries.GetPublicStats;
 using Qonaqet.Application.Features.Social.Queries.GetPoolsSummary;
 using Qonaqet.Infrastructure.Web;
@@ -26,4 +31,18 @@ public sealed class PublicSiteController(ISender sender) : ControllerBase
     [ProducesResponseType<IReadOnlyList<ActiveCampaignDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> ActiveCampaigns(CancellationToken cancellationToken) =>
         (await sender.Send(new GetActiveCampaignsQuery(), cancellationToken)).ToActionResult();
+
+    /// <summary>Landing "Partnyor ol" forması (anonim, spam qorumalı: IP limiti, honeypot, email başına gündəlik limit).</summary>
+    [HttpPost("public/partner-applications")]
+    [EnableRateLimiting(RateLimitPolicies.PublicForm)]
+    [ProducesResponseType<InquiryReceivedDto>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> PartnerApplication([FromBody] SubmitPartnerApplicationCommand command, CancellationToken cancellationToken) =>
+        (await sender.Send(command, cancellationToken)).ToActionResult();
+
+    /// <summary>Landing "Əlaqə" forması (korporativ hədiyyə və CSR; anonim, spam qorumalı).</summary>
+    [HttpPost("public/corporate-inquiries")]
+    [EnableRateLimiting(RateLimitPolicies.PublicForm)]
+    [ProducesResponseType<InquiryReceivedDto>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> CorporateInquiry([FromBody] SubmitCorporateInquiryCommand command, CancellationToken cancellationToken) =>
+        (await sender.Send(command, cancellationToken)).ToActionResult();
 }

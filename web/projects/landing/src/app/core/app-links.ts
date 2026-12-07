@@ -10,3 +10,8 @@ export function storeFor(userAgent: string): string | null {
   if (/iphone|ipad|ipod/i.test(userAgent)) return APP_LINKS.appStore;
   return null;
 }
+
+/** Partner API (inteqrasiya) host-u. */
+export const PARTNER_API = {
+  baseUrl: 'https://partner.qonaqet.az',
+} as const;
