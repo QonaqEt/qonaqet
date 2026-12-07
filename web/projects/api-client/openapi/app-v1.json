@@ -2179,6 +2179,36 @@
         }
       }
     },
+    "/api/v1/admin/monitoring": {
+      "get": {
+        "tags": [
+          "AdminModeration"
+        ],
+        "operationId": "AdminModeration_Monitoring",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitoringStatusDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitoringStatusDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitoringStatusDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/payments": {
       "get": {
         "tags": [
@@ -9189,6 +9219,31 @@
           }
         }
       },
+      "Alert": {
+        "required": [
+          "rule",
+          "severity",
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "rule": {
+            "type": "string"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/AlertSeverity"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "AlertSeverity": {
+        "enum": [
+          "Warning",
+          "Critical"
+        ]
+      },
       "AmountDonationRequest": {
         "required": [
           "categoryId",
@@ -11915,6 +11970,35 @@
           "Saturday"
         ]
       },
+      "DiskUsage": {
+        "required": [
+          "path",
+          "freeRatio",
+          "freeBytes"
+        ],
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "freeRatio": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "freeBytes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
+      },
       "DonorDisplay": {
         "enum": [
           "Anonymous",
@@ -12703,6 +12787,39 @@
           "Staff"
         ]
       },
+      "MonitoringStatusDto": {
+        "required": [
+          "measuredAt",
+          "snapshot",
+          "alerts"
+        ],
+        "type": "object",
+        "properties": {
+          "measuredAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "snapshot": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OperationalSnapshot"
+              }
+            ]
+          },
+          "alerts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Alert"
+            }
+          }
+        }
+      },
       "MyBusinessDto": {
         "required": [
           "businessId",
@@ -12921,6 +13038,143 @@
           "Suspended",
           "Remote"
         ]
+      },
+      "OperationalSnapshot": {
+        "required": [
+          "at",
+          "paymentsPaidLastHour",
+          "paymentsFailedLastHour",
+          "postgresOutboxPending",
+          "postgresOutboxOldestSeconds",
+          "mongoOutboxPending",
+          "mongoOutboxOldestSeconds",
+          "webhookDeliveriesFailedLastHour",
+          "lastReconciliationAt",
+          "lastReconciliationMismatches",
+          "failedJobsLastHour",
+          "backupMonitored",
+          "backupLastSuccessAt",
+          "backupLastFailureAt",
+          "disks"
+        ],
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "paymentsPaidLastHour": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "paymentsFailedLastHour": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "postgresOutboxPending": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "postgresOutboxOldestSeconds": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "mongoOutboxPending": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "mongoOutboxOldestSeconds": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "webhookDeliveriesFailedLastHour": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "lastReconciliationAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "lastReconciliationMismatches": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "failedJobsLastHour": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "backupMonitored": {
+            "type": "boolean"
+          },
+          "backupLastSuccessAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "backupLastFailureAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "disks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiskUsage"
+            }
+          },
+          "paymentFailureRatio": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        }
       },
       "OtpVerifiedDto": {
         "required": [

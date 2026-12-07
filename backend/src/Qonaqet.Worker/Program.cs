@@ -68,6 +68,10 @@ public static class Program
         // Ödənilmiş korporativ sifarişlər üçün hər alıcıya hədiyyə (200-lük paketlər, idempotent, yarıda qalan yerdən davam edir).
         builder.Services.AddScheduledJob<CorporateFanOutJob>(CorporateFanOutJob.Name, CorporateFanOutJob.Interval);
 
+        // Monitorinq (E20-T05): göstəricilər → OTel metrikləri; qaydalar pozulanda log + növbətçiyə email.
+        builder.Services.AddScheduledJob<Application.Features.Monitoring.Jobs.MonitorOperationsJob>(
+            Application.Features.Monitoring.Jobs.MonitorOperationsJob.Name, Application.Features.Monitoring.Jobs.MonitorOperationsJob.Interval);
+
         // Konkret işlər (payment re-check, gift delivery, claim expiry …) öz epic-ləri ilə AddScheduledJob<T>() ilə gəlir.
         builder.Services.AddHostedService<WorkerHeartbeat>();
         builder.Build().Run();

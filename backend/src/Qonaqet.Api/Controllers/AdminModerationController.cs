@@ -5,13 +5,15 @@ using Qonaqet.Application.Common;
 using Qonaqet.Application.Features.Admin.Commands.ReviewReport;
 using Qonaqet.Application.Features.Admin.Queries.AdminLogs;
 using Qonaqet.Application.Features.Admin.Queries.ListReports;
+using Qonaqet.Application.Features.Monitoring;
+using Qonaqet.Application.Features.Monitoring.Queries.GetMonitoringStatus;
 using Qonaqet.Domain.Moderation;
 using Qonaqet.Infrastructure.Web;
 using Qonaqet.SharedKernel.Messaging;
 
 namespace Qonaqet.Api.Controllers;
 
-/// <summary>Admin: şikayətlərin moderasiyası, audit log və fon işləri (<c>job_runs</c>).</summary>
+/// <summary>Admin: şikayətlərin moderasiyası, audit log, fon işləri (<c>job_runs</c>) və monitorinq.</summary>
 [ApiController]
 [Route("api/v1/admin")]
 public sealed class AdminModerationController(ISender sender) : ControllerBase
@@ -51,6 +53,11 @@ public sealed class AdminModerationController(ISender sender) : ControllerBase
     public async Task<IActionResult> JobRuns(
         [FromQuery] string? jobName, [FromQuery] string? status, [FromQuery] int? page, [FromQuery] int? pageSize, CancellationToken cancellationToken) =>
         (await sender.Send(new ListJobRunsQuery(jobName, status, page, pageSize), cancellationToken)).ToActionResult();
+
+    [HttpGet("monitoring")]
+    [ProducesResponseType<MonitoringStatusDto>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Monitoring(CancellationToken cancellationToken) =>
+        (await sender.Send(new GetMonitoringStatusQuery(), cancellationToken)).ToActionResult();
 
     public sealed record ReviewRequest(string? Note);
 }

@@ -22,6 +22,7 @@ using Qonaqet.Infrastructure.Persistence.Postgres.Repositories;
 using Qonaqet.SharedKernel;
 using Qonaqet.Infrastructure.Messaging;
 using Qonaqet.Infrastructure.Messaging.RabbitMq;
+using Qonaqet.Infrastructure.Monitoring;
 
 namespace Qonaqet.Infrastructure;
 
@@ -61,6 +62,10 @@ public static class DependencyInjection
         services.AddIntegration();
         services.AddPayments(configuration);
         services.AddLeaderboard(configuration);
+        services.AddMonitoring(configuration);
+
+        // Staging/prod-da sirlər yoxlanmadan heç bir hosted service (miqrasiya, seed, job) başlamır (E20-T01).
+        services.Insert(0, ServiceDescriptor.Singleton<IHostedService, Security.ProductionSecretsGuard>());
 
         // Staging/prod-da sirlər yoxlanmadan heç bir hosted service (miqrasiya, seed, job) başlamır (E20-T01).
         services.Insert(0, ServiceDescriptor.Singleton<IHostedService, Security.ProductionSecretsGuard>());
