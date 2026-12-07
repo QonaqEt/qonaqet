@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { APP_LINKS } from '../core/app-links';
+import { LEGAL_PAGES } from '../legal/legal';
 
 export interface FooterLink {
   label: string;
@@ -61,7 +62,11 @@ export const FOOTER_COLUMNS: readonly { title: string; links: readonly FooterLin
             </ul>
           </nav>
         }
-        <p class="legal"><span i18n>© {{ year }} QONAQET. Bütün hüquqlar qorunur.</span> <span i18n>Bakı, Azərbaycan.</span></p>
+        <p class="legal"><span i18n>© {{ year }} QONAQET. Bütün hüquqlar qorunur.</span> <span i18n>Bakı, Azərbaycan.</span>
+          @for (page of legal; track page.path) {
+            <a [routerLink]="page.path">{{ page.label }}</a>
+          }
+        </p>
       </div>
     </footer>
   `,
@@ -127,6 +132,9 @@ export const FOOTER_COLUMNS: readonly { title: string; links: readonly FooterLin
       outline-offset: 2px;
     }
     .legal {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--qn-space-2) var(--qn-space-4);
       margin: 0;
       font-size: var(--qn-font-size-caption);
     }
@@ -135,5 +143,6 @@ export const FOOTER_COLUMNS: readonly { title: string; links: readonly FooterLin
 export class SiteFooter {
   protected readonly columns = FOOTER_COLUMNS;
   protected readonly links = APP_LINKS;
+  protected readonly legal = LEGAL_PAGES;
   protected readonly year = new Date().getFullYear();
 }

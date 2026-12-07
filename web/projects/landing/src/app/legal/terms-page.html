@@ -1,0 +1,123 @@
+<article class="page">
+  <h1 i18n>İstifadə şərtləri</h1>
+  <p class="updated" i18n>Son yenilənmə: {{ updated }}</p>
+  <p class="lead" i18n>
+    QONAQET-dən (tətbiq, qonaqet.az və portallar) istifadə etməklə bu şərtləri qəbul edirsiniz. Qısası: səmimi olun, başqalarının
+    ləyaqətinə hörmət edin və hədiyyə linklərini qoruyun.
+  </p>
+  <nav class="toc" aria-label="Bölmələr" i18n-aria-label>
+    @for (s of sections; track s.id) {
+      <a routerLink="/istifade-sertleri" [fragment]="s.id">{{ s.title }}</a>
+    }
+  </nav>
+
+  <section id="xidmet">
+    <h2 i18n>Xidmət</h2>
+    <p i18n>
+      QONAQET insanların bir-birinə hədiyyə göndərməsi və tanımadıqları insanları kateqoriyalar üzrə qonaq etməsi üçün
+      platformadır. Məhsul və xidmətləri tərəfdaş bizneslər təqdim edir; QONAQET ödənişi qəbul edir, kodu yoxlayır və biznesə
+      hesablaşma aparır. Hədiyyələr biznesdə QR və ya kodla təhvil alınır; çatdırılma xidməti göstərilmir.
+    </p>
+  </section>
+
+  <section id="hesab">
+    <h2 i18n>Hesab</h2>
+    <ul>
+      <li i18n>Hesab email ilə açılır; giriş birdəfəlik kodla olur. Email ünvanınıza girişi qorumaq sizin məsuliyyətinizdir.</li>
+      <li i18n>Bir şəxs bir hesabdan istifadə edir. Başqasının adından hesab açmaq qadağandır.</li>
+      <li i18n>
+        Hesabı istənilən vaxt silə bilərsiniz. Silmənin necə işlədiyi <a routerLink="/mexfilik" fragment="hesab-silme">Məxfilik
+        siyasətində</a> izah olunub.
+      </li>
+      <li i18n>Şərtləri pozan hesablar bloklana bilər; bloklanmış hesab hədiyyə yarada və ısmarlamadan istifadə edə bilməz.</li>
+    </ul>
+  </section>
+
+  <section id="hediyyeler">
+    <h2 i18n>Hədiyyələr</h2>
+    <ul>
+      <li i18n>
+        Hədiyyə bir biznesin məhsulları, həmin biznesdə pul çeki və ya iştirakçı bizneslərin hamısında keçərli şəbəkə çeki (2–200
+        AZN) ola bilər.
+      </li>
+      <li i18n>Qiymət serverdə hesablanır; ödənişdən sonra hədiyyə seçdiyiniz vaxtda (ən gec 90 gün sonra) çatdırılır.</li>
+      <li i18n>
+        Hədiyyə çatdırıldıqdan sonra 60 gün etibarlıdır. Pul çeki hissə-hissə istifadə oluna bilər. Müddət bitəndə istifadə
+        olunmamış qalıq seçiminizə görə ya karta qaytarılır, ya da ehtiyacı olanlar üçün hovuza bağışlanır.
+      </li>
+      <li i18n>Hədiyyə linki daşıyıcı açardır: linkə sahib olan hər kəs hədiyyəni aça və istifadə edə bilər. Göndərən linki yeniləyə bilər.</li>
+      <li i18n>Hələ çatdırılmamış (planlaşdırılmış) hədiyyəni göndərən ləğv edə bilər; məbləğ tam qaytarılır.</li>
+      <li i18n>Hədiyyəni nağd pula çevirmək mümkün deyil.</li>
+    </ul>
+  </section>
+
+  <section id="ismarla">
+    <h2 i18n>Sosial ısmarlama</h2>
+    <ul>
+      <li i18n>
+        Bəzi kateqoriyalar (məs. tələbələr) status təsdiqi tələb edir. Müraciətdə yalnız doğru məlumat və sizə aid sənəd təqdim
+        edin; saxta sənəd hesabın bloklanmasına səbəb olur.
+      </li>
+      <li i18n>Gündəlik və aylıq limitlər hamıya kifayət etməsi üçündür. Eyni anda yalnız bir aktiv rezerv ola bilər; rezerv 30 dəqiqə saxlanılır.</li>
+      <li i18n>İanəçi kimin qonaq olduğunu görmür, qonaq olan isə ianəçini yalnız ianəçi adlı göstərilməyi seçibsə görür.</li>
+      <li i18n>Hovuz və kampaniya ianələri geri qaytarılmır; bu, ödənişdən əvvəl göstərilir.</li>
+    </ul>
+  </section>
+
+  <section id="odenis">
+    <h2 i18n>Ödəniş və geri qaytarma</h2>
+    <ul>
+      <li i18n>Onlayn ödənişlər Payriff vasitəsilə AZN ilə qəbul olunur; kart məlumatları QONAQET-ə ötürülmür.</li>
+      <li i18n>Ödəniş təsdiqlənməyibsə, hədiyyə və ya ianə qüvvəyə minmir; 30 dəqiqə ərzində təsdiqlənməyən ödəniş ləğv olunur.</li>
+      <li i18n>Geri qaytarma ödənişin edildiyi karta, tam və ya hissəvi olaraq edilir. Qaytarmanın karta düşmə vaxtı banka bağlıdır.</li>
+      <li i18n>Korporativ sifarişlər bank köçürməsi ilə də ödənilə bilər; sifariş köçürmə təsdiqlənəndən sonra icra olunur.</li>
+    </ul>
+  </section>
+
+  <section id="biznesler">
+    <h2 i18n>Bizneslər və tərəfdaşlar</h2>
+    <ul>
+      <li i18n>
+        Biznes təqdim etdiyi məhsul və xidmətin keyfiyyətinə, qiymətinə və qanunvericiliyə uyğunluğuna özü cavabdehdir. Etibarlı
+        kodla gələn qonağa hədiyyəni təhvil verməlidir.
+      </li>
+      <li i18n>
+        Onlayn ödənilmiş hər təhvildən razılaşdırılmış komissiya (standart 7%) tutulur və biznesə ödəniş bank köçürməsi ilə edilir.
+        Gündəlik təkliflər və askıda məhsullar komissiyasızdır.
+      </li>
+      <li i18n>Biznes və onun işçiləri qonaqların kimliyini soruşmamalı, qeyd etməməli və paylaşmamalıdır.</li>
+      <li i18n>Partner API istifadəçiləri açarlarını gizli saxlamalı və <a routerLink="/developers">Developers</a> səhifəsindəki qaydalara əməl etməlidir.</li>
+    </ul>
+  </section>
+
+  <section id="qadagan">
+    <h2 i18n>Qadağan olunan istifadə</h2>
+    <ul>
+      <li i18n>saxta sənəd, başqasının FİN-i və ya kimliyi ilə status almaq;</li>
+      <li i18n>limitləri, reytinqi və ya kodları süni yollarla aşmağa cəhd etmək (çoxlu hesab, özünə hədiyyə və s.);</li>
+      <li i18n>oğurlanmış kartla ödəniş, çirkli pulların yuyulması və ya digər qanunsuz fəaliyyət;</li>
+      <li i18n>digər istifadəçiləri, bizneslərin işçilərini təhqir etmək, alçaltmaq və ya təqib etmək;</li>
+      <li i18n>sistemin təhlükəsizliyini yoxlamadan keçirmək, yükləmək və ya pozmaq. Zəiflik tapsanız, bizə xəbər verin.</li>
+    </ul>
+    <p i18n>Pozuntu barədə tətbiqdəki "Şikayət et" düyməsi ilə bildirə bilərsiniz.</p>
+  </section>
+
+  <section id="mesuliyyet">
+    <h2 i18n>Məsuliyyət</h2>
+    <p i18n>
+      QONAQET xidmətin fasiləsiz işləməsi üçün çalışır, lakin texniki fasilələr ola bilər. Biznesin məhsulu ilə bağlı iradlarınızı
+      əvvəlcə biznesə, həll olunmazsa bizə bildirin. Biznes fəaliyyətini dayandırarsa, onun hədiyyələri üzrə qalıq seçilmiş qaydaya
+      uyğun qaytarılır və ya bağışlanır; şəbəkə çekləri digər bizneslərdə keçərli qalır. Məsuliyyətimiz qanunla icazə verilən
+      həddə, mübahisəli əməliyyatın məbləği ilə məhdudlaşır.
+    </p>
+  </section>
+
+  <section id="deyisiklik">
+    <h2 i18n>Dəyişikliklər və əlaqə</h2>
+    <p i18n>
+      Şərtlər dəyişərsə, bu səhifədəki tarixi yeniləyirik və əhəmiyyətli dəyişiklikləri əvvəlcədən email ilə bildiririk. Bu
+      şərtlərə Azərbaycan Respublikasının qanunvericiliyi tətbiq olunur.
+    </p>
+    <p i18n>Suallar üçün: <a [href]="'mailto:' + email">{{ email }}</a>.</p>
+  </section>
+</article>
