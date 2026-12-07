@@ -31,6 +31,7 @@ export const SECTIONS: readonly PortalSection[] = [
   { path: 'leaderboard', title: 'Reytinq moderasiyası', group: 'Digər', roles: ADMIN, task: 'E18-T05' },
   { path: 'audit', title: 'Audit log', group: 'Digər', roles: ADMIN, task: 'E18-T05' },
   { path: 'jobs', title: 'Fon işləri', group: 'Digər', roles: ADMIN, task: 'E18-T05' },
+  { path: 'monitoring', title: 'Monitorinq', group: 'Digər', roles: ADMIN, task: 'E20-T05' },
   { path: 'gift-orders', title: 'Hədiyyə sifarişləri', group: 'Şirkət', roles: CORPORATE, task: 'E18-T06' },
   { path: 'csr', title: 'CSR kampaniyaları', group: 'Şirkət', roles: CORPORATE, task: 'E18-T06' },
 ];

@@ -32,6 +32,7 @@ public static class ObservabilityExtensions
 
     private static readonly string[] Meters =
     [
+        Application.Features.Monitoring.OperationsMetrics.MeterName,
         "Microsoft.AspNetCore.Hosting",
         "Microsoft.AspNetCore.Server.Kestrel",
         "Microsoft.AspNetCore.Diagnostics",
