@@ -1,0 +1,11 @@
+# Hər gün 03:30 Bakı vaxtı (az yük), itirilmiş işə salınma növbəti açılışda tamamlanır.
+[Unit]
+Description=QONAQET daily backup
+
+[Timer]
+OnCalendar=*-*-* 03:30:00 Asia/Baku
+Persistent=true
+RandomizedDelaySec=5m
+
+[Install]
+WantedBy=timers.target

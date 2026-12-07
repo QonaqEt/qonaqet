@@ -62,3 +62,7 @@ web/projects/landing/src/locale/messages.xlf
 
 # Yük testi: seed-in yazdığı token-li fixture (E20-T02)
 deploy/load-tests/fixtures.json
+
+# Backup-lar (E20-T03): heç vaxt repo-ya düşmür
+backups/
+deploy/backup/drill-report.json
