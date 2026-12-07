@@ -62,6 +62,30 @@ class ComposeTests(unittest.TestCase):
     def test_apps_profile_adds_all_hosts_and_web_apps(self) -> None:
         self.assertEqual(set(self.full), INFRA | APPS)
 
+    def test_every_built_service_has_its_dockerfile_and_pinned_base_images(self) -> None:
+        root = DEPLOY.parent
+        for name, svc in self.full.items():
+            build = svc.get("build")
+            if build is None:
+                continue
+            dockerfile = Path(build["context"]) / build.get("dockerfile", "Dockerfile")
+            self.assertTrue(dockerfile.is_file(), f"{name}: {dockerfile.relative_to(root)} yoxdur")
+            text = dockerfile.read_text(encoding="utf-8")
+            for image in re.findall(r"^ARG \w+_IMAGE=(\S+)", text, re.MULTILINE):
+                tag = image.rsplit(":", 1)[-1]
+                self.assertRegex(tag, r"\d+\.\d+", f"{name}: {image} konkret versiya ilə pinlənməyib")
+                self.assertIsNone(FORBIDDEN_TAG.search(tag), f"{name}: {image}")
+            self.assertRegex(text, r"(?m)^USER (?!root)\w+", f"{name}: runtime non-root deyil")
+
+    def test_web_apps_build_the_shared_web_dockerfile_with_their_app(self) -> None:
+        ports = {"landing": "4000", "business-portal": "8080", "admin": "8080"}
+        for app, port in ports.items():
+            svc = self.full[app]
+            self.assertTrue(svc["build"]["dockerfile"].endswith("deploy/dockerfiles/web.Dockerfile"))
+            self.assertEqual(svc["build"]["args"]["APP"], app)
+            self.assertEqual(str(svc["ports"][0]["target"]), port)
+            self.assertEqual(svc["environment"]["API_BASE_URL"], "http://api:8080")
+
     def test_every_image_is_pinned_to_a_release_version(self) -> None:
         for name, svc in self.full.items():
             image = svc.get("image")

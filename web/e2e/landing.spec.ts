@@ -228,6 +228,13 @@ test('hidrasiya API-ni təkrar çağırmır (transfer cache), daxili backend ün
   expect(apiCalls).toEqual([]);
 });
 
+test('konteyner sağlamlıq yoxlaması /healthz backend-siz işləyir', async ({ request }) => {
+  const health = await request.get('/healthz');
+  expect(health.status()).toBe(200);
+  expect(await health.text()).toBe('ok');
+  expect(health.headers()['cache-control']).toBe('no-store');
+});
+
 test('mətn cavabları sıxılır, şriftlər preload olunur', async ({ request }) => {
   const home = await request.get('/', { headers: { 'Accept-Encoding': 'br, gzip' } });
   expect(home.headers()['content-encoding']).toBe('br');
