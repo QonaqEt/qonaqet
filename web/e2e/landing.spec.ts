@@ -41,3 +41,37 @@ test('hədiyyə linki keşlənmir, referrer ötürülmür və axtarışa düşm�
   expect(response.headers()['referrer-policy']).toBe('no-referrer');
   expect(response.headers()['x-robots-tag']).toContain('noindex');
 });
+
+test('hero: CTA-lar, zəncir səhnəsi və lottie buğu yalnız brauzerdə yüklənir', async ({ page, request }) => {
+  const html = await (await request.get('/')).text();
+  expect(html).toContain('class="chain"');
+  expect(html).not.toContain('lottie_light');
+
+  await page.goto('/');
+  const hero = page.locator('qn-hero');
+  await expect(hero.getByRole('link', { name: 'Hədiyyə göndər' })).toHaveAttribute('href', '#tetbiq');
+  await expect(hero.getByRole('link', { name: 'Google Play' })).toBeVisible();
+  await expect(page.getByRole('img', { name: /xeyirxahlıq zənciri/ })).toBeVisible();
+  // Buğ animasiyası (lottie SVG) görünəndə yüklənir.
+  await expect(page.locator('.lottie svg')).toHaveCount(1);
+  const animation = await page.locator('.chain').evaluate((el) => getComputedStyle(el).animationName);
+  expect(animation).toMatch(/draw$/);
+});
+
+test('hero: prefers-reduced-motion animasiyanı söndürür, lottie yüklənmir', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Qonaq et, xoşbəxt et');
+  await page.waitForTimeout(300);
+  await expect(page.locator('.lottie svg')).toHaveCount(0);
+  const animation = await page.locator('.chain').evaluate((el) => getComputedStyle(el).animationName);
+  expect(animation).toBe('none');
+});
+
+test('hero: telefonda "Hədiyyə göndər" mağazaya aparır', async ({ browser }) => {
+  const context = await browser.newContext({ userAgent: 'Mozilla/5.0 (Linux; Android 14) Mobile' });
+  const page = await context.newPage();
+  await page.goto('/');
+  await expect(page.locator('qn-hero').getByRole('link', { name: 'Hədiyyə göndər' })).toHaveAttribute('href', /play\.google\.com/);
+  await context.close();
+});
