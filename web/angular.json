@@ -156,6 +156,10 @@
           "builder": "@angular/build:application",
           "options": {
             "browser": "projects/landing/src/main.ts",
+            "server": "projects/landing/src/main.server.ts",
+            "polyfills": [
+              "@angular/localize/init"
+            ],
             "tsConfig": "projects/landing/tsconfig.app.json",
             "assets": [
               {
@@ -167,7 +171,11 @@
               "projects/design-tokens/src/styles.css",
               "projects/ui/src/styles/foundation.css",
               "projects/landing/src/styles.css"
-            ]
+            ],
+            "outputMode": "server",
+            "ssr": {
+              "entry": "projects/landing/src/server.ts"
+            }
           },
           "configurations": {
             "production": {
@@ -206,7 +214,27 @@
           "defaultConfiguration": "development"
         },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "@angular/build:unit-test",
+          "options": {}
+        },
+        "extract-i18n": {
+          "builder": "@angular/build:extract-i18n",
+          "options": {
+            "buildTarget": "landing:build",
+            "outputPath": "projects/landing/src/locale",
+            "format": "xlf2"
+          }
+        }
+      },
+      "i18n": {
+        "sourceLocale": "az",
+        "locales": {
+          "en": {
+            "translation": "projects/landing/src/locale/messages.en.xlf"
+          },
+          "ru": {
+            "translation": "projects/landing/src/locale/messages.ru.xlf"
+          }
         }
       }
     },

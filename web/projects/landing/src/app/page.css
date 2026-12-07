@@ -1,0 +1,22 @@
+/* Landing səhifələrinin ortaq quruluşu: 1200 px konteyner, mobil-first. */
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--qn-space-7) var(--qn-space-4);
+}
+
+h1 {
+  margin: 0 0 var(--qn-space-4);
+  font-size: clamp(2rem, 6vw, 3.5rem);
+}
+
+h2 {
+  margin: 0 0 var(--qn-space-4);
+  font-size: clamp(1.5rem, 4vw, 2.25rem);
+}
+
+.lead {
+  max-width: 60ch;
+  font-size: var(--qn-font-size-lead);
+  color: var(--qn-color-text-muted);
+}

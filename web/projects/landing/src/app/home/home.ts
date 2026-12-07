@@ -1,11 +1,19 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { PageSkeleton } from '@qonaqet/ui';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Seo } from '../core/seo';
 
-/** Skelet: son dizayn UI qaydalarından sonra gəlir (CLAUDE.md → "Angular UI guidelines"). */
+/** Ana səhifə: bölmələr (hero, sayğaclar, necə işləyir, ssenarilər, yardımlaşma, reytinq, bizneslər, şirkətlər, developers, FAQ). */
 @Component({
   selector: 'qn-home',
-  imports: [PageSkeleton],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: '<qn-page-skeleton title="Qonaq et, xoşbəxt et" />',
+  templateUrl: './home.html',
+  styleUrls: ['../page.css'],
 })
-export class Home {}
+export class Home {
+  constructor() {
+    inject(Seo).set({
+      title: 'QONAQET',
+      description: 'Dostuna kofe al, ailənə yemək göndər, tələbəyə ısmarla. Qonaq et, xoşbəxt et — Bakının yardımlaşma platforması.',
+      path: '/',
+    });
+  }
+}

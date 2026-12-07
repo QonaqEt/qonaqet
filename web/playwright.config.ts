@@ -25,7 +25,11 @@ export default defineConfig({
     },
   })),
   webServer: apps.map((app) => ({
-    command: `node tools/e2e/static-server.mjs ${app.name} ${app.port}`,
+    // landing SSR serveri ilə işləyir (backend əvəzinə saxta API: tools/e2e/landing-api.mjs); portallar statik.
+    command:
+      app.name === 'landing'
+        ? `node tools/e2e/landing-api.mjs 4399 & PORT=${app.port} API_BASE_URL=http://127.0.0.1:4399 node dist/landing/server/server.mjs`
+        : `node tools/e2e/static-server.mjs ${app.name} ${app.port}`,
     url: `http://127.0.0.1:${app.port}`,
     reuseExistingServer: !process.env['CI'],
   })),
