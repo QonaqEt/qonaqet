@@ -22,10 +22,12 @@ test('landing design token-lərini yükləyir', async ({ page }) => {
   expect(nar).not.toBe('');
 });
 
-test('route-lar: reytinq, kampaniya, developers; naməlum ünvan 404', async ({ page, request }) => {
+test('route-lar: reytinq, kampaniya, developers, hüquqi səhifələr; naməlum ünvan 404', async ({ page, request }) => {
   for (const [path, heading] of [
     ['/reytinq', 'Reytinq'],
     ['/developers', 'Partner API'],
+    ['/mexfilik', 'Məxfilik siyasəti'],
+    ['/istifade-sertleri', 'İstifadə şərtləri'],
   ] as const) {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading);
@@ -212,6 +214,8 @@ test('FAQ JS-siz açılır və altlıq bölmələrə aparır', async ({ page }) 
   const footer = page.getByRole('contentinfo');
   await expect(footer.getByRole('navigation', { name: 'Tərəfdaşlar' }).getByRole('link', { name: 'Developers' })).toHaveAttribute('href', '/developers');
   await expect(footer.getByRole('link', { name: 'Tez-tez verilən suallar' })).toHaveAttribute('href', '/#faq');
+  await expect(footer.getByRole('link', { name: 'Məxfilik siyasəti' })).toHaveAttribute('href', '/mexfilik');
+  await expect(footer.getByRole('link', { name: 'İstifadə şərtləri' })).toHaveAttribute('href', '/istifade-sertleri');
 });
 
 test('hidrasiya API-ni təkrar çağırmır (transfer cache), daxili backend ünvanı HTML-ə düşmür', async ({ page, request }) => {

@@ -1,0 +1,63 @@
+/* Hüquqi səhifələr: oxunaqlı sütun (≈ 72 simvol), cədvəllər kiçik ekranda sürüşür. */
+.page {
+  max-width: 820px;
+}
+
+.page h2 {
+  font-size: 1.5rem;
+}
+
+.updated {
+  color: var(--qn-color-text-muted);
+  font-size: var(--qn-font-size-caption);
+}
+
+.toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qn-space-2) var(--qn-space-4);
+  margin: var(--qn-space-5) 0 var(--qn-space-7);
+  padding: var(--qn-space-4);
+  border-radius: var(--qn-radius-md);
+  background: var(--qn-color-surface-raised);
+}
+
+.toc a {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+}
+
+section {
+  margin-bottom: var(--qn-space-7);
+  line-height: 1.6;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: var(--qn-space-3);
+  border-bottom: 1px solid var(--qn-color-border-subtle);
+  text-align: left;
+  vertical-align: top;
+}
+
+a:focus-visible {
+  outline: 2px solid var(--qn-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.note {
+  padding: var(--qn-space-4);
+  border-left: 4px solid var(--qn-color-brand-mint);
+  border-radius: var(--qn-radius-sm);
+  background: var(--qn-color-surface-raised);
+}
