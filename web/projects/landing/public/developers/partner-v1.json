@@ -1,0 +1,1198 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "QONAQET Partner API v1",
+    "description": "Partnyor inteqrasiyası: kod yoxlama və təhvil, geri alma, kataloq sinxronu, issuer hədiyyələri, balans, webhook-lar. Token: POST /oauth/token (client credentials). Hər POST-da Idempotency-Key məcburidir. Təlimat: docs/integration-guide.md.",
+    "version": "v1"
+  },
+  "paths": {
+    "/oauth/token": {
+      "post": {
+        "tags": [
+          "OAuth"
+        ],
+        "operationId": "OAuth_TokenJson",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": []
+      }
+    },
+    "/partner/v1/catalog/{businessId}": {
+      "get": {
+        "tags": [
+          "PartnerCatalog"
+        ],
+        "operationId": "PartnerCatalog_Get",
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "PartnerCatalog"
+        ],
+        "operationId": "PartnerCatalog_Sync",
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "prune",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyncRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyncRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyncRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/partner/v1/me": {
+      "get": {
+        "tags": [
+          "PartnerClient"
+        ],
+        "operationId": "PartnerClient_Get",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/partner/v1/coupons/validate": {
+      "post": {
+        "tags": [
+          "PartnerCoupons"
+        ],
+        "operationId": "PartnerCoupons_Validate",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Unikal açar (≤ 200 simvol). Eyni açar + eyni body → saxlanılmış cavab; fərqli body → 409.",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ValidateRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ValidateRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ValidateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/partner/v1/gifts": {
+      "post": {
+        "tags": [
+          "PartnerGifts"
+        ],
+        "operationId": "PartnerGifts_Issue",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Unikal açar (≤ 200 simvol). Eyni açar + eyni body → saxlanılmış cavab; fərqli body → 409.",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/partner/v1/gifts/{giftId}": {
+      "get": {
+        "tags": [
+          "PartnerGifts"
+        ],
+        "operationId": "PartnerGifts_Get",
+        "parameters": [
+          {
+            "name": "giftId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/partner/v1/gifts/{giftId}/cancel": {
+      "post": {
+        "tags": [
+          "PartnerGifts"
+        ],
+        "operationId": "PartnerGifts_Cancel",
+        "parameters": [
+          {
+            "name": "giftId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Unikal açar (≤ 200 simvol). Eyni açar + eyni body → saxlanılmış cavab; fərqli body → 409.",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/partner/v1/balance": {
+      "get": {
+        "tags": [
+          "PartnerGifts"
+        ],
+        "operationId": "PartnerGifts_Balance",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/partner/v1/ledger": {
+      "get": {
+        "tags": [
+          "PartnerGifts"
+        ],
+        "operationId": "PartnerGifts_Ledger",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/partner/v1/balance/top-ups": {
+      "post": {
+        "tags": [
+          "PartnerGifts"
+        ],
+        "operationId": "PartnerGifts_TopUp",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Unikal açar (≤ 200 simvol). Eyni açar + eyni body → saxlanılmış cavab; fərqli body → 409.",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TopUpRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TopUpRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/TopUpRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/partner/v1/codes/{code}": {
+      "get": {
+        "tags": [
+          "PartnerRedemptions"
+        ],
+        "operationId": "PartnerRedemptions_Preview",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "businessId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/partner/v1/redemptions": {
+      "post": {
+        "tags": [
+          "PartnerRedemptions"
+        ],
+        "operationId": "PartnerRedemptions_Redeem",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Unikal açar (≤ 200 simvol). Eyni açar + eyni body → saxlanılmış cavab; fərqli body → 409.",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RedeemRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RedeemRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RedeemRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "PartnerRedemptions"
+        ],
+        "operationId": "PartnerRedemptions_List",
+        "parameters": [
+          {
+            "name": "businessId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/partner/v1/redemptions/{redemptionId}/reverse": {
+      "post": {
+        "tags": [
+          "PartnerRedemptions"
+        ],
+        "operationId": "PartnerRedemptions_Reverse",
+        "parameters": [
+          {
+            "name": "redemptionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Unikal açar (≤ 200 simvol). Eyni açar + eyni body → saxlanılmış cavab; fərqli body → 409.",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/partner/v1/sandbox/test-codes": {
+      "post": {
+        "tags": [
+          "PartnerSandbox"
+        ],
+        "operationId": "PartnerSandbox_CreateTestCode",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Unikal açar (≤ 200 simvol). Eyni açar + eyni body → saxlanılmış cavab; fərqli body → 409.",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestCodeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestCodeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestCodeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/partner/v1/status": {
+      "get": {
+        "tags": [
+          "PartnerStatus"
+        ],
+        "operationId": "PartnerStatus_Get",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/partner/v1/webhooks": {
+      "get": {
+        "tags": [
+          "PartnerWebhooks"
+        ],
+        "operationId": "PartnerWebhooks_List",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "PartnerWebhooks"
+        ],
+        "operationId": "PartnerWebhooks_Create",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Unikal açar (≤ 200 simvol). Eyni açar + eyni body → saxlanılmış cavab; fərqli body → 409.",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubscriptionRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubscriptionRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubscriptionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/partner/v1/webhooks/{subscriptionId}": {
+      "delete": {
+        "tags": [
+          "PartnerWebhooks"
+        ],
+        "operationId": "PartnerWebhooks_Delete",
+        "parameters": [
+          {
+            "name": "subscriptionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/partner/v1/webhooks/deliveries": {
+      "get": {
+        "tags": [
+          "PartnerWebhooks"
+        ],
+        "operationId": "PartnerWebhooks_Deliveries",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/partner/v1/webhooks/deliveries/{deliveryId}/redeliver": {
+      "post": {
+        "tags": [
+          "PartnerWebhooks"
+        ],
+        "operationId": "PartnerWebhooks_Redeliver",
+        "parameters": [
+          {
+            "name": "deliveryId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Unikal açar (≤ 200 simvol). Eyni açar + eyni body → saxlanılmış cavab; fərqli body → 409.",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CatalogItemId": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "GiftItemRequest": {
+        "required": [
+          "catalogItemId",
+          "qty"
+        ],
+        "type": "object",
+        "properties": {
+          "catalogItemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "qty": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "GiftKind": {
+        "enum": [
+          "Items",
+          "Voucher"
+        ]
+      },
+      "GiftLine": {
+        "required": [
+          "catalogItemId",
+          "qty"
+        ],
+        "type": "object",
+        "properties": {
+          "catalogItemId": {
+            "$ref": "#/components/schemas/CatalogItemId"
+          },
+          "qty": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "GiftScope": {
+        "enum": [
+          "Business",
+          "Network"
+        ]
+      },
+      "GiftSelection": {
+        "required": [
+          "kind",
+          "scope",
+          "businessId",
+          "items",
+          "amountQepik"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/GiftKind"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/GiftScope"
+          },
+          "businessId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "items": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/GiftItemRequest"
+            }
+          },
+          "amountQepik": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
+      },
+      "GiftTheme": {
+        "enum": [
+          "Birthday",
+          "Love",
+          "Thanks",
+          "Family",
+          "Congrats",
+          "JustBecause",
+          "Corporate"
+        ]
+      },
+      "IssueRequest": {
+        "required": [
+          "what",
+          "recipientName",
+          "recipientEmail",
+          "theme",
+          "message",
+          "deliverAt",
+          "externalReference"
+        ],
+        "type": "object",
+        "properties": {
+          "what": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GiftSelection"
+              }
+            ]
+          },
+          "recipientName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "recipientEmail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "theme": {
+            "$ref": "#/components/schemas/GiftTheme"
+          },
+          "message": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "deliverAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "externalReference": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "PartnerCatalogItem": {
+        "required": [
+          "externalId",
+          "title",
+          "description",
+          "priceQepik",
+          "group"
+        ],
+        "type": "object",
+        "properties": {
+          "externalId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "priceQepik": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "group": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true
+          },
+          "isGiftable": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "RedeemRequest": {
+        "required": [
+          "businessId",
+          "code",
+          "lines",
+          "amountQepik",
+          "externalReference"
+        ],
+        "type": "object",
+        "properties": {
+          "businessId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lines": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/GiftLine"
+            }
+          },
+          "amountQepik": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "externalReference": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SubscriptionRequest": {
+        "required": [
+          "url",
+          "eventTypes"
+        ],
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "eventTypes": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "SyncRequest": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/PartnerCatalogItem"
+            }
+          }
+        }
+      },
+      "TestCodeRequest": {
+        "required": [
+          "businessId",
+          "amountQepik"
+        ],
+        "type": "object",
+        "properties": {
+          "businessId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amountQepik": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
+      },
+      "TokenRequest": {
+        "type": "object",
+        "properties": {
+          "grant_type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "client_id": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "client_secret": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "scope": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "TopUpRequest": {
+        "required": [
+          "amountQepik"
+        ],
+        "type": "object",
+        "properties": {
+          "amountQepik": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        }
+      },
+      "ValidateRequest": {
+        "required": [
+          "couponId",
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "couponId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "oauth2": {
+        "type": "oauth2",
+        "description": "OAuth2 client credentials; token 1 saat etibarlıdır.",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "/oauth/token",
+            "scopes": {
+              "codes:read": "codes:read",
+              "redemptions:write": "redemptions:write",
+              "catalog:write": "catalog:write",
+              "gifts:issue": "gifts:issue",
+              "gifts:read": "gifts:read",
+              "coupons:validate": "coupons:validate",
+              "webhooks": "webhooks"
+            }
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "oauth2": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "OAuth"
+    },
+    {
+      "name": "PartnerCatalog"
+    },
+    {
+      "name": "PartnerClient"
+    },
+    {
+      "name": "PartnerCoupons"
+    },
+    {
+      "name": "PartnerGifts"
+    },
+    {
+      "name": "PartnerRedemptions"
+    },
+    {
+      "name": "PartnerSandbox"
+    },
+    {
+      "name": "PartnerStatus"
+    },
+    {
+      "name": "PartnerWebhooks"
+    }
+  ]
+}

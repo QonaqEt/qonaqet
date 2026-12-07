@@ -25,7 +25,7 @@ test('landing design token-lərini yükləyir', async ({ page }) => {
 test('route-lar: reytinq, kampaniya, developers; naməlum ünvan 404', async ({ page, request }) => {
   for (const [path, heading] of [
     ['/reytinq', 'Reytinq'],
-    ['/developers', 'Developers'],
+    ['/developers', 'Partner API'],
   ] as const) {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading);
@@ -126,4 +126,46 @@ test('reytinq: teaser podiumu və /reytinq lövhəsi (SSR, keçidlər)', async (
   await expect(page.locator('tbody tr').first()).toContainText('Nar Kafe');
   await page.getByRole('link', { name: 'Şirkətlər', exact: true }).click();
   await expect(page.getByText('Bu dövrdə hələ heç kim yoxdur')).toBeVisible();
+});
+
+test('bizneslər və şirkətlər: "Partnyor ol" forması validasiya edir və göndərir; honeypot boş gedir', async ({ page, request }) => {
+  const home = await (await request.get('/')).text();
+  expect(home).toContain('Bizneslər üçün');
+  expect(home).toContain('Şirkətlər üçün');
+  expect(home).toContain('Developers üçün');
+
+  let body: Record<string, unknown> | null = null;
+  await page.route('**/api/v1/public/partner-applications', async (route) => {
+    body = route.request().postDataJSON() as Record<string, unknown>;
+    await route.fulfill({ json: { received: true } });
+  });
+  await page.goto('/#biznesler');
+  const form = page.locator('#biznesler form');
+  await form.getByRole('button', { name: 'Partnyor ol' }).click();
+  await expect(form.getByLabel('Adınız')).toHaveAttribute('aria-invalid', 'true');
+  expect(body).toBeNull();
+
+  await form.getByLabel('Adınız').fill('Aysel');
+  await form.getByLabel('Biznesin adı').fill('Nar Kafe');
+  await form.getByLabel('Email', { exact: true }).fill('aysel@example.az');
+  await form.getByLabel('Biznesin növü').selectOption('Cafe');
+  await form.getByRole('button', { name: 'Partnyor ol' }).click();
+  await expect(page.locator('#biznesler [role=status]')).toContainText('Təşəkkürlər');
+  expect(body).toMatchObject({ contactName: 'Aysel', organization: 'Nar Kafe', email: 'aysel@example.az', topic: 'Cafe', website: null });
+});
+
+test('developers: bölmələr SSR-də, OpenAPI sənədi JSON kimi yüklənir', async ({ page, request }) => {
+  const html = await (await request.get('/developers')).text();
+  expect(html).toContain('POST /oauth/token');
+  expect(html).toContain('X-Qonaqet-Signature');
+
+  const doc = await request.get('/developers/partner-v1.json');
+  expect(doc.status()).toBe(200);
+  expect(doc.headers()['content-type']).toContain('application/json');
+  expect((await doc.json()).info.title).toBe('QONAQET Partner API v1');
+
+  await page.goto('/developers');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Partner API');
+  await page.getByRole('navigation', { name: 'Bölmələr' }).getByRole('link', { name: 'Webhook-lar' }).click();
+  await expect(page).toHaveURL(/#webhooks$/);
 });

@@ -25,8 +25,8 @@ Mənbə: `docs/epics/Exx.md`. Dəyişmək üçün: `scripts/epic.py claim|releas
 | [E15](epics/E15.md) | Mobile user features | ✅ done | @Tapdiq49 | 10/10 | — |
 | [E16](epics/E16.md) | Mobile business mode | ✅ done | @Tapdiq49 | 5/5 | — |
 | [E17](epics/E17.md) | Business portal (web) | ✅ done | @Tapdiq49 | 10/10 | — |
-| [E18](epics/E18.md) | Admin & corporate portal (web) | ✅ done | @Tapdiq49 | 6/6 | — |
-| [E19](epics/E19.md) | Landing website (web) | 🔄 in-progress | @Tapdiq49 | 6/11 | — |
+| [E18](epics/E18.md) | Admin & corporate portal (web) | ✅ done | @Tapdiq49 | 6/7 | — |
+| [E19](epics/E19.md) | Landing website (web) | 🔄 in-progress | @Tapdiq49 | 7/11 | — |
 | [E20](epics/E20.md) | Production readiness | ⬜ todo | — | 0/7 | E19 |
 
 ## Hazırda işlənən task-lar
@@ -319,7 +319,7 @@ Yoxdur.
 
 ## E18 — Admin & corporate portal (web)
 
-✅ done · @Tapdiq49 · 6/6 task
+✅ done · @Tapdiq49 · 6/7 task
 
 | | Task | Ad | Area | Priority | Size |
 |---|---|---|---|---|---|
@@ -329,10 +329,11 @@ Yoxdur.
 | ✅ | E18-T04 | Korporativ sifarişlər, kampaniyalar və hovuzlar | web-admin | p1 | L |
 | ✅ | E18-T05 | Ödənişlər, payout-lar, partnyorlar, Plus, hesabatlar | web-admin | p1 | L |
 | ✅ | E18-T06 | Korporativ portal | web-admin | p1 | L |
+| ⬜ | E18-T07 | Saytdan gələn müraciətlər (partnyor və korporativ) | web-admin | p2 | S |
 
 ## E19 — Landing website (web)
 
-🔄 in-progress · @Tapdiq49 · 6/11 task
+🔄 in-progress · @Tapdiq49 · 7/11 task
 
 | | Task | Ad | Area | Priority | Size |
 |---|---|---|---|---|---|
@@ -342,7 +343,7 @@ Yoxdur.
 | ✅ | E19-T04 | Canlı təsir sayğacları | web-landing | p1 | M |
 | ✅ | E19-T05 | Necə işləyir, istifadə ssenariləri və sosial bölmə | web-landing | p1 | L |
 | ✅ | E19-T06 | Reytinq teaser-i və /reytinq səhifəsi | web-landing | p1 | M |
-| ⬜ | E19-T07 | Bizneslər, şirkətlər və developers bölmələri | web-landing | p1 | L |
+| ✅ | E19-T07 | Bizneslər, şirkətlər və developers bölmələri | web-landing | p1 | L |
 | ⬜ | E19-T08 | Kampaniya səhifələri və FAQ/footer | web-landing | p2 | M |
 | ⬜ | E19-T09 | Performans: Lighthouse ≥ 90 | web-landing | p1 | M |
 | ⬜ | E19-T10 | Web Dockerfile (landing SSR, business-portal, admin) | infra | p1 | S |

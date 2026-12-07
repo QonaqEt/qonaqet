@@ -1,0 +1,80 @@
+@if (sent()) {
+  <p class="sent" role="status" i18n>Təşəkkürlər! Müraciətiniz bizə çatdı — 2 iş günü ərzində sizinlə əlaqə saxlayacağıq.</p>
+} @else {
+  <form (submit)="submit($event)" novalidate [attr.aria-busy]="busy() ? 'true' : null">
+    <div class="field">
+      <label [for]="id('contactName')" i18n>Adınız</label>
+      <input [id]="id('contactName')" name="contactName" autocomplete="name" required
+        [value]="values().contactName" (input)="set('contactName', $event)" (blur)="blur('contactName')"
+        [attr.aria-invalid]="error('contactName') ? 'true' : null" [attr.aria-describedby]="id('contactName-error')" />
+      <span class="error" [id]="id('contactName-error')">{{ error('contactName') }}</span>
+    </div>
+    <div class="field">
+      <label [for]="id('organization')">
+        @if (kind() === 'partner') {
+          <span i18n>Biznesin adı</span>
+        } @else {
+          <span i18n>Şirkətin adı</span>
+        }
+      </label>
+      <input [id]="id('organization')" name="organization" autocomplete="organization" required
+        [value]="values().organization" (input)="set('organization', $event)" (blur)="blur('organization')"
+        [attr.aria-invalid]="error('organization') ? 'true' : null" [attr.aria-describedby]="id('organization-error')" />
+      <span class="error" [id]="id('organization-error')">{{ error('organization') }}</span>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label [for]="id('email')" i18n>Email</label>
+        <input [id]="id('email')" name="email" type="email" autocomplete="email" required
+          [value]="values().email" (input)="set('email', $event)" (blur)="blur('email')"
+          [attr.aria-invalid]="error('email') ? 'true' : null" [attr.aria-describedby]="id('email-error')" />
+        <span class="error" [id]="id('email-error')">{{ error('email') }}</span>
+      </div>
+      <div class="field">
+        <label [for]="id('phone')" i18n>Telefon (istəyə bağlı)</label>
+        <input [id]="id('phone')" name="phone" type="tel" autocomplete="tel"
+          [value]="values().phone" (input)="set('phone', $event)" (blur)="blur('phone')"
+          [attr.aria-invalid]="error('phone') ? 'true' : null" [attr.aria-describedby]="id('phone-hint') + ' ' + id('phone-error')" />
+        <small [id]="id('phone-hint')" i18n>Məsələn: +994 50 123 45 67</small>
+        <span class="error" [id]="id('phone-error')">{{ error('phone') }}</span>
+      </div>
+    </div>
+    <div class="field">
+      <label [for]="id('topic')">
+        @if (kind() === 'partner') {
+          <span i18n>Biznesin növü</span>
+        } @else {
+          <span i18n>Nə ilə maraqlanırsınız?</span>
+        }
+      </label>
+      <select [id]="id('topic')" name="topic" [value]="values().topic" (change)="set('topic', $event)">
+        <option value="" i18n>Seçin</option>
+        @for (topic of topics(); track topic.value) {
+          <option [value]="topic.value">{{ topic.label }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label [for]="id('message')" i18n>Mesaj (istəyə bağlı)</label>
+      <textarea [id]="id('message')" name="message" rows="4" maxlength="1000"
+        [value]="values().message" (input)="set('message', $event)" (blur)="blur('message')"
+        [attr.aria-invalid]="error('message') ? 'true' : null" [attr.aria-describedby]="id('message-error')"></textarea>
+      <span class="error" [id]="id('message-error')">{{ error('message') }}</span>
+    </div>
+    <!-- Spam tələsi: insan bu sahəni görmür və doldurmur. -->
+    <div class="trap" aria-hidden="true">
+      <label [for]="id('website')">Website</label>
+      <input [id]="id('website')" name="website" tabindex="-1" autocomplete="off" [value]="honeypot()" (input)="setHoneypot($event)" />
+    </div>
+    <div class="actions">
+      <button qnButton variant="primary" type="submit" [loading]="busy()">
+        @if (kind() === 'partner') {
+          <span i18n>Partnyor ol</span>
+        } @else {
+          <span i18n>Əlaqə saxlayın</span>
+        }
+      </button>
+      <p class="form-error" role="alert">{{ formError() }}</p>
+    </div>
+  </form>
+}

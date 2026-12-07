@@ -30,6 +30,7 @@ public static class MongoIndexCatalog
         "users", "otpCodes", "refreshTokens", "files", "categories", "identityHashes", "verificationRequests",
         "businesses", "businessMemberships", "catalogItems", "offers", "pools", "poolDonations", "campaigns", "claims", "gifts",
         "corporates", "corporateGiftOrders", "corporateReports", "businessCertificates", "brands", "coupons", "couponCodes", "reports",
+        "inquiries",
     ];
 
     /// <summary>Append-only kolleksiyalar: soft delete olunmur, amma <c>isDeleted</c> sahəsi yenə də var.</summary>
@@ -112,6 +113,8 @@ public static class MongoIndexCatalog
             Query("corporateGiftOrders", ("status", 1), ("paidAt", 1)),
             Query("corporateReports", ("corporateId", 1), ("createdAt", 1)),
             Query("businessCertificates", ("businessId", 1), ("createdAt", 1)),
+            Query("inquiries", ("email", 1), ("createdAt", 1)),
+            Query("inquiries", ("status", 1), ("createdAt", 1)),
             Query("campaigns", ("corporateId", 1), ("createdAt", 1)),
             Query("gifts", ("refundDueQepik", 1), ("updatedAt", 1)),
             Query("verificationRequests", ("status", 1), ("createdAt", 1)),

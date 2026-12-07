@@ -1,0 +1,90 @@
+<article class="page">
+  <h1 i18n>Partner API</h1>
+  <p class="lead" i18n>
+    POS, restoran, çatdırılma və bank sistemləri QONAQET-ə bir gündə qoşulur. Bir REST API, OAuth2 client credentials və imzalı
+    webhook-lar.
+  </p>
+  <p class="actions">
+    <a class="cta" [href]="openApi" download="qonaqet-partner-v1.json" i18n>OpenAPI sənədini yüklə</a>
+    <a routerLink="/" fragment="biznesler" i18n>Sandbox açarı üçün müraciət edin</a>
+  </p>
+  <nav aria-label="Bölmələr" i18n-aria-label class="toc">
+    <a routerLink="/developers" fragment="icmal" i18n>İcmal</a>
+    <a routerLink="/developers" fragment="auth" i18n>Autentifikasiya</a>
+    <a routerLink="/developers" fragment="teshvil" i18n>Kodlar və təhvil</a>
+    <a routerLink="/developers" fragment="webhooks" i18n>Webhook-lar</a>
+    <a routerLink="/developers" fragment="openapi" i18n>OpenAPI</a>
+  </nav>
+
+  <section id="icmal" aria-labelledby="overview-title">
+    <h2 id="overview-title" i18n>İcmal</h2>
+    <p i18n>Hər partnyor öz rolu üçün lazım olan icazələri (scope) alır. Cavablarda şəxsi məlumat olmur — yalnız sizin göndərdikləriniz.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col" i18n>Kim</th>
+            <th scope="col" i18n>Nə edir</th>
+            <th scope="col" i18n>Scope-lar</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (t of types; track t.who) {
+            <tr>
+              <th scope="row">{{ t.who }}</th>
+              <td>{{ t.use }}</td>
+              <td><code>{{ t.scopes }}</code></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="auth" aria-labelledby="auth-title">
+    <h2 id="auth-title" i18n>Autentifikasiya</h2>
+    <ul>
+      <li i18n><code>POST /oauth/token</code> (client credentials) 1 saatlıq JWT qaytarır.</li>
+      <li i18n>Secret yalnız bir dəfə göstərilir və heş kimi saxlanılır. Rotasiya zamanı köhnə və yeni secret 24 saat birlikdə işləyir.</li>
+      <li i18n>Hər POST <code>Idempotency-Key</code> başlığı tələb edir: eyni açar və gövdə eyni cavabı qaytarır, fərqli gövdə 409.</li>
+      <li i18n>Sandbox client-lər yalnız sandbox biznesləri və test ödənişləri ilə işləyir.</li>
+    </ul>
+    <pre><code>{{ samples.token }}</code></pre>
+  </section>
+
+  <section id="teshvil" aria-labelledby="redeem-title">
+    <h2 id="redeem-title" i18n>Kodlar və təhvil</h2>
+    <ul>
+      <li i18n><code>{{ paths.code }}</code> — hədiyyə, iddia və ya şəbəkə vauçerinin önbaxışı: qalan məhsullar/məbləğ, son tarix, bu biznesdə keçərlidirmi.</li>
+      <li i18n><code>POST /partner/v1/redemptions</code> — təhvil, qismən təhvil də daxil (məbləğlər qəpiklə).</li>
+      <li i18n><code>{{ paths.reverse }}</code> — 15 dəqiqə ərzində geri qaytarma.</li>
+      <li i18n><code>{{ paths.catalog }}</code> — menyunun <code>externalId</code> ilə toplu sinxronu.</li>
+    </ul>
+    <pre><code>{{ samples.redeem }}</code></pre>
+  </section>
+
+  <section id="webhooks" aria-labelledby="webhooks-title">
+    <h2 id="webhooks-title" i18n>Webhook-lar</h2>
+    <p i18n>Hadisələr:</p>
+    <ul class="chips">
+      @for (e of events; track e) {
+        <li><code>{{ e }}</code></li>
+      }
+    </ul>
+    <ul>
+      <li i18n>Başlıqlar: <code>X-Qonaqet-Event</code>, <code>X-Qonaqet-Delivery</code>, <code>X-Qonaqet-Timestamp</code>, <code>X-Qonaqet-Signature</code>.</li>
+      <li i18n>İmza: <code>sha256=HMAC(secret, timestamp + "." + body)</code>. 5 dəqiqədən köhnə sorğuları rədd edin.</li>
+      <li i18n>Uğursuz çatdırılma təkrarlanır: {{ retries }}. Sonra <code>Failed</code> olur; portaldan əl ilə yenidən göndərmək olar.</li>
+    </ul>
+    <pre><code>{{ samples.verify }}</code></pre>
+  </section>
+
+  <section id="openapi" aria-labelledby="openapi-title">
+    <h2 id="openapi-title" i18n>OpenAPI</h2>
+    <p i18n>
+      "QONAQET Partner API v1" sənədi (OpenAPI 3.1) bütün endpoint-ləri, sxemləri və nümunələri əhatə edir. Postman və ya Insomnia-ya
+      birbaşa import edin; baza URL: <code>{{ baseUrl }}</code>.
+    </p>
+    <p><a class="cta" [href]="openApi" download="qonaqet-partner-v1.json" i18n>partner-v1.json</a></p>
+  </section>
+</article>
