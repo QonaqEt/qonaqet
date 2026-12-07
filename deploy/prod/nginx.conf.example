@@ -1,0 +1,84 @@
+# Ingress nümunəsi (E20-T06): host-da nginx, TLS (Let's Encrypt / certbot), HSTS. Konteynerlər yalnız 127.0.0.1-də dinləyir.
+# /etc/nginx/conf.d/qonaqet.conf kimi qoyulur; domenlər staging üçün staging.qonaqet.az və s.
+#
+# Vacib:
+#   - X-Forwarded-For $remote_addr ilə ƏVƏZ olunur (append yox): klient öz yazdığı dəyərlə IP-ni saxtalaşdıra bilməz.
+#     Landing/portal serverləri öz həmsöhbətini əlavə edir, API yalnız ReverseProxy:KnownNetworks-dəki hop-lara inanır.
+#   - HSTS yalnız HTTPS cavabında; preload yalnız bütün subdomenlər HTTPS-ə keçəndən sonra əlavə olunur.
+#   - Admin portalı ofis/VPN IP-ləri ilə məhdudlaşdırılır (allow/deny).
+
+map $http_upgrade $connection_upgrade { default upgrade; '' close; }
+
+# Ümumi proxy parametrləri
+proxy_http_version 1.1;
+proxy_set_header Host $host;
+proxy_set_header X-Forwarded-For $remote_addr;
+proxy_set_header X-Forwarded-Proto $scheme;
+proxy_set_header Upgrade $http_upgrade;
+proxy_set_header Connection $connection_upgrade;
+proxy_read_timeout 60s;
+client_max_body_size 30m;          # təsdiq sənədləri (≤ 5 MB × maxFiles), CSV-lər
+server_tokens off;
+
+server {
+  listen 80;
+  listen [::]:80;
+  server_name qonaqet.az www.qonaqet.az biznes.qonaqet.az admin.qonaqet.az partner.qonaqet.az;
+  location /.well-known/acme-challenge/ { root /var/www/certbot; }
+  location / { return 301 https://$host$request_uri; }
+}
+
+# Ortaq TLS parametrləri (Mozilla "intermediate")
+ssl_protocols TLSv1.2 TLSv1.3;
+ssl_prefer_server_ciphers off;
+ssl_session_timeout 1d;
+ssl_session_cache shared:qonaqet:10m;
+
+server {
+  listen 443 ssl;
+  listen [::]:443 ssl;
+  http2 on;
+  server_name qonaqet.az www.qonaqet.az;
+  ssl_certificate     /etc/letsencrypt/live/qonaqet.az/fullchain.pem;
+  ssl_certificate_key /etc/letsencrypt/live/qonaqet.az/privkey.pem;
+  add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+  # Landing SSR: /g/:token, /reytinq, /kampaniya, /developers; /api/* landing serveri API-yə ötürür.
+  location / { proxy_pass http://127.0.0.1:4200; }
+}
+
+server {
+  listen 443 ssl;
+  listen [::]:443 ssl;
+  http2 on;
+  server_name biznes.qonaqet.az;
+  ssl_certificate     /etc/letsencrypt/live/qonaqet.az/fullchain.pem;
+  ssl_certificate_key /etc/letsencrypt/live/qonaqet.az/privkey.pem;
+  add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+  location / { proxy_pass http://127.0.0.1:4201; }
+}
+
+server {
+  listen 443 ssl;
+  listen [::]:443 ssl;
+  http2 on;
+  server_name admin.qonaqet.az;
+  ssl_certificate     /etc/letsencrypt/live/qonaqet.az/fullchain.pem;
+  ssl_certificate_key /etc/letsencrypt/live/qonaqet.az/privkey.pem;
+  add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+  # allow 203.0.113.0/24;   # ofis / VPN
+  # deny all;
+  location / { proxy_pass http://127.0.0.1:4202; }
+}
+
+server {
+  listen 443 ssl;
+  listen [::]:443 ssl;
+  http2 on;
+  server_name partner.qonaqet.az;
+  ssl_certificate     /etc/letsencrypt/live/qonaqet.az/fullchain.pem;
+  ssl_certificate_key /etc/letsencrypt/live/qonaqet.az/privkey.pem;
+  add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+  # Partner API (OAuth2 client credentials, /partner/v1, /oauth/token). Health endpoint-ləri xaricə açılmır.
+  location /health { return 404; }
+  location / { proxy_pass http://127.0.0.1:5081; }
+}
