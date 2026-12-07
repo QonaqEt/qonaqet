@@ -106,3 +106,24 @@ test('bölmələr: necə işləyir, ssenarilər, kampaniya tərəqqisi və kateq
   await expect(campaign).toHaveAttribute('href', '/kampaniya/ramazan');
   await expect(page.getByRole('progressbar', { name: 'Ramazan süfrəsi: 65%' })).toHaveAttribute('aria-valuenow', '65');
 });
+
+test('reytinq: teaser podiumu və /reytinq lövhəsi (SSR, keçidlər)', async ({ page, request }) => {
+  const home = await (await request.get('/')).text();
+  expect(home).toContain('Bu ayın ən qonaqpərvərləri');
+  await page.goto('/');
+  const people = page.getByRole('list', { name: 'İnsanlar' });
+  await expect(people.locator('li')).toHaveCount(3);
+  await expect(page.locator('qn-podium').first().locator('.rest li')).toHaveCount(2);
+
+  const board = await (await request.get('/reytinq?kim=biznesler&dovr=umumi')).text();
+  expect(board).toContain('Paxlava Dünyası');
+
+  await page.goto('/reytinq');
+  await expect(page.locator('tbody tr')).toHaveCount(6);
+  await expect(page.getByRole('link', { name: 'İnsanlar', exact: true })).toHaveAttribute('aria-current', 'page');
+  await page.getByRole('link', { name: 'Bizneslər', exact: true }).click();
+  await expect(page).toHaveURL(/kim=biznesler/);
+  await expect(page.locator('tbody tr').first()).toContainText('Nar Kafe');
+  await page.getByRole('link', { name: 'Şirkətlər', exact: true }).click();
+  await expect(page.getByText('Bu dövrdə hələ heç kim yoxdur')).toBeVisible();
+});

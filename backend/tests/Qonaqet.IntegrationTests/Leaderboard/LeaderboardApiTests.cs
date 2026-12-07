@@ -69,6 +69,35 @@ public sealed class LeaderboardApiTests(PaymentsFixture fixture)
     }
 
     [Fact]
+    public async Task Public_top_is_anonymous_limited_and_hides_opted_out_people()
+    {
+        fixture.SkipIfUnavailable();
+        await using var host = await fixture.HostAsync();
+        var aysel = await PersonAsync(host, "lbp-aysel@example.az", "Aysel", "Məmmədova", points: 10);
+        var orxan = await PersonAsync(host, "lbp-orxan@example.az", "Orxan", "Quliyev", points: 8);
+        await PersonAsync(host, "lbp-leyla@example.az", "Leyla", null, points: 5);
+        await PersonAsync(host, "lbp-nur@example.az", "Nur", null, points: 3);
+        using (var optOut = await host.SendAsync(HttpMethod.Patch, "/api/v1/me/leaderboard", Access(orxan), new { optIn = false }))
+        {
+            Assert.Equal(HttpStatusCode.OK, optOut.StatusCode);
+        }
+
+        using var response = await host.GetAsync("/api/v1/public/leaderboard/top?subjectType=User&periodType=AllTime&limit=2", null);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadAsStringAsync(Ct);
+        var board = JsonDocument.Parse(body).RootElement;
+        Assert.Equal(
+            [(1, "Aysel M.", 10), (2, "Leyla", 5)],
+            board.GetProperty("items").EnumerateArray().Select(i => (i.GetProperty("rank").GetInt32(), i.GetProperty("displayName").GetString(), i.GetProperty("points").GetInt32())));
+        Assert.False(board.TryGetProperty("me", out _));
+        Assert.DoesNotContain(UserId(aysel).ToString(), body, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("Orxan", body, StringComparison.Ordinal);
+
+        using var invalid = await host.GetAsync("/api/v1/public/leaderboard/top?subjectType=User&periodType=Month&limit=500", null);
+        Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+    }
+
+    [Fact]
     public async Task Business_board_hides_suspended_businesses_and_shows_the_owner_their_place()
     {
         fixture.SkipIfUnavailable();

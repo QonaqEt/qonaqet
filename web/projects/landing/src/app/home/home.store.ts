@@ -1,9 +1,11 @@
 import { Injectable, inject, signal } from '@angular/core';
 import {
   CategoriesApi,
+  PublicLeaderboardApi,
   PublicSiteApi,
   type ActiveCampaignDto,
   type CategoryDto,
+  type LeaderboardItemDto,
   type PublicStatsDto,
 } from '@qonaqet/api-client';
 
@@ -17,10 +19,14 @@ export type Loadable<T> = { state: 'loading' } | { state: 'error' } | { state: '
 export class HomeStore {
   private readonly site = inject(PublicSiteApi);
   private readonly categoriesApi = inject(CategoriesApi);
+  private readonly leaderboard = inject(PublicLeaderboardApi);
 
   readonly stats = signal<Loadable<PublicStatsDto>>({ state: 'loading' });
   readonly campaigns = signal<Loadable<ActiveCampaignDto[]>>({ state: 'loading' });
   readonly categories = signal<Loadable<CategoryDto[]>>({ state: 'loading' });
+  /** Bu ayın ilk 5 insanı və biznesi (reytinq teaser-i). */
+  readonly topPeople = signal<Loadable<LeaderboardItemDto[]>>({ state: 'loading' });
+  readonly topBusinesses = signal<Loadable<LeaderboardItemDto[]>>({ state: 'loading' });
 
   load(): void {
     this.site.stats().subscribe({
@@ -39,5 +45,14 @@ export class HomeStore {
         }),
       error: () => this.categories.set({ state: 'error' }),
     });
+    for (const [subjectType, target] of [
+      ['User', this.topPeople],
+      ['Business', this.topBusinesses],
+    ] as const) {
+      this.leaderboard.top({ subjectType, periodType: 'Month', limit: 5 }).subscribe({
+        next: (board) => target.set({ state: 'content', value: board.items }),
+        error: () => target.set({ state: 'error' }),
+      });
+    }
   }
 }

@@ -1,0 +1,116 @@
+.board-page {
+  max-width: 800px;
+}
+
+.switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qn-space-2);
+  margin-bottom: var(--qn-space-3);
+}
+
+.switch a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 var(--qn-space-4);
+  border: 1px solid var(--qn-color-border-strong);
+  border-radius: var(--qn-radius-pill);
+  color: var(--qn-color-text-default);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.switch a[aria-current='page'] {
+  border-color: var(--qn-color-brand-plum);
+  background: var(--qn-color-brand-plum);
+  color: var(--qn-color-text-on-plum);
+}
+
+.switch a:focus-visible,
+.retry:focus-visible {
+  outline: 2px solid var(--qn-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.periods {
+  margin-bottom: var(--qn-space-6);
+}
+
+.periods a {
+  min-height: 2.25rem;
+  font-size: var(--qn-font-size-caption);
+}
+
+.board {
+  min-height: 20rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--qn-color-surface-raised);
+  border-radius: var(--qn-radius-md);
+  overflow: hidden;
+  box-shadow: var(--qn-shadow-1);
+}
+
+th,
+td {
+  padding: var(--qn-space-3) var(--qn-space-4);
+  border-bottom: 1px solid var(--qn-color-border-subtle);
+  text-align: left;
+}
+
+th {
+  color: var(--qn-color-text-muted);
+  font-size: var(--qn-font-size-caption);
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.rank {
+  width: 4rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+tr.top .rank {
+  color: var(--qn-color-brand-nar);
+}
+
+.panel {
+  padding: var(--qn-space-5);
+  border-radius: var(--qn-radius-md);
+  background: var(--qn-color-surface-raised);
+}
+
+.retry {
+  min-height: 2.75rem;
+  padding: 0 var(--qn-space-5);
+  border: 1px solid var(--qn-color-border-strong);
+  border-radius: var(--qn-radius-md);
+  background: var(--qn-color-surface-raised);
+  color: var(--qn-color-text-default);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.skeleton {
+  min-height: 20rem;
+  border-radius: var(--qn-radius-md);
+  background: var(--qn-color-surface-soft);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
