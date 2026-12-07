@@ -135,7 +135,7 @@ services:
 
   rustfs:
     # ADR 0002: yalnız GA 1.0.x; `latest`, preview və rc tag-ları işlədilmir.
-    image: rustfs/rustfs:1.0.5
+    image: rustfs/rustfs:1.0.7
     environment:
       RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-qonaqet}
       RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:-qonaqet-dev-only}
