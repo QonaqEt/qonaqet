@@ -67,6 +67,9 @@ public static class DependencyInjection
         // Staging/prod-da sirlər yoxlanmadan heç bir hosted service (miqrasiya, seed, job) başlamır (E20-T01).
         services.Insert(0, ServiceDescriptor.Singleton<IHostedService, Security.ProductionSecretsGuard>());
 
+        // Staging/prod-da sirlər yoxlanmadan heç bir hosted service (miqrasiya, seed, job) başlamır (E20-T01).
+        services.Insert(0, ServiceDescriptor.Singleton<IHostedService, Security.ProductionSecretsGuard>());
+
         // HTTP host-ları (AddQonaqetWeb) öz aktorlarını əvvəlcədən qeyd edir; Worker anonim aktor alır.
         services.TryAddSingleton<AnonymousActor>();
         services.TryAddScoped<ICurrentUser>(sp => sp.GetRequiredService<AnonymousActor>());
