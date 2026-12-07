@@ -26,8 +26,8 @@ Mənbə: `docs/epics/Exx.md`. Dəyişmək üçün: `scripts/epic.py claim|releas
 | [E16](epics/E16.md) | Mobile business mode | ✅ done | @Tapdiq49 | 5/5 | — |
 | [E17](epics/E17.md) | Business portal (web) | ✅ done | @Tapdiq49 | 10/10 | — |
 | [E18](epics/E18.md) | Admin & corporate portal (web) | ✅ done | @Tapdiq49 | 6/7 | — |
-| [E19](epics/E19.md) | Landing website (web) | 🔄 in-progress | @Tapdiq49 | 10/11 | — |
-| [E20](epics/E20.md) | Production readiness | ⬜ todo | — | 0/7 | E19 |
+| [E19](epics/E19.md) | Landing website (web) | ✅ done | @Tapdiq49 | 11/11 | — |
+| [E20](epics/E20.md) | Production readiness | ⬜ todo · 🟢 götürülə bilər | — | 0/7 | — |
 
 ## Hazırda işlənən task-lar
 
@@ -333,7 +333,7 @@ Yoxdur.
 
 ## E19 — Landing website (web)
 
-🔄 in-progress · @Tapdiq49 · 10/11 task
+✅ done · @Tapdiq49 · 11/11 task
 
 | | Task | Ad | Area | Priority | Size |
 |---|---|---|---|---|---|
@@ -347,7 +347,7 @@ Yoxdur.
 | ✅ | E19-T08 | Kampaniya səhifələri və FAQ/footer | web-landing | p2 | M |
 | ✅ | E19-T09 | Performans: Lighthouse ≥ 90 | web-landing | p1 | M |
 | ✅ | E19-T10 | Web Dockerfile (landing SSR, business-portal, admin) | infra | p1 | S |
-| ⬜ | E19-T11 | App Links / Universal Links faylları (.well-known) | web-landing | p0 | XS |
+| ✅ | E19-T11 | App Links / Universal Links faylları (.well-known) | web-landing | p0 | XS |
 
 ## E20 — Production readiness
 

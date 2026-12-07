@@ -249,3 +249,24 @@ test('mətn cavabları sıxılır, şriftlər preload olunur', async ({ request 
   expect(font.headers()['content-type']).toBe('font/woff2');
   expect(font.headers()['content-encoding']).toBeUndefined();
 });
+
+test('App Links / Universal Links: .well-known faylları redirect-siz JSON, mühitdən; tətbiqsiz /g/:token brauzerdə açılır', async ({ request, page }) => {
+  const android = await request.get('/.well-known/assetlinks.json', { maxRedirects: 0 });
+  expect(android.status()).toBe(200);
+  expect(android.headers()['content-type']).toBe('application/json');
+  const [statement] = await android.json();
+  expect(statement.target.package_name).toBe('az.qonaqet.app.dev');
+  expect(statement.target.sha256_cert_fingerprints).toEqual([Array.from({ length: 32 }, () => 'AB').join(':')]);
+
+  const apple = await request.get('/.well-known/apple-app-site-association', { maxRedirects: 0 });
+  expect(apple.status()).toBe(200);
+  expect(apple.headers()['content-type']).toBe('application/json');
+  expect((await apple.json()).applinks.details).toEqual([
+    { appIDs: ['TESTTEAM01.az.qonaqet.app.dev'], components: [{ '/': '/g/*', comment: 'Public hədiyyə linki' }] },
+  ]);
+
+  // Tətbiq quraşdırılmayan cihazda OS linki brauzerə verir: public hədiyyə səhifəsi açılır.
+  await page.goto('/g/demo-token');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  expect(new URL(page.url()).pathname).toBe('/g/demo-token');
+});

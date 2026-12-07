@@ -233,6 +233,11 @@ services:
         APP: landing
     environment:
       API_BASE_URL: http://api:8080
+      # App Links / Universal Links (/.well-known/…): boş qalsa fayllar boş JSON-dur, /g/:token brauzerdə açılır.
+      APP_LINKS_ANDROID_PACKAGE: ${APP_LINKS_ANDROID_PACKAGE:-az.qonaqet.app.dev}
+      APP_LINKS_ANDROID_SHA256: ${APP_LINKS_ANDROID_SHA256:-}
+      APP_LINKS_APPLE_TEAM_ID: ${APP_LINKS_APPLE_TEAM_ID:-}
+      APP_LINKS_APPLE_BUNDLE_ID: ${APP_LINKS_APPLE_BUNDLE_ID:-az.qonaqet.app.dev}
     depends_on:
       - api
     ports:

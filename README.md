@@ -265,6 +265,25 @@ Angular, `web/projects/admin` — rola görə iki portal bir tətbiqdə (`npx ng
   hesabat (alıcı üzrə yalnız email + istifadə olunub: bəli/xeyr) və CSR kampaniyaları; PDF/CSV hesabatlarda şəxsi məlumat yoxdur.
 - Pul hərəkət etdirən hər əməliyyat təsdiq dialoqu və `Idempotency-Key` ilə gedir (təkrar cəhd eyni açarla).
 
+### Landing sayt (E19)
+
+Angular SSR, `web/projects/landing` — öz asılılıqsız `node:http` serveri (`src/server.ts`; Express yoxdur).
+`npx ng build landing && PORT=4000 API_BASE_URL=http://localhost:5080 node dist/landing/server/server.mjs`
+
+- **Ana səhifə:** hero (xeyirxahlıq zənciri: CSS scroll-driven + SVG, buğ lottie ilə yalnız ilk hərəkətdə), canlı sayğaclar
+  (`GET public/stats`), necə işləyir, ssenarilər, yardımlaşma (askıda, kampaniyalar, kateqoriyalar), reytinq teaser-i (podium),
+  bizneslər ("Partnyor ol"), şirkətlər ("Əlaqə"), developers teaser-i, FAQ. Formalar `POST public/partner-applications` /
+  `public/corporate-inquiries`-ə gedir (honeypot, IP və email limiti).
+- **Səhifələr:** `/g/:token` (public hədiyyə: QR, qısa kod, xəritə, "Hesabıma əlavə et"), `/reytinq`, `/kampaniya/:slug`
+  (bitmiş — arxiv), `/developers` (Partner API icmalı, `partner-v1.json` yükləmə).
+- **Performans (ADR 0011):** mobil Lighthouse 4 kateqoriyada ≥ 90, CLS = 0. Brotli/gzip, transfer cache (hidrasiyada API sorğusu
+  yoxdur), incremental hydration, alt-dəst WOFF2 şriftlər (`font-display: optional`). CI-da `e2e/landing-perf.spec.ts` büdcəsi.
+- **Open Graph:** hər hədiyyə teması və kampaniya üçün şəkil (`npm run og`; banneri olan kampaniyada banner).
+- **App Links / Universal Links:** `/.well-known/assetlinks.json` və `apple-app-site-association` mühitdən
+  (`APP_LINKS_*`, bax `mobile/deep-links/README.md`).
+- **Docker:** `deploy/dockerfiles/web.Dockerfile` (`APP=landing|business-portal|admin`): landing SSR (4000), portallar öz statik
+  serverimizlə (8080, `web/tools/serve/portal-server.mjs`); `docker compose -f deploy/docker-compose.yml --profile apps up -d --build`.
+
 ## Vəziyyət
 
 Backend təməli (E01), hesab/giriş (E02: OTP, JWT + refresh rotasiyası, rollar, profil, FCM token-ləri, bloklama) və
@@ -282,7 +301,9 @@ inteqrasiya platforması (E13: Partner API host-u, client credentials + scope-la
 partnyor balansı, webhook-lar, sandbox, OpenAPI + təlimat, sahibin öz client-ləri) və
 mobil özül (E14: flavor-lar, arxitektura + DI, token theme, ApiClient, öz plugin-lər, auth + routing, push + deep link-lər, QR) və
 mobil istifadəçi funksiyaları (E15: kəşf, hədiyyə axını + ödəniş, hədiyyələrim, ismarla + claim-lər, status sihirbazı, reytinq, Plus, profil) və
-admin + korporativ portal (E18: bütün admin modulları, korporativ sifariş sihirbazı, CSR hesabatları) hazırdır.
+admin + korporativ portal (E18: bütün admin modulları, korporativ sifariş sihirbazı, CSR hesabatları) və
+landing sayt (E19: SSR, bütün bölmələr və formalar, hədiyyə/reytinq/kampaniya/developers səhifələri, Lighthouse ≥ 90, web Docker image-ləri,
+App Links faylları) hazırdır.
 İş `docs/epics/*.md`-də izlənir; ümumi görünüş **[`docs/BOARD.md`](docs/BOARD.md)**. Hər PR bir task-a aiddir (`Task: Exx-Tnn`),
 hər developer eyni anda bir epic saxlayır (`scripts/epic.py status`).
 
