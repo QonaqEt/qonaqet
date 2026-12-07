@@ -1,12 +1,14 @@
 import { AngularNodeAppEngine, createNodeRequestHandler, isMainModule, writeResponseToNodeResponse } from '@angular/ssr/node';
-import { createReadStream, existsSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { type IncomingMessage, type ServerResponse, createServer, request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
 import { extname, join, normalize, resolve, sep } from 'node:path';
+import { brotliCompressSync, constants as zlib, gzipSync } from 'node:zlib';
 
 /**
  * Landing SSR serveri (asılılıqsız: yalnız `node:http` + `@angular/ssr/node`, Express yoxdur).
  * - `dist/landing/browser`-dən statik fayllar (hash-li fayllar 1 il keşlənir);
+ * - mətn cavabları (HTML, JS, CSS, JSON, SVG) brotli və ya gzip ilə sıxılır (statiklər bir dəfə sıxılıb yaddaşda saxlanılır);
  * - `/api/**` → `API_BASE_URL` (backend) proxy-si: brauzer eyni origin-ə müraciət edir;
  * - qalan hər şey Angular SSR-ə.
  * Hədiyyə linkləri (`/g/:token`) daşıyıcı açardır: heç vaxt loglanmır, `no-store` və `no-referrer` ilə verilir.
@@ -35,6 +37,38 @@ const TYPES: Record<string, string> = {
   '.webmanifest': 'application/manifest+json',
 };
 const HASHED = /[.-][A-Z0-9]{8,}\.(?:js|mjs|css|woff2)$/i;
+const COMPRESSIBLE = /^(?:text\/|application\/(?:json|xml|manifest\+json)|image\/svg\+xml)/;
+/** Bu ölçüdən kiçik cavabları sıxmağa dəyməz. */
+const MIN_COMPRESS_BYTES = 1024;
+
+type Encoding = 'br' | 'gzip';
+
+/** `Accept-Encoding`-ə görə ən yaxşı kodlaşdırma (q=0 rədd sayılır). */
+export function pickEncoding(acceptEncoding: string | string[] | undefined): Encoding | null {
+  const accepted = new Map<string, number>();
+  for (const part of String(acceptEncoding ?? '').toLowerCase().split(',')) {
+    const [name, ...params] = part.trim().split(';');
+    if (!name) continue;
+    const q = params.map((p) => p.trim()).find((p) => p.startsWith('q='));
+    accepted.set(name, q ? Number(q.slice(2)) : 1);
+  }
+  const ok = (name: Encoding) => (accepted.get(name) ?? accepted.get('*') ?? 0) > 0;
+  return ok('br') ? 'br' : ok('gzip') ? 'gzip' : null;
+}
+
+export function compress(body: Buffer, encoding: Encoding, dynamic: boolean): Buffer {
+  return encoding === 'br'
+    ? brotliCompressSync(body, {
+        params: {
+          // Dinamik HTML: sürətli səviyyə; statik fayllar bir dəfə sıxılır, ən yaxşı səviyyə.
+          [zlib.BROTLI_PARAM_QUALITY]: dynamic ? 5 : 11,
+          [zlib.BROTLI_PARAM_SIZE_HINT]: body.length,
+        },
+      })
+    : gzipSync(body, { level: dynamic ? 6 : 9 });
+}
+
+const staticCache = new Map<string, Buffer>();
 
 function securityHeaders(res: ServerResponse, path: string): void {
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -50,16 +84,51 @@ function securityHeaders(res: ServerResponse, path: string): void {
 }
 
 /** Statik fayl: yalnız `browserDist` daxilində və uzantılı yollar üçün. */
-function serveStatic(path: string, res: ServerResponse): boolean {
+function serveStatic(path: string, req: IncomingMessage, res: ServerResponse): boolean {
   if (!extname(path) || path.endsWith('.html')) return false;
   const file = normalize(join(browserDist, path));
   if (!file.startsWith(browserDist + sep) || !existsSync(file) || !statSync(file).isFile()) return false;
-  res.writeHead(200, {
-    'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream',
+  const type = TYPES[extname(file)] ?? 'application/octet-stream';
+  const headers: Record<string, string> = {
+    'Content-Type': type,
     'Cache-Control': HASHED.test(file) ? 'public, max-age=31536000, immutable' : 'public, max-age=3600',
-  });
-  createReadStream(file).pipe(res);
+  };
+  const encoding = COMPRESSIBLE.test(type) ? pickEncoding(req.headers['accept-encoding']) : null;
+  if (!encoding) {
+    res.writeHead(200, headers);
+    if (req.method === 'HEAD') res.end();
+    else createReadStream(file).pipe(res);
+    return true;
+  }
+  const key = `${encoding}:${file}`;
+  let body = staticCache.get(key);
+  if (!body) {
+    body = compress(readFileSync(file), encoding, false);
+    staticCache.set(key, body);
+  }
+  res.writeHead(200, { ...headers, 'Content-Encoding': encoding, 'Content-Length': String(body.length), Vary: 'Accept-Encoding' });
+  res.end(req.method === 'HEAD' ? undefined : body);
   return true;
+}
+
+/** SSR cavabı: mətn cavabı sıxılaraq, qalanı olduğu kimi yazılır. */
+async function writeSsrResponse(response: Response, req: IncomingMessage, res: ServerResponse): Promise<void> {
+  const type = response.headers.get('content-type') ?? '';
+  const encoding = COMPRESSIBLE.test(type) && !response.headers.has('content-encoding') ? pickEncoding(req.headers['accept-encoding']) : null;
+  if (!encoding || !response.body) {
+    await writeResponseToNodeResponse(response, res);
+    return;
+  }
+  const raw = Buffer.from(await response.arrayBuffer());
+  const body = raw.length >= MIN_COMPRESS_BYTES ? compress(raw, encoding, true) : raw;
+  response.headers.forEach((value, name) => {
+    if (name !== 'content-length') res.setHeader(name, value);
+  });
+  res.setHeader('Vary', 'Accept-Encoding');
+  if (body !== raw) res.setHeader('Content-Encoding', encoding);
+  res.setHeader('Content-Length', String(body.length));
+  res.statusCode = response.status;
+  res.end(req.method === 'HEAD' ? undefined : body);
 }
 
 /** `/api/**` backend-ə ötürülür (başlıqlar olduğu kimi, `host` backend-in özününkü). */
@@ -90,11 +159,11 @@ async function handle(req: IncomingMessage, res: ServerResponse, next?: (err?: u
     return;
   }
   securityHeaders(res, path);
-  if ((req.method === 'GET' || req.method === 'HEAD') && serveStatic(decodeURIComponent(path), res)) return;
+  if ((req.method === 'GET' || req.method === 'HEAD') && serveStatic(decodeURIComponent(path), req, res)) return;
   try {
     const response = await angularApp.handle(req);
     if (response) {
-      await writeResponseToNodeResponse(response, res);
+      await writeSsrResponse(response, req, res);
     } else if (next) {
       next();
     } else {

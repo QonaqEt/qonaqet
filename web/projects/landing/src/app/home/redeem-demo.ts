@@ -28,7 +28,7 @@ export const DEMO_CODE = 'K7QM-2XRB';
           }
         </span>
         <span class="line">1 × Latte</span>
-        <span class="done">✓ Təhvil verildi</span>
+        <span class="done"><span class="tick">✓</span> Təhvil verildi</span>
       </div>
     </div>
   `,
@@ -92,15 +92,31 @@ export const DEMO_CODE = 'K7QM-2XRB';
       font-weight: 600;
     }
     .done {
-      color: var(--qn-color-status-success);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--qn-space-2);
       font-weight: 700;
+      transform-origin: left center;
+    }
+    .tick {
+      display: inline-grid;
+      place-items: center;
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: var(--qn-radius-pill);
+      background: var(--qn-color-brand-mint);
+      color: var(--qn-color-brand-plum);
+    }
+    .ch,
+    .line {
+      display: inline-block;
+      transform-origin: left center;
     }
     @media (prefers-reduced-motion: no-preference) {
       .scan {
         animation: scan var(--loop) var(--qn-motion-ease-enter) infinite;
       }
       .ch {
-        opacity: 0;
         animation: type var(--loop) linear infinite;
         animation-delay: calc(var(--i) * 0.08s);
       }
@@ -130,47 +146,44 @@ export const DEMO_CODE = 'K7QM-2XRB';
         transform: translateY(5rem);
       }
     }
+    /* Mətn opacity ilə deyil, scale ilə gizlənir: yarımşəffaf (aşağı kontrastlı) mətn heç vaxt görünmür. */
     @keyframes type {
       0%,
       28% {
-        opacity: 0;
+        transform: scale(0);
       }
       30%,
       92% {
-        opacity: 1;
+        transform: none;
       }
       100% {
-        opacity: 0;
+        transform: scale(0);
       }
     }
     @keyframes appear {
       0%,
       45% {
-        opacity: 0;
-        transform: translateY(4px);
+        transform: scale(0);
       }
       50%,
       92% {
-        opacity: 1;
         transform: none;
       }
       100% {
-        opacity: 0;
+        transform: scale(0);
       }
     }
     @keyframes done {
       0%,
       60% {
-        opacity: 0;
-        transform: scale(0.9);
+        transform: scale(0);
       }
       66%,
       92% {
-        opacity: 1;
         transform: none;
       }
       100% {
-        opacity: 0;
+        transform: scale(0);
       }
     }
   `,

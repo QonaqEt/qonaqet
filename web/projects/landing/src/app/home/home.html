@@ -1,10 +1,26 @@
+<!--
+  Ekrandan aşağıdakı bölmələr serverdə tam render olunur, JS-i isə görünəndə yüklənir (incremental hydration).
+  Formalı bölmələr (biznes, şirkət) dərhal hidrasiya olunur: JS-dən əvvəl göndərilən forma səhifəni yeniləməsin.
+-->
 <qn-hero />
 <qn-impact-counters />
-<qn-how-it-works />
-<qn-use-cases />
-<qn-social-section />
-<qn-leaderboard-teaser />
+@defer (hydrate on viewport) {
+  <qn-how-it-works />
+}
+@defer (hydrate on viewport) {
+  <qn-use-cases />
+}
+@defer (hydrate on viewport) {
+  <qn-social-section />
+}
+@defer (hydrate on viewport) {
+  <qn-leaderboard-teaser />
+}
 <qn-business-section />
 <qn-corporate-section />
-<qn-developers-teaser />
-<qn-faq />
+@defer (hydrate on viewport) {
+  <qn-developers-teaser />
+}
+@defer (hydrate on viewport) {
+  <qn-faq />
+}

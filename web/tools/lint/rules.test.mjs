@@ -17,6 +17,8 @@ test('rgb()/hsl() rənglərini tutur', () => {
 test('şrift yalnız token-dən', () => {
   assert.deepEqual(rules('a.css', 'body { font-family: Arial; }'), ['no-font-literal']);
   assert.deepEqual(rules('a.css', 'body { font-family: var(--qn-font-family-ui), system-ui; }'), []);
+  // @font-face şriftin adını elan edir: icazəlidir, blokdan sonrakı istifadə isə yenə yoxlanılır.
+  assert.deepEqual(rules('a.css', "@font-face {\n  font-family: 'Manrope';\n  src: url('/f.woff2');\n}\nb { font-family: Arial; }"), ['no-font-literal']);
 });
 
 test('köhnə struktur direktivləri və NgModule', () => {

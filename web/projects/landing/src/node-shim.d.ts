@@ -1,6 +1,10 @@
 // Node.js API-lərinin SSR serverində istifadə olunan kiçik hissəsi (@types/node asılılığı yoxdur — dependency policy).
 declare const process: { env: Record<string, string | undefined> };
 
+declare class Buffer extends Uint8Array {
+  static from(data: ArrayBuffer | string): Buffer;
+}
+
 interface ImportMeta {
   readonly dirname: string;
   readonly url: string;
@@ -18,7 +22,7 @@ declare module 'node:stream' {
     pipe<T>(destination: T): T;
   }
   export class Writable extends EventEmitter {
-    end(chunk?: string): this;
+    end(chunk?: string | Uint8Array): this;
   }
 }
 
@@ -33,6 +37,7 @@ declare module 'node:http' {
   }
   export class ServerResponse extends Writable {
     headersSent: boolean;
+    statusCode: number;
     setHeader(name: string, value: string): this;
     writeHead(status: number, headers?: Record<string, string | string[] | number | undefined>): this;
   }
@@ -57,6 +62,13 @@ declare module 'node:fs' {
   export function existsSync(path: string): boolean;
   export function statSync(path: string): { isFile(): boolean; isDirectory(): boolean };
   export function createReadStream(path: string): Readable;
+  export function readFileSync(path: string): Buffer;
+}
+
+declare module 'node:zlib' {
+  export const constants: { BROTLI_PARAM_QUALITY: number; BROTLI_PARAM_SIZE_HINT: number };
+  export function brotliCompressSync(data: Uint8Array, options?: { params?: Record<number, number> }): Buffer;
+  export function gzipSync(data: Uint8Array, options?: { level?: number }): Buffer;
 }
 
 declare module 'node:path' {
