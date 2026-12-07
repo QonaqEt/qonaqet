@@ -27,7 +27,7 @@ Mənbə: `docs/epics/Exx.md`. Dəyişmək üçün: `scripts/epic.py claim|releas
 | [E17](epics/E17.md) | Business portal (web) | ✅ done | @Tapdiq49 | 10/10 | — |
 | [E18](epics/E18.md) | Admin & corporate portal (web) | ✅ done | @Tapdiq49 | 6/7 | — |
 | [E19](epics/E19.md) | Landing website (web) | ✅ done | @Tapdiq49 | 11/11 | — |
-| [E20](epics/E20.md) | Production readiness | ⬜ todo · 🟢 götürülə bilər | — | 0/7 | — |
+| [E20](epics/E20.md) | Production readiness | 🔄 in-progress | @Tapdiq49 | 1/7 | — |
 
 ## Hazırda işlənən task-lar
 
@@ -351,11 +351,11 @@ Yoxdur.
 
 ## E20 — Production readiness
 
-⬜ todo · 0/7 task
+🔄 in-progress · @Tapdiq49 · 1/7 task
 
 | | Task | Ad | Area | Priority | Size |
 |---|---|---|---|---|---|
-| ⬜ | E20-T01 | Təhlükəsizlik baxışı (OWASP ASVS L2) | infra | p0 | L |
+| ✅ | E20-T01 | Təhlükəsizlik baxışı (OWASP ASVS L2) | infra | p0 | L |
 | ⬜ | E20-T02 | Yük testi (k6) | infra | p1 | M |
 | ⬜ | E20-T03 | Backup və bərpa məşqləri | infra | p0 | L |
 | ⬜ | E20-T04 | RustFS yenidən qiymətləndirməsi | infra | p1 | S |

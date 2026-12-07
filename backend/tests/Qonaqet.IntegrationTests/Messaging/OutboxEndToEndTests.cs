@@ -124,6 +124,9 @@ public sealed class OutboxEndToEndTests(MessagingFixture fixture)
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddSingleton<IConfiguration>(config);
+        // Hosted service-lərin ilki (ProductionSecretsGuard, E20-T01) mühiti tələb edir.
+        services.AddSingleton<Microsoft.Extensions.Hosting.IHostEnvironment>(
+            new Microsoft.Extensions.Hosting.Internal.HostingEnvironment { EnvironmentName = "Development" });
         services.AddInfrastructure(config);
         services.AddMessagingHost(config);
         services.AddScoped<TestWidgetRepository>();

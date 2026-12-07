@@ -4,6 +4,7 @@ import { type IncomingMessage, type ServerResponse, createServer, request as htt
 import { request as httpsRequest } from 'node:https';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { brotliCompressSync, constants as zlib, gzipSync } from 'node:zlib';
+import { forwardedHeaders } from './forwarded';
 import { appLinksConfig, wellKnownDocument } from './well-known';
 
 /**
@@ -158,7 +159,8 @@ function proxyApi(req: IncomingMessage, res: ServerResponse): void {
   target.pathname = incoming.pathname;
   target.search = incoming.search;
   const send = target.protocol === 'https:' ? httpsRequest : httpRequest;
-  const headers = { ...req.headers, host: target.host };
+  // Klientin IP-si API-yə `X-Forwarded-For` ilə çatır (rate limit, audit; E20-T01).
+  const headers = { ...req.headers, host: target.host, ...forwardedHeaders(req.headers, req.socket.remoteAddress) };
   const upstream = send(target, { method: req.method, headers }, (answer) => {
     res.writeHead(answer.statusCode ?? 502, answer.headers);
     answer.pipe(res);

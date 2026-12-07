@@ -43,6 +43,12 @@ public sealed class ApiTestHost : IAsyncDisposable
 
             b.UseSetting("Security:TokenHashSecret", "test-token-hash-secret-0123456789abcdef");
             b.UseSetting("Jwt:SigningKey", "test-jwt-signing-key-0123456789abcdef0123456789");
+            if (environment != "Development")
+            {
+                // Staging/Production testləri: ProductionSecretsGuard bütün sirləri tələb edir (E20-T01).
+                b.UseTestSecrets();
+            }
+
             b.ConfigureServices(s =>
             {
                 s.RemoveAll<IOtpSender>();

@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Qonaqet.Application.Abstractions.Persistence;
 using Qonaqet.Application.Abstractions.Services;
 using Qonaqet.Application.Features.Integration.Common;
@@ -79,7 +81,10 @@ public static class IntegrationRegistration
         services.AddScoped<IPartnerRequestLog, PartnerRequestLog>();
         services.AddSingleton<ISecretSealer, AesSecretSealer>();
         services.AddScoped<IWebhookSender, Integration.HttpWebhookSender>();
-        services.AddHttpClient(Integration.HttpWebhookSender.ClientName, c => c.Timeout = TimeSpan.FromSeconds(10));
+        // Yalnız ictimai ünvanlara, proxy-siz və yönləndirməsiz (SSRF; E20-T01).
+        services.AddHttpClient(Integration.HttpWebhookSender.ClientName, c => c.Timeout = TimeSpan.FromSeconds(10))
+            .ConfigurePrimaryHttpMessageHandler(sp => Integration.OutboundAddressPolicy.CreateHandler(
+                Integration.OutboundAddressPolicy.AllowsPrivateNetworks(sp.GetRequiredService<IConfiguration>(), sp.GetRequiredService<IHostEnvironment>())));
         services.AddSingleton<IPartnerTokenIssuer, JwtPartnerTokenIssuer>();
         return services;
     }

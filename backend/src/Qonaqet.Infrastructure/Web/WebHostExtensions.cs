@@ -84,6 +84,9 @@ public static class WebHostExtensions
     {
         ArgumentNullException.ThrowIfNull(app);
 
+        // Real klient IP-si (rate limit, audit) hər şeydən əvvəl; sonra təhlükəsizlik başlıqları bütün cavablara (E20-T01).
+        app.UseQonaqetForwardedHeaders();
+        app.UseMiddleware<SecurityHeadersMiddleware>();
         app.UseMiddleware<CorrelationIdMiddleware>();
         app.UseExceptionHandler();
         app.UseStatusCodePages();

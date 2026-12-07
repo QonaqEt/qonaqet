@@ -22,3 +22,5 @@ PR ilə təsdiqlənir (`CLAUDE.md` → "How Claude Code works", 7).
 | [0008](./0008-webhook-secret-sealing.md) | Webhook imza secret-i hash yox, şifrəli saxlanılır | Proposed | — |
 | [0009](./0009-web-unit-test-runner-vitest.md) | Veb unit test runner: Vitest + jsdom | Accepted | Angular CLI standartı dəyişəndə |
 | [0010](./0010-angular-ui-guidelines.md) | Angular UI qaydalarını komanda özü yazır | Accepted | dizayner qoşulanda |
+| [0011](./0011-landing-performance-budget.md) | Landing performansı: CI-da öz büdcə testimiz, Lighthouse əl ilə | Accepted | lighthouse allowlist-ə düşəndə |
+| [0012](./0012-security-review-accepted-risks.md) | Təhlükəsizlik baxışı (ASVS L2): qəbul edilən qalıq risklər | Accepted | hər risk öz şərti ilə |

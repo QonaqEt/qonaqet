@@ -5,6 +5,7 @@
 // - `/api/**` → API_BASE_URL (portallar API-yə eyni origin-dən müraciət edir, `provideApiBaseUrl('')`);
 // - `/healthz` — konteyner sağlamlıq yoxlaması.
 // İstifadə: PORT=8080 API_BASE_URL=http://api:8080 node portal-server.mjs /app/browser
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createServer, request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
@@ -43,12 +44,74 @@ export function pickEncoding(acceptEncoding) {
   return ok('br') ? 'br' : ok('gzip') ? 'gzip' : null;
 }
 
-function securityHeaders(res) {
+/**
+ * index.html-in daxili (src-siz) skriptlərinin məzmunu. index.html bizim build-imizdir, istifadəçi girişi deyil; HTML-i
+ * regex ilə "təmizləmirik", sadəcə build-in yazdığı `<script>…</script>` bloklarını kiçik hərfə salınmış mətndə axtarırıq.
+ */
+export function inlineScripts(html) {
+  const lower = html.toLowerCase();
+  const bodies = [];
+  let at = 0;
+  for (;;) {
+    const start = lower.indexOf('<script', at);
+    if (start === -1) break;
+    const openEnd = lower.indexOf('>', start);
+    const close = openEnd === -1 ? -1 : lower.indexOf('</script', openEnd);
+    if (close === -1) break;
+    const tag = lower.slice(start, openEnd);
+    const body = html.slice(openEnd + 1, close);
+    if (!/\ssrc\s*=/.test(tag) && body.trim().length > 0) bodies.push(body);
+    at = close + '</script'.length;
+  }
+  return bodies;
+}
+
+/**
+ * Content-Security-Policy (E20-T01): skriptlər yalnız öz origin-dən və index.html-in daxili skriptlərinin SHA-256
+ * hash-ləri ilə (build-in stil yükləyicisi) — XSS olsa belə yad skript işləmir, localStorage-dakı sessiya oxunmur.
+ * Stillər `unsafe-inline`-dır: komponentlər və echarts `style` atributu yazır (skript icrası vermir).
+ */
+export function contentSecurityPolicy(indexHtml) {
+  const hashes = inlineScripts(indexHtml).map((body) => `'sha256-${createHash('sha256').update(body).digest('base64')}'`);
+  return [
+    "default-src 'self'",
+    ['script-src', "'self'", ...hashes].join(' '),
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self'",
+    "connect-src 'self'",
+    "media-src 'self' blob:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join('; ');
+}
+
+function securityHeaders(res, csp) {
+  if (csp) res.setHeader('Content-Security-Policy', csp);
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   // Kassa ekranı kamera ilə QR skan edir (BarcodeDetector + getUserMedia): yalnız öz origin-ə icazə.
   res.setHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
+}
+
+/**
+ * `X-Forwarded-*` başlıqları (E20-T01): gələn zəncirə socket ünvanı əlavə olunur; API yalnız etibarlı
+ * proxy şəbəkələrindən (`ReverseProxy:KnownNetworks`) gələn hop-lara inanır. Landing-dəki `forwarded.ts` ilə eynidir.
+ */
+export function forwardedHeaders(headers, peer) {
+  const chain = [headers['x-forwarded-for'], peer?.replace(/^::ffff:/, '')]
+    .flat()
+    .filter((v) => typeof v === 'string' && v.trim().length > 0)
+    .map((v) => v.trim())
+    .join(', ');
+  const proto = headers['x-forwarded-proto'];
+  return {
+    ...(chain ? { 'x-forwarded-for': chain } : {}),
+    'x-forwarded-proto': (Array.isArray(proto) ? proto[0] : proto) ?? 'http',
+  };
 }
 
 /**
@@ -58,6 +121,15 @@ export function createPortalServer({ root, apiOrigin }) {
   const base = resolve(root);
   const api = new URL(apiOrigin).origin;
   const cache = new Map();
+  let policy;
+  /** CSP index.html-dən bir dəfə hesablanır (fayl işləyən serverdə dəyişmir). */
+  const csp = () => {
+    if (policy === undefined) {
+      const index = load(join(base, 'index.html'));
+      policy = index ? contentSecurityPolicy(index.toString('utf8')) : null;
+    }
+    return policy;
+  };
 
   /** Faylı bir dəfə oxuyur (yoxdursa və ya qovluqdursa `null`): yoxlama ilə oxuma arasında yarış (TOCTOU) yoxdur. */
   function load(file) {
@@ -107,7 +179,9 @@ export function createPortalServer({ root, apiOrigin }) {
     target.pathname = incoming.pathname;
     target.search = incoming.search;
     const send = target.protocol === 'https:' ? httpsRequest : httpRequest;
-    const upstream = send(target, { method: req.method, headers: { ...req.headers, host: target.host } }, (answer) => {
+    // Klientin IP-si API-yə `X-Forwarded-For` ilə çatır (rate limit, audit; E20-T01).
+    const headers = { ...req.headers, host: target.host, ...forwardedHeaders(req.headers, req.socket.remoteAddress) };
+    const upstream = send(target, { method: req.method, headers }, (answer) => {
       res.writeHead(answer.statusCode ?? 502, answer.headers);
       answer.pipe(res);
     });
@@ -134,7 +208,7 @@ export function createPortalServer({ root, apiOrigin }) {
       res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }).end('ok');
       return;
     }
-    securityHeaders(res);
+    securityHeaders(res, csp());
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       res.writeHead(405, { Allow: 'GET, HEAD' }).end();
       return;
