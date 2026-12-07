@@ -1,0 +1,19 @@
+{
+  "backupDir": "20261207T063801Z",
+  "backupSeconds": 2,
+  "restoreSeconds": 6,
+  "mongoDocuments": 10267,
+  "mongoCollections": 28,
+  "postgresRows": 40839,
+  "postgresTables": 19,
+  "ledgerAccounts": 4,
+  "objects": 15,
+  "checks": {
+    "mongoCollectionsEqual": true,
+    "postgresRowCountsEqual": true,
+    "ledgerBalancesEqual": true,
+    "objectKeysAndSizesEqual": true,
+    "objectContentEqual": true
+  },
+  "ok": true
+}
