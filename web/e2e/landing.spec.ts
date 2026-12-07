@@ -169,3 +169,40 @@ test('developers: bölmələr SSR-də, OpenAPI sənədi JSON kimi yüklənir', a
   await page.getByRole('navigation', { name: 'Bölmələr' }).getByRole('link', { name: 'Webhook-lar' }).click();
   await expect(page).toHaveURL(/#webhooks$/);
 });
+
+test('kampaniya: SSR tərəqqi, OG şəkli, tətbiqdə ianə; bitmiş arxiv; naməlum slug 404', async ({ page, request }) => {
+  const live = await request.get('/kampaniya/ramazan');
+  expect(live.status()).toBe(200);
+  const html = await live.text();
+  expect(html).toContain('<title>Ramazan süfrəsi — QONAQET</title>');
+  expect(html).toMatch(/property="og:image" content="http:\/\/[^"]+\/og\/campaign\.png"/);
+  expect(html).toContain('Bakı Texnologiya MMC');
+
+  await page.goto('/kampaniya/ramazan');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ramazan süfrəsi');
+  await expect(page.getByRole('progressbar', { name: 'Ramazan süfrəsi: 65%' })).toHaveAttribute('aria-valuenow', '65');
+  await expect(page.getByText('Aktiv kampaniya')).toBeVisible();
+  await expect(page.locator('.progress-card').getByRole('link', { name: 'Google Play' })).toBeVisible();
+
+  await page.route('**/api/v1/files/**', (route) => route.fulfill({ status: 200, contentType: 'image/png', body: Buffer.alloc(0) }));
+  const archived = await (await request.get('/kampaniya/novruz-2026')).text();
+  expect(archived).toMatch(/property="og:image" content="http:\/\/[^"]+\/api\/v1\/files\/f-banner"/);
+  await page.goto('/kampaniya/novruz-2026');
+  await expect(page.getByText('Arxiv · kampaniya bitib')).toBeVisible();
+  await expect(page.getByText('qalıq kateqoriyanın ümumi hovuzuna keçdi')).toBeVisible();
+  await expect(page.locator('.progress-card').getByRole('link')).toHaveCount(0);
+
+  const missing = await request.get('/kampaniya/bele-kampaniya-yoxdur');
+  expect(missing.status()).toBe(404);
+  expect(await missing.text()).toContain('Kampaniya tapılmadı');
+});
+
+test('FAQ JS-siz açılır və altlıq bölmələrə aparır', async ({ page }) => {
+  await page.goto('/#faq');
+  const question = page.getByText('Hədiyyəni necə istifadə edirəm? Tətbiq lazımdır?');
+  await question.click();
+  await expect(page.getByText('kassada QR kodu göstərin')).toBeVisible();
+  const footer = page.getByRole('contentinfo');
+  await expect(footer.getByRole('navigation', { name: 'Tərəfdaşlar' }).getByRole('link', { name: 'Developers' })).toHaveAttribute('href', '/developers');
+  await expect(footer.getByRole('link', { name: 'Tez-tez verilən suallar' })).toHaveAttribute('href', '/#faq');
+});

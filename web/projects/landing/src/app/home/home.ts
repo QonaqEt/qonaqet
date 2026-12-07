@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Seo } from '../core/seo';
 import { Hero } from './hero/hero';
+import { Faq } from './faq';
 import { HomeStore } from './home.store';
 import { HowItWorks } from './how-it-works';
 import { ImpactCounters } from './impact-counters';
@@ -12,7 +13,7 @@ import { UseCases } from './use-cases';
 /** Ana səhifə: bölmələr (hero, sayğaclar, necə işləyir, ssenarilər, yardımlaşma, reytinq, bizneslər, şirkətlər, developers, FAQ). */
 @Component({
   selector: 'qn-home',
-  imports: [BusinessSection, CorporateSection, DevelopersTeaser, Hero, HowItWorks, ImpactCounters, LeaderboardTeaser, SocialSection, UseCases],
+  imports: [BusinessSection, CorporateSection, DevelopersTeaser, Faq, Hero, HowItWorks, ImpactCounters, LeaderboardTeaser, SocialSection, UseCases],
   providers: [HomeStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home.html',
