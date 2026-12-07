@@ -30,7 +30,7 @@ x-backend-env: &backend-env
   Storage__ServiceUrl: http://rustfs:9000
   Storage__ForcePathStyle: "true"
   # Yalnız compose şəbəkəsindəki web konteynerləri (landing/portallar /api-ni ötürür) X-Forwarded-For göndərə bilər.
-  ReverseProxy__KnownNetworks__0: 10.231.0.0/24
+  ReverseProxy__KnownNetworks__0: ${QONAQET_SUBNET:-10.231.0.0/24}
 
 x-backend-depends: &backend-depends
   mongo:
@@ -54,7 +54,8 @@ networks:
   default:
     ipam:
       config:
-        - subnet: 10.231.0.0/24
+        # Bir host-da staging və prod birlikdədirsə, hər birinə ayrı alt şəbəkə (QONAQET_SUBNET).
+        - subnet: ${QONAQET_SUBNET:-10.231.0.0/24}
 
 services:
   # ------------------------------------------------------------ infrastruktur (portlar host-a açılmır)

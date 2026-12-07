@@ -27,7 +27,7 @@ deploy/release/deploy.sh production --rollback                         # problem
 | Deploy-dan əvvəl backup | yox | bəli (`backup.env`) |
 
 İkisi də **eyni** `deploy/docker-compose.prod.yml` faylından, eyni image-lərlə qalxır; fərq yalnız env fayllarındadır.
-Staging ayrıca host-da olmalıdır (prod ilə resurs bölüşmür). Dev compose (`deploy/docker-compose.yml`) yalnız lokal işdir.
+Staging ayrıca host-da olmalıdır (prod ilə resurs bölüşmür). Bir host-da olsalar, birinə `QONAQET_SUBNET` (məs. `10.232.0.0/24`) və fərqli veb portları verilir. Dev compose (`deploy/docker-compose.yml`) yalnız lokal işdir.
 
 Stack: Mongo (replica set + auth + keyFile), Postgres, Valkey (parollu), RabbitMQ, RustFS (+ bucket init), `migrate`
 (birdəfəlik), api, integration-api, worker, landing, business-portal, admin. İnfrastruktur portları host-a açılmır;
@@ -164,6 +164,7 @@ image-lər Dockerfile-larla eyni base image, istifadəçi, healthcheck və entry
 | Yoxlamalar | landing 200, `/api/v1/public/stats` 200, partner `/partner/v1/status` 200, admin portalında CSP/X-Frame-Options; tətbiq Mongo istifadəçisi `admin` bazasını oxuya bilmir |
 | Qırıq versiya (`local2`, api başlamır) | miqrasiya keçdi, app-lar sağlam qalxmadı → avtomatik `local1`-ə qayıdış (12 s), çıxış kodu 1 |
 | Yeni versiya (`local3`) və `--rollback` | `local3` qalxdı, `--rollback` miqrasiyasız `local1`-ə qaytardı |
+| CI: `deploy/tests/smoke-prod.sh` | hər `deploy/` dəyişikliyində prod infrastrukturu təsadüfi sirrlərlə qalxır: Mongo auth + keyFile, tətbiq istifadəçisi `admin`-i oxuya bilmir, Valkey parolsuz rədd edir, port açılmır |
 | Backup auth ilə (`backup.sh`) | Mongo root, Postgres, RustFS; status faylı → Worker `backup_stale həll olundu` |
 
 Real staging host-u hazır olanda eyni cədvəl GHCR image-ləri ilə təkrarlanır və bura əlavə olunur.
