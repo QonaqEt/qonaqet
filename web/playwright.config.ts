@@ -8,6 +8,14 @@ const apps = [
   { name: 'landing', port: 4303 },
 ];
 
+/** App Links / Universal Links e2e-si üçün saxta dəyərlər (real imza və Team ID mühitdən gəlir). */
+const E2E_APP_LINKS = [
+  'APP_LINKS_ANDROID_PACKAGE=az.qonaqet.app.dev',
+  `APP_LINKS_ANDROID_SHA256=${Array.from({ length: 32 }, () => 'AB').join(':')}`,
+  'APP_LINKS_APPLE_TEAM_ID=TESTTEAM01',
+  'APP_LINKS_APPLE_BUNDLE_ID=az.qonaqet.app.dev',
+].join(' ');
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -28,7 +36,7 @@ export default defineConfig({
     // landing SSR serveri ilə işləyir (backend əvəzinə saxta API: tools/e2e/landing-api.mjs); portallar statik.
     command:
       app.name === 'landing'
-        ? `node tools/e2e/landing-api.mjs 4399 & PORT=${app.port} API_BASE_URL=http://127.0.0.1:4399 node dist/landing/server/server.mjs`
+        ? `node tools/e2e/landing-api.mjs 4399 & PORT=${app.port} API_BASE_URL=http://127.0.0.1:4399 ${E2E_APP_LINKS} node dist/landing/server/server.mjs`
         : `node tools/e2e/static-server.mjs ${app.name} ${app.port}`,
     url: `http://127.0.0.1:${app.port}`,
     reuseExistingServer: !process.env['CI'],

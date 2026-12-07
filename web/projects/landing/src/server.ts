@@ -4,12 +4,14 @@ import { type IncomingMessage, type ServerResponse, createServer, request as htt
 import { request as httpsRequest } from 'node:https';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { brotliCompressSync, constants as zlib, gzipSync } from 'node:zlib';
+import { appLinksConfig, wellKnownDocument } from './well-known';
 
 /**
  * Landing SSR serveri (asılılıqsız: yalnız `node:http` + `@angular/ssr/node`, Express yoxdur).
  * - `dist/landing/browser`-dən statik fayllar (hash-li fayllar 1 il keşlənir);
  * - mətn cavabları (HTML, JS, CSS, JSON, SVG) brotli və ya gzip ilə sıxılır (statiklər bir dəfə sıxılıb yaddaşda saxlanılır);
  * - `/api/**` → `API_BASE_URL` (backend) proxy-si: brauzer eyni origin-ə müraciət edir;
+ * - `/.well-known/assetlinks.json` və `/.well-known/apple-app-site-association` (App Links / Universal Links) mühitdən qurulur;
  * - qalan hər şey Angular SSR-ə.
  * Hədiyyə linkləri (`/g/:token`) daşıyıcı açardır: heç vaxt loglanmır, `no-store` və `no-referrer` ilə verilir.
  */
@@ -20,6 +22,8 @@ const allowedHosts = (process.env['NG_ALLOWED_HOSTS'] ?? 'localhost,127.0.0.1,qo
   .map((h) => h.trim())
   .filter(Boolean);
 const angularApp = new AngularNodeAppEngine({ allowedHosts });
+const appLinks = appLinksConfig(process.env);
+if (appLinks.invalid.length > 0) console.warn('App Links: format səhvi olan dəyərlər nəzərə alınmadı:', appLinks.invalid.join(', '));
 
 const TYPES: Record<string, string> = {
   '.js': 'text/javascript; charset=utf-8',
@@ -178,6 +182,13 @@ async function handle(req: IncomingMessage, res: ServerResponse, next?: (err?: u
     return;
   }
   securityHeaders(res, path);
+  // App Links / Universal Links: redirect-siz, `application/json` (OS yoxlayıcıları redirect-i və başqa tipi qəbul etmir).
+  const wellKnown = req.method === 'GET' || req.method === 'HEAD' ? wellKnownDocument(path, appLinks) : null;
+  if (wellKnown !== null) {
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=3600' });
+    res.end(req.method === 'HEAD' ? undefined : wellKnown);
+    return;
+  }
   if ((req.method === 'GET' || req.method === 'HEAD') && serveStatic(decodeURIComponent(path), req, res)) return;
   try {
     const response = await angularApp.handle(req);
