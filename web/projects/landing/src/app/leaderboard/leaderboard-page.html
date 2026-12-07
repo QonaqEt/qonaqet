@@ -1,0 +1,54 @@
+<section class="page board-page" aria-labelledby="board-title">
+  <h1 id="board-title" i18n>Reytinq</h1>
+  <p class="lead" i18n>Ən çox insanı qonaq edənlər. Yalnız istifadə olunmuş hədiyyə və ısmarlamalar sayılır; anonim qonaqlıqlar da xal qazandırır, amma heç vaxt nə və kimə verildiyi göstərilmir.</p>
+
+  <nav class="switch" aria-label="Lövhə" i18n-aria-label>
+    @for (s of subjects; track s.slug) {
+      <a [routerLink]="[]" [queryParams]="{ kim: s.slug, dovr: period().slug }" [attr.aria-current]="s.slug === subject().slug ? 'page' : null">{{ s.label }}</a>
+    }
+  </nav>
+  <nav class="switch periods" aria-label="Dövr" i18n-aria-label>
+    @for (p of periods; track p.slug) {
+      <a [routerLink]="[]" [queryParams]="{ kim: subject().slug, dovr: p.slug }" [attr.aria-current]="p.slug === period().slug ? 'page' : null">{{ p.label }}</a>
+    }
+  </nav>
+
+  <div class="board" aria-live="polite">
+    @switch (store.view().state) {
+      @case ('loading') {
+        <div class="skeleton" aria-busy="true"><span class="visually-hidden" i18n>Yüklənir…</span></div>
+      }
+      @case ('error') {
+        <div class="panel" role="alert">
+          <p>{{ errorMessage() }}</p>
+          <button type="button" class="retry" (click)="retry()" i18n>Yenidən yoxla</button>
+        </div>
+      }
+      @case ('content') {
+        @if (items().length === 0) {
+          <p class="panel empty" i18n>Bu dövrdə hələ heç kim yoxdur. İlk qonaqlığı sən et!</p>
+        } @else {
+          <table>
+            <caption class="visually-hidden">{{ subject().label }} — {{ period().label }}</caption>
+            <thead>
+              <tr>
+                <th scope="col" i18n>Yer</th>
+                <th scope="col" i18n>Ad</th>
+                <th scope="col" class="num" i18n>Xal</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of items(); track item.rank) {
+                <tr [class.top]="item.rank <= 3">
+                  <td class="rank">{{ item.rank }}</td>
+                  <td>{{ item.displayName }}</td>
+                  <td class="num">{{ item.points }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      }
+    }
+  </div>
+</section>

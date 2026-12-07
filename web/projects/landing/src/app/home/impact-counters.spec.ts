@@ -31,6 +31,7 @@ describe('impact counters', () => {
     http.expectOne('/api/v1/public/stats').flush({ treatsToday: 12, peopleTreated: 3400, partnerBusinesses: 9 });
     http.expectOne('/api/v1/campaigns/active').flush([]);
     http.expectOne('/api/v1/categories').flush([]);
+    for (const req of http.match((r) => r.url === '/api/v1/public/leaderboard/top')) req.flush({ items: [] });
     fixture.detectChanges();
     expect(values()).toEqual(['12', '3 400', '9']);
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('partnyor biznes');

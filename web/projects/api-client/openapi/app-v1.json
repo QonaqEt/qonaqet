@@ -7276,7 +7276,89 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaderboardDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaderboardDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaderboardDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/public/leaderboard/top": {
+      "get": {
+        "tags": [
+          "PublicLeaderboard"
+        ],
+        "operationId": "PublicLeaderboard_Top",
+        "parameters": [
+          {
+            "name": "subjectType",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ScoreSubjectType"
+            }
+          },
+          {
+            "name": "periodType",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/LeaderboardPeriodType"
+            }
+          },
+          {
+            "name": "periodKey",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicLeaderboardDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicLeaderboardDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicLeaderboardDto"
+                }
+              }
+            }
           }
         }
       }
@@ -12171,6 +12253,104 @@
         }
       },
       "JsonElement": {},
+      "LeaderboardDto": {
+        "required": [
+          "subjectType",
+          "periodType",
+          "periodKey",
+          "items",
+          "me"
+        ],
+        "type": "object",
+        "properties": {
+          "subjectType": {
+            "$ref": "#/components/schemas/ScoreSubjectType"
+          },
+          "periodType": {
+            "$ref": "#/components/schemas/LeaderboardPeriodType"
+          },
+          "periodKey": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeaderboardItemDto"
+            }
+          },
+          "me": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LeaderboardMeDto"
+              }
+            ]
+          }
+        }
+      },
+      "LeaderboardItemDto": {
+        "required": [
+          "rank",
+          "displayName",
+          "points",
+          "slug"
+        ],
+        "type": "object",
+        "properties": {
+          "rank": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "points": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "slug": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "LeaderboardMeDto": {
+        "required": [
+          "rank",
+          "points"
+        ],
+        "type": "object",
+        "properties": {
+          "rank": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "points": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "LeaderboardPeriodType": {
         "enum": [
           "Week",
@@ -13617,6 +13797,32 @@
           },
           "senderName": {
             "type": "string"
+          }
+        }
+      },
+      "PublicLeaderboardDto": {
+        "required": [
+          "subjectType",
+          "periodType",
+          "periodKey",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "subjectType": {
+            "$ref": "#/components/schemas/ScoreSubjectType"
+          },
+          "periodType": {
+            "$ref": "#/components/schemas/LeaderboardPeriodType"
+          },
+          "periodKey": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeaderboardItemDto"
+            }
           }
         }
       },
@@ -15295,6 +15501,9 @@
     },
     {
       "name": "Leaderboard"
+    },
+    {
+      "name": "PublicLeaderboard"
     },
     {
       "name": "Me"

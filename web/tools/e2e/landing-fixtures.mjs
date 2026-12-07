@@ -6,7 +6,19 @@ const category = (id, code, name, description, privacyLevel, sortOrder, isActive
   id, code, name, description, color: 'mint', sortOrder, isActive, isOpen: code === 'everyone', privacyLevel, verification, limits, isDeleted: false,
 });
 
+const BOARDS = {
+  User: [['Aysel M.', 42], ['Səxavətli', 37], ['Orxan Q.', 30], ['Leyla H.', 21], ['Nərgiz', 12], ['Tural', 9]],
+  Business: [['Nar Kafe', 64], ['Çay Evi', 51], ['Paxlava Dünyası', 33]],
+  Corporate: [],
+};
+
 export const fixtures = {
+  'GET /api/v1/public/leaderboard/top': (url) => {
+    const subjectType = url.searchParams.get('subjectType') ?? 'User';
+    const limit = Number(url.searchParams.get('limit') ?? 100);
+    const items = (BOARDS[subjectType] ?? []).slice(0, limit).map(([displayName, points], i) => ({ rank: i + 1, displayName, points, slug: null }));
+    return { json: { subjectType, periodType: url.searchParams.get('periodType') ?? 'Month', periodKey: '2026-12', items } };
+  },
   'GET /api/v1/campaigns/active': () => ({
     json: [
       { id: 'c1', title: 'Ramazan süfrəsi', slug: 'ramazan', description: 'İftar süfrəsini paylaşaq.', bannerFileId: null, categoryId: 'k3',

@@ -26,7 +26,7 @@ Mənbə: `docs/epics/Exx.md`. Dəyişmək üçün: `scripts/epic.py claim|releas
 | [E16](epics/E16.md) | Mobile business mode | ✅ done | @Tapdiq49 | 5/5 | — |
 | [E17](epics/E17.md) | Business portal (web) | ✅ done | @Tapdiq49 | 10/10 | — |
 | [E18](epics/E18.md) | Admin & corporate portal (web) | ✅ done | @Tapdiq49 | 6/6 | — |
-| [E19](epics/E19.md) | Landing website (web) | 🔄 in-progress | @Tapdiq49 | 5/11 | — |
+| [E19](epics/E19.md) | Landing website (web) | 🔄 in-progress | @Tapdiq49 | 6/11 | — |
 | [E20](epics/E20.md) | Production readiness | ⬜ todo | — | 0/7 | E19 |
 
 ## Hazırda işlənən task-lar
@@ -332,7 +332,7 @@ Yoxdur.
 
 ## E19 — Landing website (web)
 
-🔄 in-progress · @Tapdiq49 · 5/11 task
+🔄 in-progress · @Tapdiq49 · 6/11 task
 
 | | Task | Ad | Area | Priority | Size |
 |---|---|---|---|---|---|
@@ -341,7 +341,7 @@ Yoxdur.
 | ✅ | E19-T03 | Hero və "xeyirxahlıq zənciri" animasiyası | web-landing | p1 | L |
 | ✅ | E19-T04 | Canlı təsir sayğacları | web-landing | p1 | M |
 | ✅ | E19-T05 | Necə işləyir, istifadə ssenariləri və sosial bölmə | web-landing | p1 | L |
-| ⬜ | E19-T06 | Reytinq teaser-i və /reytinq səhifəsi | web-landing | p1 | M |
+| ✅ | E19-T06 | Reytinq teaser-i və /reytinq səhifəsi | web-landing | p1 | M |
 | ⬜ | E19-T07 | Bizneslər, şirkətlər və developers bölmələri | web-landing | p1 | L |
 | ⬜ | E19-T08 | Kampaniya səhifələri və FAQ/footer | web-landing | p2 | M |
 | ⬜ | E19-T09 | Performans: Lighthouse ≥ 90 | web-landing | p1 | M |
