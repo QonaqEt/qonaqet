@@ -275,7 +275,8 @@ Angular SSR, `web/projects/landing` — öz asılılıqsız `node:http` serveri 
   bizneslər ("Partnyor ol"), şirkətlər ("Əlaqə"), developers teaser-i, FAQ. Formalar `POST public/partner-applications` /
   `public/corporate-inquiries`-ə gedir (honeypot, IP və email limiti).
 - **Səhifələr:** `/g/:token` (public hədiyyə: QR, qısa kod, xəritə, "Hesabıma əlavə et"), `/reytinq`, `/kampaniya/:slug`
-  (bitmiş — arxiv), `/developers` (Partner API icmalı, `partner-v1.json` yükləmə).
+  (bitmiş — arxiv), `/developers` (Partner API icmalı, `partner-v1.json` yükləmə), `/mexfilik` və `/istifade-sertleri`
+  (E20-T07, prerender).
 - **Performans (ADR 0011):** mobil Lighthouse 4 kateqoriyada ≥ 90, CLS = 0. Brotli/gzip, transfer cache (hidrasiyada API sorğusu
   yoxdur), incremental hydration, alt-dəst WOFF2 şriftlər (`font-display: optional`). CI-da `e2e/landing-perf.spec.ts` büdcəsi.
 - **Open Graph:** hər hədiyyə teması və kampaniya üçün şəkil (`npm run og`; banneri olan kampaniyada banner).
@@ -303,7 +304,13 @@ mobil özül (E14: flavor-lar, arxitektura + DI, token theme, ApiClient, öz plu
 mobil istifadəçi funksiyaları (E15: kəşf, hədiyyə axını + ödəniş, hədiyyələrim, ismarla + claim-lər, status sihirbazı, reytinq, Plus, profil) və
 admin + korporativ portal (E18: bütün admin modulları, korporativ sifariş sihirbazı, CSR hesabatları) və
 landing sayt (E19: SSR, bütün bölmələr və formalar, hədiyyə/reytinq/kampaniya/developers səhifələri, Lighthouse ≥ 90, web Docker image-ləri,
-App Links faylları) hazırdır.
+App Links faylları) və istehsala hazırlıq (E20: ASVS L2 baxışı, k6 yük testi, backup + bərpa məşqi, RustFS yenidən qiymətləndirməsi,
+monitorinq + alertlər, staging/prod deploy, məxfilik siyasəti və istifadə şərtləri) hazırdır.
+
+**Əməliyyat sənədləri:** deploy və rollback — [`docs/runbooks/deploy.md`](docs/runbooks/deploy.md); bərpa —
+[`docs/runbooks/restore.md`](docs/runbooks/restore.md); monitorinq — [`docs/runbooks/monitoring.md`](docs/runbooks/monitoring.md);
+təhlükəsizlik — [`docs/security/asvs-l2.md`](docs/security/asvs-l2.md); yük testi — [`docs/load-tests/README.md`](docs/load-tests/README.md);
+sonraya saxlanmış işlər — [`docs/follow-ups.md`](docs/follow-ups.md).
 İş `docs/epics/*.md`-də izlənir; ümumi görünüş **[`docs/BOARD.md`](docs/BOARD.md)**. Hər PR bir task-a aiddir (`Task: Exx-Tnn`),
 hər developer eyni anda bir epic saxlayır (`scripts/epic.py status`).
 

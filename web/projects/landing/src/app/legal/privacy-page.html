@@ -1,0 +1,170 @@
+<article class="page">
+  <h1 i18n>Məxfilik siyasəti</h1>
+  <p class="updated" i18n>Son yenilənmə: {{ updated }}</p>
+  <p class="lead" i18n>
+    QONAQET-də insanlar bir-birini qonaq edir. Bunun üçün yalnız lazım olan məlumatı toplayırıq, onu satmırıq və heç vaxt
+    hədiyyə alanın kimliyini bizneslərə göstərmirik.
+  </p>
+  <nav class="toc" aria-label="Bölmələr" i18n-aria-label>
+    @for (s of sections; track s.id) {
+      <a routerLink="/mexfilik" [fragment]="s.id">{{ s.title }}</a>
+    }
+  </nav>
+
+  <section id="toplanan">
+    <h2 i18n>Hansı məlumatları toplayırıq</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col" i18n>Məlumat</th><th scope="col" i18n>Nə vaxt</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td i18n>Email, ad, istəyə görə soyad və profil şəkli</td>
+            <td i18n>Qeydiyyat və email kodu ilə giriş zamanı</td>
+          </tr>
+          <tr>
+            <td i18n>Hədiyyə məlumatı: alanın adı və emaili (və ya yalnız ad), mövzu, mesaj, göndərmə vaxtı</td>
+            <td i18n>Hədiyyə göndərəndə</td>
+          </tr>
+          <tr>
+            <td i18n>Status təsdiqi: seçilmiş kateqoriya, forma sahələri (məs. universitet), yüklənən sənədlər və FİN-in açarlı heşi</td>
+            <td i18n>Tələbə və ya digər kateqoriya statusu üçün müraciət edəndə. Açıq FİN heç vaxt saxlanmır.</td>
+          </tr>
+          <tr>
+            <td i18n>Ödəniş: məbləğ, məqsəd, ödəniş statusu və provayderin sifariş nömrəsi</td>
+            <td i18n>Onlayn ödənişdə. Kart məlumatları birbaşa Payriff səhifəsində daxil edilir və bizə gəlmir.</td>
+          </tr>
+          <tr>
+            <td i18n>Biznes məlumatı: ad, VÖEN, ünvan, xəritə nöqtəsi, telefon, email, IBAN, iş saatları</td>
+            <td i18n>Biznes müraciətində</td>
+          </tr>
+          <tr>
+            <td i18n>Korporativ alıcı siyahısı: ad və email</td>
+            <td i18n>Şirkət hədiyyə sifarişi üçün CSV yükləyəndə</td>
+          </tr>
+          <tr>
+            <td i18n>Texniki məlumat: bildiriş tokeni (push), IP ünvanı və əməliyyat jurnalı</td>
+            <td i18n>Tətbiqdən istifadə zamanı, təhlükəsizlik və sui-istifadənin qarşısını almaq üçün</td>
+          </tr>
+          <tr>
+            <td i18n>Reytinq: ləqəb və reytinqdə görünmək seçimi</td>
+            <td i18n>Profil ayarlarında</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p i18n>
+      Bu sayt (qonaqet.az) izləmə kukiləri, reklam və ya analitika skriptləri istifadə etmir. Portallarda giriş sessiyası üçün
+      yalnız brauzerin öz yaddaşından istifadə olunur.
+    </p>
+  </section>
+
+  <section id="meqsed">
+    <h2 i18n>Məlumatları nə üçün istifadə edirik</h2>
+    <ul>
+      <li i18n>Hədiyyəni çatdırmaq, alana email və bildiriş göndərmək, göndərənə statusu bildirmək.</li>
+      <li i18n>Sosial ısmarlamada statusunuzu yoxlamaq və limitləri tətbiq etmək. FİN heşi eyni şəxsin bir kateqoriyada iki dəfə qeydiyyatının qarşısını alır.</li>
+      <li i18n>Ödənişləri təsdiqləmək, geri qaytarmaq və bizneslərə hesablaşma aparmaq.</li>
+      <li i18n>Reytinqi hesablamaq (yalnız istifadə olunmuş hədiyyələr nəzərə alınır).</li>
+      <li i18n>Dələduzluğun, saxta müraciətlərin və sui-istifadənin qarşısını almaq.</li>
+    </ul>
+    <p i18n>Məlumatlarınızı satmırıq və reklam məqsədilə üçüncü tərəflərə vermirik.</p>
+  </section>
+
+  <section id="paylasma">
+    <h2 i18n>Kim nəyi görür</h2>
+    <ul>
+      <li i18n>
+        <strong>Bizneslər</strong> yalnız hədiyyənin və ya ısmarlamanın tərkibini, qalığını və məbləğini görür. Alanın və
+        göndərənin kimliyi bizneslərə göstərilmir. Həssas kateqoriyaların adı əvəzinə "Qonaq" yazılır.
+      </li>
+      <li i18n>
+        <strong>İanəçilər</strong> kimin onların ısmarladığından istifadə etdiyini heç vaxt görmür, yalnız ümumi rəqəmləri görür.
+      </li>
+      <li i18n>
+        <strong>Şirkətlər</strong> korporativ hədiyyələrdə yalnız alan emaili üzrə "istifadə olunub / olunmayıb" statusunu görür,
+        kimin nə aldığını görmür.
+      </li>
+      <li i18n>
+        <strong>Hədiyyə alan</strong> göndərənin adını yalnız göndərən adlı göndərməni seçibsə görür; anonim hədiyyədə "Anonim dost"
+        yazılır.
+      </li>
+      <li i18n>
+        <strong>Xidmət təminatçıları</strong>: ödəniş üçün Payriff, email və push bildirişləri üçün poçt serveri və Firebase. Onlara
+        yalnız xidməti göstərmək üçün lazım olan məlumat ötürülür.
+      </li>
+      <li i18n><strong>Dövlət orqanları</strong>: yalnız qanunvericiliyin tələb etdiyi hallarda.</li>
+    </ul>
+  </section>
+
+  <section id="saxlama">
+    <h2 i18n>Saxlama müddəti və silmə siyasəti</h2>
+    <p class="note" i18n>
+      QONAQET-də heç bir qeyd fiziki olaraq silinmir. "Silmək" qeydi silinmiş kimi işarələyir: o, tətbiqdə, saytda və
+      bizneslərdə daha görünmür, axtarışa düşmür və istifadə olunmur. Belə qeydlərə yalnız səlahiyyətli inzibatçılar mübahisə,
+      audit və ya qanuni tələb olduqda baxa bilər və hər baxış/bərpa jurnalda qeyd olunur.
+    </p>
+    <ul>
+      <li i18n>Bu yanaşma pulun izini itirməmək, mübahisəli ödənişləri həll etmək və saxtakarlığın qarşısını almaq üçündür.</li>
+      <li i18n>
+        Ödənişlər, geri qaytarmalar, hesablaşma (ledger) və audit jurnalı yalnız əlavə olunan qeydlərdir: düzəliş yeni əks qeydlə
+        edilir. Bu qeydlər mühasibat və vergi qanunvericiliyinin tələb etdiyi müddət ərzində saxlanılır.
+      </li>
+      <li i18n>Giriş kodları 10 dəqiqə, hədiyyə linkləri hədiyyənin müddəti bitənə qədər etibarlıdır; sonra istifadə oluna bilməz.</li>
+      <li i18n>Hədiyyə linkinin açıq nüsxəsi yalnız çatdırılma bitənə qədər şifrəli saxlanılır, sonra təmizlənir; daimi olaraq yalnız heşi qalır.</li>
+      <li i18n>Status təsdiqləri kateqoriyanın müddəti bitəndə qüvvədən düşür; yeniləmə üçün yeni müraciət lazımdır.</li>
+      <li i18n>Fayllar (sənədlər, şəkillər) dəyişməz açarla, versiyalı saxlanılır; silinmiş fayl heç vaxt təqdim olunmur.</li>
+    </ul>
+  </section>
+
+  <section id="hesab-silme">
+    <h2 i18n>Hesabın silinməsi</h2>
+    <p i18n>Hesabınızı istənilən vaxt tətbiqdə "Profil" bölməsindən silə bilərsiniz. Silmə zamanı:</p>
+    <ol>
+      <li i18n>Hesab silinmiş kimi işarələnir və profiliniz heç yerdə göstərilmir (reytinq daxil).</li>
+      <li i18n>Bütün açıq sessiyalar dərhal bağlanır və köhnə hesaba bir daha daxil olmaq mümkün olmur.</li>
+      <li i18n>Eyni email ilə istəsəniz, yeni hesab aça bilərsiniz; köhnə hesabın tarixçəsi ona keçmir.</li>
+      <li i18n>
+        Ödəniş, hesablaşma və audit qeydləri yuxarıdakı "Saxlama müddəti" bölməsinə uyğun gizli saxlanılır, çünki qanun və
+        mübahisələrin həlli bunu tələb edir.
+      </li>
+    </ol>
+    <p i18n>
+      Hesab silinməzdən əvvəl hələ istifadə olunmamış hədiyyələriniz varsa, onları əvvəlcə istifadə edin: hədiyyə linki hesabdan
+      asılı olmadan müddəti bitənə qədər işləyir.
+    </p>
+  </section>
+
+  <section id="huquqlar">
+    <h2 i18n>Hüquqlarınız</h2>
+    <p i18n>"Fərdi məlumatlar haqqında" Azərbaycan Respublikası Qanununa uyğun olaraq siz:</p>
+    <ul>
+      <li i18n>haqqınızda saxlanılan məlumatın surətini istəyə bilərsiniz;</li>
+      <li i18n>səhv məlumatı profilinizdə düzəldə və ya düzəldilməsini tələb edə bilərsiniz;</li>
+      <li i18n>hesabınızı silə bilərsiniz (yuxarıya baxın);</li>
+      <li i18n>reytinqdə görünməkdən və push bildirişlərindən istənilən vaxt imtina edə bilərsiniz;</li>
+      <li i18n>status təsdiqi üçün verdiyiniz razılığı geri götürə bilərsiniz; bu halda kateqoriya imkanları dayandırılır.</li>
+    </ul>
+    <p i18n>Sorğuya 30 gün ərzində cavab veririk. Kimliyinizi yoxlamaq üçün hesab emailinizdən yazmağınızı xahiş edə bilərik.</p>
+  </section>
+
+  <section id="tehlukesizlik">
+    <h2 i18n>Təhlükəsizlik</h2>
+    <ul>
+      <li i18n>Bütün əlaqə HTTPS ilə şifrələnir; parol yoxdur, giriş birdəfəlik email kodu ilə olur.</li>
+      <li i18n>FİN, giriş kodları, tokenlər və hədiyyə linkləri jurnallara yazılmır; FİN yalnız açarlı heş şəklində saxlanılır.</li>
+      <li i18n>QR kodlar imzalıdır, sorğular limitlənir, hər ehtiyat nüsxə və bərpa müntəzəm yoxlanılır.</li>
+      <li i18n>Hədiyyə linki ona sahib olan hər kəsə hədiyyəni açır. Onu yalnız hədiyyə etdiyiniz şəxslə paylaşın; lazım olsa, linki yeniləyə bilərsiniz.</li>
+    </ul>
+  </section>
+
+  <section id="elaqe">
+    <h2 i18n>Əlaqə və dəyişikliklər</h2>
+    <p i18n>
+      Məxfiliklə bağlı sual və sorğular üçün: <a [href]="'mailto:' + email">{{ email }}</a>. Siyasət dəyişərsə, bu səhifədəki tarixi
+      yeniləyirik, əhəmiyyətli dəyişiklikləri isə email ilə bildiririk.
+    </p>
+    <p i18n>Xidmətdən istifadə qaydaları üçün <a routerLink="/istifade-sertleri">İstifadə şərtləri</a> səhifəsinə baxın.</p>
+  </section>
+</article>
