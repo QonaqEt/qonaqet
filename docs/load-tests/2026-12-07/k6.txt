@@ -1,0 +1,83 @@
+
+
+  █ THRESHOLDS 
+
+    checks{phase:verify}
+    ✓ 'rate==1' rate=100.00%
+
+    contention_unexpected
+    ✓ 'count==0' count=0
+
+    http_req_duration{name:create_gift}
+    ✓ 'p(95)<500' p(95)=32.55ms
+    ✓ 'p(99)<1000' p(99)=46.73ms
+
+    http_req_duration{name:payment_status}
+    ✓ 'p(95)<200' p(95)=4.67ms
+
+    http_req_duration{name:redeem_preview}
+    ✓ 'p(95)<300' p(95)=9.68ms
+    ✓ 'p(99)<800' p(99)=13.96ms
+
+    http_req_duration{name:redeem}
+    ✓ 'p(95)<300' p(95)=18.36ms
+    ✓ 'p(99)<800' p(99)=31.37ms
+
+    http_req_failed{scenario:payment}
+    ✓ 'rate<0.01' rate=0.00%
+
+    http_req_failed{scenario:redeem}
+    ✓ 'rate<0.01' rate=0.00%
+
+    payment_confirm_ms
+    ✓ 'p(95)<2000' p(95)=19ms
+
+    redeem_rejected
+    ✓ 'count==0' count=0
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 4036    21.158595/s
+    checks_succeeded...: 100.00% 4036 out of 4036
+    checks_failed......: 0.00%   0 out of 4036
+
+    ✓ refresh 200
+    ✓ preview 200
+    ✓ redeem 200
+    ✓ gift 201
+    ✓ qalıq mənfi deyil
+    ✓ qalıq yalnız tam təhvillər qədər azalıb
+    ✓ ən çox mümkün sayda təhvil keçib
+
+    CUSTOM
+    contention_redeemed............: 20     0.104849/s
+    contention_refused.............: 280    1.467891/s
+    contention_unexpected..........: 0      0/s
+    payment_confirm_ms.............: avg=13.83ms min=9ms     med=13ms    max=71ms     p(90)=17ms    p(95)=19ms   
+    redeem_rejected................: 0      0/s
+
+    HTTP
+    http_req_duration..............: avg=11.14ms min=1.64ms  med=8.41ms  max=424.92ms p(90)=18.24ms p(95)=24.16ms
+      { expected_response:true }...: avg=9.67ms  min=1.64ms  med=8.15ms  max=424.92ms p(90)=15.2ms  p(95)=18.74ms
+      { name:create_gift }.........: avg=20.05ms min=11.72ms med=17.17ms max=414.21ms p(90)=25.37ms p(95)=32.55ms
+      { name:payment_status }......: avg=2.71ms  min=1.64ms  med=2.46ms  max=7.71ms   p(90)=3.64ms  p(95)=4.67ms 
+      { name:redeem_preview }......: avg=6.29ms  min=3.75ms  med=5.79ms  max=26.67ms  p(90)=8.22ms  p(95)=9.68ms 
+      { name:redeem }..............: avg=12.04ms min=5.97ms  med=9.86ms  max=424.92ms p(90)=15.12ms p(95)=18.36ms
+    http_req_failed................: 5.55%  280 out of 5038
+      { scenario:payment }.........: 0.00%  0 out of 1083
+      { scenario:redeem }..........: 0.00%  0 out of 3600
+    http_reqs......................: 5038   26.411546/s
+
+    EXECUTION
+    iteration_duration.............: avg=26.22ms min=10.77ms med=17.61ms max=431.85ms p(90)=32.51ms p(95)=39.15ms
+    iterations.....................: 2191   11.486244/s
+    vus............................: 0      min=0           max=3 
+    vus_max........................: 75     min=75          max=75
+
+    NETWORK
+    data_received..................: 3.7 MB 20 kB/s
+    data_sent......................: 3.5 MB 19 kB/s
+
+
+
