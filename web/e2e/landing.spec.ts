@@ -72,6 +72,6 @@ test('hero: telefonda "Hədiyyə göndər" mağazaya aparır', async ({ browser 
   const context = await browser.newContext({ userAgent: 'Mozilla/5.0 (Linux; Android 14) Mobile' });
   const page = await context.newPage();
   await page.goto('/');
-  await expect(page.locator('qn-hero').getByRole('link', { name: 'Hədiyyə göndər' })).toHaveAttribute('href', /play\.google\.com/);
+  await expect(page.locator('qn-hero').getByRole('link', { name: 'Hədiyyə göndər' })).toHaveAttribute('href', 'https://play.google.com/store/apps/details?id=az.qonaqet.app');
   await context.close();
 });
