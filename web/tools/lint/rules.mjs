@@ -17,8 +17,13 @@ export function checkFile(path, text) {
   const isSpec = /\.spec\.ts$/.test(path);
 
   const lines = text.split('\n');
+  // `@font-face` blokunda `font-family` şriftin adını elan edir (istifadə yox): bu, token-in istinad etdiyi addır.
+  let inFontFace = false;
   lines.forEach((line, i) => {
     const n = i + 1;
+    if (/@font-face\b/.test(line)) inFontFace = true;
+    const fontFaceLine = inFontFace;
+    if (inFontFace && line.includes('}')) inFontFace = false;
     if (isStyleOrTemplate && !isSpec) {
       // HTML entity-ləri (&#123;) hex rəng deyil.
       const stripped = line.replace(/&#x?[0-9a-fA-F]+;/g, '');
@@ -32,7 +37,7 @@ export function checkFile(path, text) {
       for (const m of line.matchAll(COLOR_FN)) {
         findings.push({ rule: 'no-color-function', line: n, message: `${m[0].trim()}…) rəngi: design token işlət` });
       }
-      for (const m of line.matchAll(FONT_FAMILY)) {
+      for (const m of fontFaceLine ? [] : line.matchAll(FONT_FAMILY)) {
         if (!/^\s*var\(--qn-/.test(m[1]) && !/^\s*inherit\b/.test(m[1])) {
           findings.push({ rule: 'no-font-literal', line: n, message: 'şrift yalnız var(--qn-font-family-…) ilə' });
         }

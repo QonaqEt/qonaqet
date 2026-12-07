@@ -1,1 +1,23 @@
 /* landing üçün qlobal stillər. Rənglər/şriftlər yalnız design token-lərdən (projects/design-tokens/src/styles.css). */
+
+/*
+ * Şriftlər (OFL): Azərbaycan latın alt-dəsti, WOFF2 (tools/fonts/subset.sh). UI şrifti (Manrope) index.html-də preload olunur;
+ * başlıq şrifti (Unbounded, 60 kB) kritik yolda deyil — ilk baxışda gec gəlsə fallback qalır, sonrakı səhifələrdə keşdən gəlir.
+ * `font-display: optional` — şrift ilk ~100 ms-də gəlməsə səhifə həmin baxışda fallback ilə qalır: şrift dəyişəndə
+ * layout sürüşməsi (CLS) heç vaxt olmur.
+ */
+@font-face {
+  font-family: 'Manrope';
+  src: url('/fonts/manrope-az.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: optional;
+}
+
+@font-face {
+  font-family: 'Unbounded';
+  src: url('/fonts/unbounded-az.woff2') format('woff2');
+  font-weight: 600 800;
+  font-style: normal;
+  font-display: optional;
+}

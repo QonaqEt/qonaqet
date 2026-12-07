@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { APP_LINKS, storeFor } from '../../core/app-links';
-import { KindnessChain, PEOPLE, prefersReducedMotion } from './kindness-chain';
+import { KindnessChain, PEOPLE, STEAM_DELAY_MS, prefersReducedMotion, whenIdle } from './kindness-chain';
 
 describe('KindnessChain', () => {
   it('səhnə statik SVG kimi render olunur: xətt, insanlar, stəkan və ad', () => {
@@ -27,5 +27,34 @@ describe('storeFor', () => {
     expect(storeFor('Mozilla/5.0 (Linux; Android 14)')).toBe(APP_LINKS.googlePlay);
     expect(storeFor('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)')).toBe(APP_LINKS.appStore);
     expect(storeFor('Mozilla/5.0 (Windows NT 10.0)')).toBeNull();
+  });
+});
+
+describe('whenIdle', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('ilk istifadəçi hərəkətində bir dəfə işləyir', () => {
+    const run = vi.fn();
+    whenIdle(window, run);
+    window.dispatchEvent(new Event('pointerdown'));
+    window.dispatchEvent(new Event('keydown'));
+    vi.advanceTimersByTime(STEAM_DELAY_MS + 3000);
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it('hərəkət olmasa yüklənmədən STEAM_DELAY_MS sonra; ləğv edilə bilər', () => {
+    const run = vi.fn();
+    whenIdle(window, run);
+    vi.advanceTimersByTime(STEAM_DELAY_MS - 1);
+    expect(run).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(3000);
+    expect(run).toHaveBeenCalledTimes(1);
+
+    const cancelled = vi.fn();
+    whenIdle(window, cancelled)();
+    window.dispatchEvent(new Event('scroll'));
+    vi.advanceTimersByTime(STEAM_DELAY_MS + 3000);
+    expect(cancelled).not.toHaveBeenCalled();
   });
 });

@@ -52,10 +52,10 @@ export class CampaignPage implements OnInit {
   }
 
   ngOnInit(): void {
-    void this.store.load(this.slug());
+    this.store.load(this.slug());
   }
 
   protected retry(): void {
-    void this.store.load(this.slug());
+    this.store.load(this.slug());
   }
 }

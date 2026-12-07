@@ -47,12 +47,19 @@ test('hero: CTA-lar, zəncir səhnəsi və lottie buğu yalnız brauzerdə yükl
   expect(html).toContain('class="chain"');
   expect(html).not.toContain('lottie_light');
 
+  let lottieRequests = 0;
+  page.on('request', (r) => {
+    if (r.url().includes('/lottie/')) lottieRequests++;
+  });
   await page.goto('/');
   const hero = page.locator('qn-hero');
   await expect(hero.getByRole('link', { name: 'Hədiyyə göndər' })).toHaveAttribute('href', '#tetbiq');
   await expect(hero.getByRole('link', { name: 'Google Play' })).toBeVisible();
   await expect(page.getByRole('img', { name: /xeyirxahlıq zənciri/ })).toBeVisible();
-  // Buğ animasiyası (lottie SVG) görünəndə yüklənir.
+  // Buğ animasiyası (lottie SVG) ilk hərəkətdə (və ya boş vaxtda) yüklənir, ilk render-də yox.
+  await page.waitForTimeout(300);
+  expect(lottieRequests).toBe(0);
+  await page.keyboard.press('Shift');
   await expect(page.locator('.lottie svg')).toHaveCount(1);
   const animation = await page.locator('.chain').evaluate((el) => getComputedStyle(el).animationName);
   expect(animation).toMatch(/draw$/);
@@ -205,4 +212,33 @@ test('FAQ JS-siz açılır və altlıq bölmələrə aparır', async ({ page }) 
   const footer = page.getByRole('contentinfo');
   await expect(footer.getByRole('navigation', { name: 'Tərəfdaşlar' }).getByRole('link', { name: 'Developers' })).toHaveAttribute('href', '/developers');
   await expect(footer.getByRole('link', { name: 'Tez-tez verilən suallar' })).toHaveAttribute('href', '/#faq');
+});
+
+test('hidrasiya API-ni təkrar çağırmır (transfer cache), daxili backend ünvanı HTML-ə düşmür', async ({ page, request }) => {
+  const html = await (await request.get('/kampaniya/ramazan')).text();
+  expect(html).not.toContain('4399');
+  const apiCalls: string[] = [];
+  page.on('request', (r) => {
+    if (new URL(r.url()).pathname.startsWith('/api/')) apiCalls.push(r.url());
+  });
+  for (const path of ['/', '/reytinq', '/kampaniya/ramazan']) {
+    await page.goto(path);
+    await page.waitForLoadState('networkidle');
+  }
+  expect(apiCalls).toEqual([]);
+});
+
+test('mətn cavabları sıxılır, şriftlər preload olunur', async ({ request }) => {
+  const home = await request.get('/', { headers: { 'Accept-Encoding': 'br, gzip' } });
+  expect(home.headers()['content-encoding']).toBe('br');
+  expect(home.headers()['vary']).toContain('Accept-Encoding');
+  const html = await home.text();
+  expect(html).toContain('<link rel="preload" href="/fonts/manrope-az.woff2" as="font" type="font/woff2" crossorigin');
+  const script = html.match(/src="(main-[^"]+\.js)"/)![1];
+  const js = await request.get(`/${script}`, { headers: { 'Accept-Encoding': 'gzip' } });
+  expect(js.headers()['content-encoding']).toBe('gzip');
+  expect(js.headers()['cache-control']).toContain('immutable');
+  const font = await request.get('/fonts/manrope-az.woff2', { headers: { 'Accept-Encoding': 'br, gzip' } });
+  expect(font.headers()['content-type']).toBe('font/woff2');
+  expect(font.headers()['content-encoding']).toBeUndefined();
 });

@@ -26,6 +26,38 @@ export function prefersReducedMotion(win: Window | null | undefined): boolean {
   return !!win?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 }
 
+/** İlk istifadəçi hərəkəti və ya səhifə yükləndikdən sonra `STEAM_DELAY_MS` boş vaxt — hansı əvvəl olsa. */
+export const STEAM_DELAY_MS = 10_000;
+
+export function whenIdle(win: Window, run: () => void): () => void {
+  const events = ['pointerdown', 'keydown', 'scroll', 'touchstart'] as const;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let done = false;
+  const fire = () => {
+    if (done) return;
+    done = true;
+    cancel();
+    run();
+  };
+  const cancel = () => {
+    if (timer !== undefined) win.clearTimeout(timer);
+    for (const name of events) win.removeEventListener(name, fire);
+  };
+  for (const name of events) win.addEventListener(name, fire, { once: true, passive: true });
+  const schedule = () => {
+    timer = win.setTimeout(() => {
+      if ('requestIdleCallback' in win) win.requestIdleCallback(fire, { timeout: 2000 });
+      else fire();
+    }, STEAM_DELAY_MS);
+  };
+  if (win.document.readyState === 'complete') schedule();
+  else win.addEventListener('load', schedule, { once: true });
+  return () => {
+    done = true;
+    cancel();
+  };
+}
+
 /**
  * "Xeyirxahlıq zənciri": buğlanan armudu stəkan əldən-ələ keçir, xətt scroll ilə çəkilir.
  * Səhnə SSR-də statik SVG kimi gəlir (layout shift yoxdur); scroll animasiyası yalnız CSS-dir
@@ -76,14 +108,17 @@ export class KindnessChain {
       const win = host.nativeElement.ownerDocument.defaultView;
       if (prefersReducedMotion(win) || !win || !('IntersectionObserver' in win)) return;
       let stop: (() => void) | undefined;
+      let cancelIdle: (() => void) | undefined;
       const observer = new IntersectionObserver((entries) => {
         if (!entries.some((e) => e.isIntersecting)) return;
         observer.disconnect();
-        void this.startSteam().then((destroy) => (stop = destroy));
+        // Buğ dekorativdir: lottie yalnız səhifə boşalanda (və ya ilk toxunuşda) yüklənir — ilk render və TBT-yə təsir etmir.
+        cancelIdle = whenIdle(win, () => void this.startSteam().then((destroy) => (stop = destroy)));
       });
       observer.observe(host.nativeElement);
       destroyRef.onDestroy(() => {
         observer.disconnect();
+        cancelIdle?.();
         stop?.();
       });
     });
