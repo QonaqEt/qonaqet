@@ -187,8 +187,7 @@ services:
       - "127.0.0.1:${ASPIRE_OTLP_PORT:-4317}:18889"
 
   # ------------------------------------------------------------ tətbiqlər (profile: apps)
-  # Dockerfile-lar müvafiq skeleton task-ları ilə gəlir (backend: E01-T01, veb: E17/E18/E19).
-  # O vaxta qədər `--profile apps` build mərhələsində dayanır; infrastruktur bundan asılı deyil.
+  # Dockerfile-lar: backend → deploy/dockerfiles/backend.Dockerfile (E01-T17), veb → deploy/dockerfiles/web.Dockerfile (E19-T10).
   api:
     profiles: ["apps"]
     build:
@@ -246,6 +245,8 @@ services:
       dockerfile: deploy/dockerfiles/web.Dockerfile
       args:
         APP: business-portal
+    environment:
+      API_BASE_URL: http://api:8080
     depends_on:
       - api
     ports:
@@ -258,6 +259,8 @@ services:
       dockerfile: deploy/dockerfiles/web.Dockerfile
       args:
         APP: admin
+    environment:
+      API_BASE_URL: http://api:8080
     depends_on:
       - api
     ports:

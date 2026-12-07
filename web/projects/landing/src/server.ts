@@ -172,6 +172,11 @@ async function handle(req: IncomingMessage, res: ServerResponse, next?: (err?: u
     proxyApi(req, res);
     return;
   }
+  // Konteyner sağlamlıq yoxlaması: backend-dən asılı deyil.
+  if (path === '/healthz') {
+    res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }).end('ok');
+    return;
+  }
   securityHeaders(res, path);
   if ((req.method === 'GET' || req.method === 'HEAD') && serveStatic(decodeURIComponent(path), req, res)) return;
   try {
