@@ -34,6 +34,7 @@ declare module 'node:http' {
     method?: string;
     headers: IncomingHttpHeaders;
     statusCode?: number;
+    socket: { remoteAddress?: string };
   }
   export class ServerResponse extends Writable {
     headersSent: boolean;

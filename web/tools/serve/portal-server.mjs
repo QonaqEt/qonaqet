@@ -50,8 +50,9 @@ export function pickEncoding(acceptEncoding) {
  * Stillər `unsafe-inline`-dır: komponentlər və echarts `style` atributu yazır (skript icrası vermir).
  */
 export function contentSecurityPolicy(indexHtml) {
-  const hashes = [...indexHtml.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)]
-    .filter((m) => !/\ssrc=/.test(m[0].slice(0, m[0].indexOf('>'))) && m[1].trim().length > 0)
+  // index.html bizim build-imizdir (istifadəçi girişi deyil); regex yalnız onun daxili skriptlərini tapır.
+  const hashes = [...indexHtml.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script\s*>/gi)]
+    .filter((m) => !/\ssrc\s*=/i.test(m[0].slice(0, m[0].indexOf('>'))) && m[1].trim().length > 0)
     .map((m) => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`);
   return [
     "default-src 'self'",
