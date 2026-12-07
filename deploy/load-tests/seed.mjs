@@ -8,7 +8,7 @@
 // Mühit: Development (Fake ödəniş), API `ReverseProxy:KnownNetworks`-də 127.0.0.0/8 — hər sorğu ayrı
 // X-Forwarded-For ilə ayrı klient kimi gəlir, ona görə OTP-nin IP limiti hazırlığı yavaşlatmır.
 import { execFileSync } from 'node:child_process';
-import { randomBytes, randomUUID } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 
 const API = process.env.API ?? 'http://localhost:5080';
@@ -22,7 +22,7 @@ const CONTENTION_GIFTS = Number(process.env.CONTENTION_GIFTS ?? 10);
 const MONGO_EXEC = (process.env.MONGO_EXEC ?? 'docker compose -f deploy/docker-compose.yml exec -T mongo mongosh --quiet').split(' ');
 const MONGO_DB = process.env.MONGO_DB ?? 'qonaqet';
 
-const fakeIp = () => `10.${(randomBytes(1)[0] % 250) + 1}.${randomBytes(1)[0]}.${randomBytes(1)[0]}`;
+const fakeIp = () => `10.${randomInt(1, 251)}.${randomInt(0, 256)}.${randomInt(0, 256)}`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function call(method, path, { token, body, idempotent = false } = {}) {
@@ -76,7 +76,7 @@ execFileSync(MONGO_EXEC[0], [...MONGO_EXEC.slice(1), MONGO_DB, '--eval',
 const admin = await refresh(adminFirst);
 
 const ownerFirst = await login(email('owner'));
-const voen = Array.from(randomBytes(10), (b) => b % 10).join('');
+const voen = Array.from({ length: 10 }, () => randomInt(0, 10)).join('');
 const business = await call('POST', '/api/v1/businesses/apply', {
   token: ownerFirst.tokens.accessToken,
   body: {
@@ -146,5 +146,5 @@ writeFileSync(OUT, JSON.stringify({
   senders: senders.map((s) => s.tokens.refreshToken),
   redeemGifts: gifts.slice(0, REDEEM_GIFTS),
   contentionGifts: gifts.slice(REDEEM_GIFTS),
-}, null, 2));
+}, null, 2), { mode: 0o600 });
 console.log(`fixtures → ${OUT}`);
