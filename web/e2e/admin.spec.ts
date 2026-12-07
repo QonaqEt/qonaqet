@@ -366,3 +366,28 @@ test('korporativ portal: şablon → CSV → bank köçürməsi; CSR hesabatı',
   await expect(page.locator('dl.stats')).toContainText('120');
   await expect(page.getByText('Hesabatda heç bir şəxs')).toBeVisible();
 });
+
+test('monitorinq: aktiv xəbərdarlıqlar və pozulan göstərici görünür', async ({ page }) => {
+  await login(page, admin, {
+    'GET /api/v1/admin/monitoring': () => ({
+      status: 200,
+      json: {
+        measuredAt: new Date().toISOString(),
+        snapshot: {
+          at: new Date().toISOString(), paymentsPaidLastHour: 40, paymentsFailedLastHour: 1, postgresOutboxPending: 0,
+          postgresOutboxOldestSeconds: null, mongoOutboxPending: 0, mongoOutboxOldestSeconds: null, webhookDeliveriesFailedLastHour: 0,
+          lastReconciliationAt: new Date().toISOString(), lastReconciliationMismatches: 0, failedJobsLastHour: [],
+          backupMonitored: true, backupLastSuccessAt: inMinutes(-60 * 30), backupLastFailureAt: null,
+          disks: [{ path: '/tmp', freeRatio: 0.5, freeBytes: 50e9 }],
+        },
+        alerts: [{ rule: 'backup_stale', severity: 'Critical', message: 'Son uğurlu backup 30 saat əvvəldir; hədd 26 saat.' }],
+      },
+    }),
+  });
+
+  await section(page, 'Monitorinq');
+  await expect(page.getByRole('heading', { name: 'Monitorinq', level: 1 })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'Backup köhnədir' })).toContainText('30 saat əvvəldir');
+  await expect(page.locator('.tile.alert')).toHaveCount(1);
+  await expect(page.locator('.tile.alert')).toContainText('Backup');
+});

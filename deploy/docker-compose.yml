@@ -224,7 +224,16 @@ services:
       target: worker
       args:
         PROJECT: Qonaqet.Worker
-    environment: *backend-env
+    environment:
+      <<: *backend-env
+      # Monitorinq (E20-T05): backup status faylları (backup.sh yazır) və disklər. /tmp konteynerin yazıla bilən qatıdır,
+      # yəni Docker data diskidir (named volume-lar da oradadır); backup-status backup diskidir.
+      Monitoring__BackupStatusPath: ${MONITORING_BACKUP_STATUS_PATH:-}
+      Monitoring__DiskPaths__0: /tmp
+      Monitoring__DiskPaths__1: /var/lib/qonaqet/backup-status
+      Monitoring__AlertEmails__0: ${MONITORING_ALERT_EMAIL:-}
+    volumes:
+      - ${BACKUP_ROOT:-../backups}/status:/var/lib/qonaqet/backup-status:ro
     depends_on: *backend-depends
 
   landing:

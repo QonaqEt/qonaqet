@@ -359,6 +359,6 @@ Yoxdur.
 | ✅ | E20-T02 | Yük testi (k6) | infra | p1 | M |
 | ✅ | E20-T03 | Backup və bərpa məşqləri | infra | p0 | L |
 | ✅ | E20-T04 | RustFS yenidən qiymətləndirməsi | infra | p1 | S |
-| ⬜ | E20-T05 | Monitorinq və xəbərdarlıqlar | infra | p1 | M |
+| ✅ | E20-T05 | Monitorinq və xəbərdarlıqlar | infra | p1 | M |
 | ⬜ | E20-T06 | Staging və prod deploy | infra | p1 | L |
 | ✅ | E20-T07 | Məxfilik siyasəti və istifadə şərtləri | infra | p1 | M |

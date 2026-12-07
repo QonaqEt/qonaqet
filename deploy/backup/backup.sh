@@ -23,6 +23,15 @@ stamp=$(date -u +%Y%m%dT%H%M%SZ)
 dir="$BACKUP_ROOT/$stamp"
 mkdir -p "$dir/objects"
 log() { printf '%s %s\n' "$(date -u +%H:%M:%S)" "$*"; }
+
+# Monitorinq (E20-T05): Worker $BACKUP_ROOT/status-u oxuyur (backup_failed / backup_stale xəbərdarlıqları).
+status_dir="$BACKUP_ROOT/status"
+mkdir -p "$status_dir"
+write_status() { # $1 = last-success | last-failure
+  printf '{ "at": "%s", "backup": "%s" }\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$stamp" > "$status_dir/.$1.tmp"
+  mv -f "$status_dir/.$1.tmp" "$status_dir/$1.json"
+}
+trap 'write_status last-failure' ERR
 started=$(date +%s)
 
 log "mongo → mongo.archive.gz"
@@ -53,4 +62,5 @@ if [[ -n "${OFFSITE_S3_URI:-}" ]]; then
     -e AWS_DEFAULT_REGION="${OFFSITE_REGION:-eu-central-1}" -e HOME=/tmp \
     "$AWS_IMAGE" s3 sync /backup "$OFFSITE_S3_URI/$stamp" ${OFFSITE_ENDPOINT:+--endpoint-url "$OFFSITE_ENDPOINT"} --only-show-errors
 fi
+write_status last-success
 echo "$dir"
