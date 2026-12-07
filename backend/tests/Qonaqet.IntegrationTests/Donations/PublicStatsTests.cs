@@ -3,6 +3,7 @@ using System.Net;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Qonaqet.Application.Abstractions.Services;
+using Qonaqet.IntegrationTests.Gifts;
 using Qonaqet.IntegrationTests.Identity;
 using Qonaqet.IntegrationTests.Payments;
 using Qonaqet.IntegrationTests.Social;
@@ -47,6 +48,26 @@ public sealed class PublicStatsTests(PaymentsFixture fixture)
         cache.Clear();
         using var fresh = await host.GetAsync("/api/v1/public/stats", null);
         Assert.Equal(2, (await host.JsonAsync(fresh)).GetProperty("treatsToday").GetInt64());
+    }
+
+    [Fact]
+    public async Task Public_stats_count_redeemed_gifts_once_per_gift_and_recipient()
+    {
+        fixture.SkipIfUnavailable();
+        await using var host = await fixture.HostAsync();
+        var shop = await GiftTestData.ShopAsync(host, "gstats");
+        var sender = await host.LoginAsync("gstats-sender@example.az");
+        var (_, token) = await GiftTestData.DeliveredAsync(host, sender, GiftTestData.Voucher(shop, 50_00, email: "gstats-ana@example.az"));
+        var (_, unused) = await GiftTestData.DeliveredAsync(host, sender, GiftTestData.Voucher(shop, 10_00, email: "gstats-ata@example.az"));
+        Assert.NotNull(unused);
+        var codes = await GiftRedemptionTests.CodesAsync(host, token);
+        await GiftRedemptionTests.RedeemOkAsync(host, shop, codes.Short, new { amountQepik = 20_00 });
+        await GiftRedemptionTests.RedeemOkAsync(host, shop, codes.Short, new { amountQepik = 10_00 });
+
+        using var response = await host.GetAsync("/api/v1/public/stats", null);
+        var json = await host.JsonAsync(response);
+        Assert.Equal(1, json.GetProperty("treatsToday").GetInt64()); // iki təhvil, bir hədiyyə; istifadə olunmayan sayılmır
+        Assert.Equal(1, json.GetProperty("peopleTreated").GetInt64());
     }
 
     [Fact]

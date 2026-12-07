@@ -75,3 +75,19 @@ test('hero: telefonda "Hədiyyə göndər" mağazaya aparır', async ({ browser 
   await expect(page.locator('qn-hero').getByRole('link', { name: 'Hədiyyə göndər' })).toHaveAttribute('href', 'https://play.google.com/store/apps/details?id=az.qonaqet.app');
   await context.close();
 });
+
+test('sayğaclar: SSR rəqəmləri yazır, görünəndə count-up edir, yer dəyişmir', async ({ page, request }) => {
+  const html = await (await request.get('/')).text();
+  expect(html).toContain('15&nbsp;342');
+  expect(html).toContain('partnyor biznes');
+
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.goto('/');
+  const counters = page.locator('qn-impact-counters');
+  const before = await counters.boundingBox();
+  await counters.scrollIntoViewIfNeeded();
+  await expect(counters.locator('.value').nth(1)).toHaveText('15\u00a0342', { timeout: 5000 });
+  await expect(counters.locator('.value').first()).toHaveText('128');
+  const after = await counters.boundingBox();
+  expect(after?.height).toBe(before?.height);
+});

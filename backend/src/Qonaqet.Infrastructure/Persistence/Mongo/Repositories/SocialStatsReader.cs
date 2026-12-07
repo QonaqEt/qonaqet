@@ -9,16 +9,48 @@ public sealed class SocialStatsReader(IMongoDatabase database) : ISocialStatsRea
 {
     private static readonly BsonDocument NotDeleted = new("isDeleted", false);
 
-    public Task<long> CountRedeemedClaimsSinceAsync(DateTimeOffset since, CancellationToken cancellationToken) =>
-        Claims.CountDocumentsAsync(
+    /// <summary>Qonaqlıq = təhvil verilmiş claim və ya bu müddətdə ən azı bir dəfə istifadə olunmuş hədiyyə (geri alma yazıları sayılmır).</summary>
+    public async Task<long> CountRedeemedClaimsSinceAsync(DateTimeOffset since, CancellationToken cancellationToken)
+    {
+        var claims = await Claims.CountDocumentsAsync(
             new BsonDocument { { "isDeleted", false }, { "status", "Redeemed" }, { "redeemedAt", new BsonDocument("$gte", since.UtcDateTime) } },
-            cancellationToken: cancellationToken);
+            cancellationToken: cancellationToken).ConfigureAwait(false);
+        var gifts = await GiftRedemptions.Aggregate()
+            .Match(new BsonDocument
+            {
+                { "isDeleted", false },
+                { "reversesRedemptionId", BsonNull.Value },
+                { "createdAt", new BsonDocument("$gte", since.UtcDateTime) },
+            })
+            .Group(new BsonDocument("_id", "$giftId"))
+            .Count()
+            .FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        return claims + (gifts?.Count ?? 0);
+    }
 
+    /// <summary>
+    /// Qonaq olunmuş fərqli insanlar: claim alıcıları və istifadə olunmuş hədiyyələrin alıcıları (hesab, yoxdursa email, o da yoxdursa hədiyyənin özü).
+    /// Hesaba bağlı hədiyyə alıcısı ilə eyni insanın claim-i bir dəfə sayılır.
+    /// </summary>
     public async Task<long> CountPeopleTreatedAsync(CancellationToken cancellationToken)
     {
+        var giftRecipients = new BsonArray
+        {
+            new BsonDocument("$match", new BsonDocument { { "isDeleted", false }, { "reversesRedemptionId", BsonNull.Value } }),
+            new BsonDocument("$group", new BsonDocument("_id", "$giftId")),
+            new BsonDocument("$lookup", new BsonDocument { { "from", GiftCollectionNames.Gifts }, { "localField", "_id" }, { "foreignField", "_id" }, { "as", "gift" } }),
+            new BsonDocument("$unwind", "$gift"),
+            new BsonDocument("$project", new BsonDocument
+            {
+                { "_id", 0 },
+                { "person", new BsonDocument("$ifNull", new BsonArray { "$gift.recipientUserId", "$gift.recipientEmail", "$_id" }) },
+            }),
+        };
         var result = await Claims.Aggregate()
             .Match(new BsonDocument { { "isDeleted", false }, { "status", "Redeemed" } })
-            .Group(new BsonDocument("_id", "$recipientUserId"))
+            .Project(new BsonDocument { { "_id", 0 }, { "person", "$recipientUserId" } })
+            .AppendStage<BsonDocument>(new BsonDocument("$unionWith", new BsonDocument { { "coll", GiftCollectionNames.GiftRedemptions }, { "pipeline", giftRecipients } }))
+            .Group(new BsonDocument("_id", "$person"))
             .Count()
             .FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
         return result?.Count ?? 0;
@@ -52,4 +84,6 @@ public sealed class SocialStatsReader(IMongoDatabase database) : ISocialStatsRea
     }
 
     private IMongoCollection<BsonDocument> Claims => database.GetCollection<BsonDocument>(SocialCollectionNames.Claims);
+
+    private IMongoCollection<BsonDocument> GiftRedemptions => database.GetCollection<BsonDocument>(GiftCollectionNames.GiftRedemptions);
 }

@@ -13,14 +13,17 @@ namespace Qonaqet.Api.Controllers;
 public sealed class PublicSiteController(ISender sender) : ControllerBase
 {
     [HttpGet("public/stats")]
+    [ProducesResponseType<PublicStatsDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Stats(CancellationToken cancellationToken) =>
         (await sender.Send(new GetPublicStatsQuery(), cancellationToken)).ToActionResult();
 
     [HttpGet("pools/summary")]
+    [ProducesResponseType<IReadOnlyList<PoolSummaryDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> PoolsSummary(CancellationToken cancellationToken) =>
         (await sender.Send(new GetPoolsSummaryQuery(), cancellationToken)).ToActionResult();
 
     [HttpGet("campaigns/active")]
+    [ProducesResponseType<IReadOnlyList<ActiveCampaignDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> ActiveCampaigns(CancellationToken cancellationToken) =>
         (await sender.Send(new GetActiveCampaignsQuery(), cancellationToken)).ToActionResult();
 }

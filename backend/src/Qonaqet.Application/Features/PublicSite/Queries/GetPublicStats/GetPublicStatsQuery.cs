@@ -8,7 +8,7 @@ namespace Qonaqet.Application.Features.PublicSite.Queries.GetPublicStats;
 
 /// <summary>
 /// <c>GET public/stats</c> (anonim, 60 saniyə keş): landing-in canlı sayğacları — bu gün (Bakı günü) təhvil verilən qonaqlıqlar, qonaq olunmuş
-/// fərqli insanlar, partnyor bizneslər. Yalnız saylar. Hədiyyələr E09-da əlavə olunur.
+/// fərqli insanlar, partnyor bizneslər. Claim-lər və istifadə olunmuş hədiyyələr birlikdə sayılır. Yalnız saylar.
 /// </summary>
 [PublicRequest]
 public sealed record GetPublicStatsQuery : IQuery<PublicStatsDto>;
