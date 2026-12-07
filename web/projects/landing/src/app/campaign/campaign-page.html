@@ -1,0 +1,84 @@
+@switch (store.state()) {
+  @case ('loading') {
+    <section class="page" aria-busy="true">
+      <div class="skeleton title"></div>
+      <div class="skeleton bar-skeleton"></div>
+      <span class="visually-hidden" i18n>Yüklənir…</span>
+    </section>
+  }
+  @case ('not-found') {
+    <section class="page">
+      <h1 i18n>Kampaniya tapılmadı</h1>
+      <p class="lead" i18n>Bu kampaniya mövcud deyil və ya hələ başlamayıb.</p>
+      <p><a routerLink="/" fragment="yardimlasma" i18n>Aktiv kampaniyalara bax</a></p>
+    </section>
+  }
+  @case ('error') {
+    <section class="page">
+      <h1 i18n>Kampaniya</h1>
+      <p class="lead" role="alert" i18n>Kampaniyanı indi göstərə bilmədik.</p>
+      <button type="button" class="retry" (click)="retry()" i18n>Yenidən cəhd et</button>
+    </section>
+  }
+  @case ('content') {
+    @if (campaign(); as c) {
+      <article class="page campaign" [class.ended]="c.isEnded">
+        @if (c.isEnded) {
+          <p class="badge" i18n>Arxiv · kampaniya bitib</p>
+        } @else {
+          <p class="badge live" i18n>Aktiv kampaniya</p>
+        }
+        <h1>{{ c.title }}</h1>
+        @if (banner(); as src) {
+          <img class="banner" [src]="src" alt="" width="1200" height="400" decoding="async" />
+        }
+        <div class="layout">
+          <div class="body">
+            <p class="description">{{ c.description }}</p>
+            <dl class="facts">
+              @if (c.categoryName) {
+                <div>
+                  <dt i18n>Kimlər üçün</dt>
+                  <dd>{{ c.categoryName }}</dd>
+                </div>
+              }
+              @if (c.sponsorName) {
+                <div>
+                  <dt i18n>Dəstəkləyən</dt>
+                  <dd>{{ c.sponsorName }}</dd>
+                </div>
+              }
+              <div>
+                <dt i18n>Müddət</dt>
+                <dd>{{ day(c.startsAt) }} – {{ day(c.endsAt) }}</dd>
+              </div>
+            </dl>
+          </div>
+          <aside class="progress-card" aria-labelledby="progress-title">
+            <h2 id="progress-title" class="visually-hidden" i18n>Məqsəd</h2>
+            <p class="raised"><strong>{{ money(c.raisedQepik) }}</strong></p>
+            <p class="goal"><span i18n>məqsəd:</span> {{ money(c.goalQepik) }}</p>
+            <span class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="c.progressPercent"
+              [attr.aria-label]="c.title + ': ' + c.progressPercent + '%'">
+              <span class="fill" [style.--progress]="fraction()"></span>
+            </span>
+            <p class="percent">{{ c.progressPercent }}%</p>
+            @if (c.isEnded) {
+              <p class="note" i18n>
+                Kampaniya bitib. Hamıya təşəkkür edirik! İstifadə olunmamış qalıq kateqoriyanın ümumi hovuzuna keçdi və ehtiyacı olanlara
+                çatmağa davam edir.
+              </p>
+            } @else {
+              <p class="note" i18n>İanə QONAQET tətbiqindən edilir. Ad ilə və ya anonim — seçim sizindir. İanələr geri qaytarılmır.</p>
+              <div class="stores">
+                <a [href]="links.googlePlay" rel="noopener" i18n>Google Play</a>
+                <a [href]="links.appStore" rel="noopener" i18n>App Store</a>
+              </div>
+            }
+          </aside>
+        </div>
+        <p class="privacy" i18n>Donorlar alıcıları heç vaxt görmür, bizneslər də kimin qonaq olduğunu bilmir. Burada yalnız ümumi rəqəmlər göstərilir.</p>
+      </article>
+    }
+  }
+}

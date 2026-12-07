@@ -25,6 +25,16 @@ export const fixtures = {
         endsAt: '2027-03-20T20:00:00Z', goalQepik: 500000, raisedQepik: 325000, progressPercent: 65 },
     ],
   }),
+  'GET /api/v1/public/campaigns/ramazan': () => ({
+    json: { id: 'c1', title: 'Ramazan süfrəsi', slug: 'ramazan', description: 'İftar süfrəsini paylaşaq.', bannerFileId: null,
+      categoryName: 'Hamı', sponsorName: 'Bakı Texnologiya MMC', startsAt: '2027-02-20T00:00:00Z', endsAt: '2027-03-20T20:00:00Z',
+      goalQepik: 500000, raisedQepik: 325000, progressPercent: 65, isEnded: false },
+  }),
+  'GET /api/v1/public/campaigns/novruz-2026': () => ({
+    json: { id: 'c0', title: 'Novruz bayramı 2026', slug: 'novruz-2026', description: 'Bayram süfrəsini hamı ilə bölüşdük.',
+      bannerFileId: 'f-banner', categoryName: null, sponsorName: null, startsAt: '2026-03-10T00:00:00Z', endsAt: '2026-03-24T20:00:00Z',
+      goalQepik: 300000, raisedQepik: 342000, progressPercent: 114, isEnded: true },
+  }),
   'GET /api/v1/categories': () => ({
     json: [
       category('k2', 'student', 'Tələbələr', 'Təsdiqlənmiş tələbələr', 'Public', 2),

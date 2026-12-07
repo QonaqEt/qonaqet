@@ -32,6 +32,13 @@ public sealed class PublicSiteController(ISender sender) : ControllerBase
     public async Task<IActionResult> ActiveCampaigns(CancellationToken cancellationToken) =>
         (await sender.Send(new GetActiveCampaignsQuery(), cancellationToken)).ToActionResult();
 
+    /// <summary>Landing <c>/kampaniya/:slug</c>: aktiv və ya bitmiş (arxiv) kampaniya, yalnız aqreqatlar.</summary>
+    [HttpGet("public/campaigns/{slug}")]
+    [ProducesResponseType<PublicCampaignDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Campaign(string slug, CancellationToken cancellationToken) =>
+        (await sender.Send(new GetPublicCampaignQuery(slug), cancellationToken)).ToActionResult();
+
     /// <summary>Landing "Partnyor ol" forması (anonim, spam qorumalı: IP limiti, honeypot, email başına gündəlik limit).</summary>
     [HttpPost("public/partner-applications")]
     [EnableRateLimiting(RateLimitPolicies.PublicForm)]
