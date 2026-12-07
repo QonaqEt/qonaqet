@@ -15,7 +15,7 @@ cd "$(dirname "$0")/../.."
 DRILL_NET=qonaqet-drill
 MONGO_IMAGE=mongo:8.0.38-noble
 PG_IMAGE=postgres:18.6-alpine
-RUSTFS_IMAGE=rustfs/rustfs:1.0.5
+RUSTFS_IMAGE=rustfs/rustfs:1.0.7
 AWS_IMAGE=amazon/aws-cli:2.40.3
 log() { printf '%s %s\n' "$(date -u +%H:%M:%S)" "$*"; }
 cleanup() { docker stop qonaqet-drill-mongo qonaqet-drill-postgres qonaqet-drill-rustfs >/dev/null 2>&1 || true; docker network rm "$DRILL_NET" >/dev/null 2>&1 || true; }

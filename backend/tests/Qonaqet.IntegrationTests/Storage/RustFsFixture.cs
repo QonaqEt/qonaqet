@@ -11,7 +11,7 @@ namespace Qonaqet.IntegrationTests.Storage;
 /// </summary>
 public sealed class RustFsFixture : IAsyncLifetime
 {
-    public const string Image = "rustfs/rustfs:1.0.5";
+    public const string Image = "rustfs/rustfs:1.0.7";
     public const string AccessKey = "qonaqet-test";
     public const string SecretKey = "qonaqet-test-secret";
 

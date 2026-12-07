@@ -3,7 +3,7 @@
 - **Status:** Accepted (dependency policy-yə müddətli istisna)
 - **Tarix:** 2026-11-11
 - **Qərar verən:** repo sahibi
-- **Yenidən baxış:** 6 ayda bir — növbəti: 2027-05-11 (task `E20-T04`)
+- **Yenidən baxış:** 6 ayda bir — son baxış: 2026-12-07 (`E20-T04`), növbəti: 2027-06-07
 
 ## Kontekst
 
@@ -51,7 +51,53 @@ dəyişikliyidir**, kod dəyişikliyi deyil.
 
 Hər 6 ayda (`E20-T04` task-ı):
 
-- [ ] Cari GA versiyası və buraxılış tezliyi
-- [ ] Açıq CVE-lər və təhlükəsizlik xəbərdarlıqları
-- [ ] Layihənin fəallığı (commit-lər, tərtibatçı sayı, idarəetmə)
-- [ ] Qərar: davam / alternativə keçid — ADR statusu uyğun yenilənir
+- Cari GA versiyası və buraxılış tezliyi
+- Açıq CVE-lər və təhlükəsizlik xəbərdarlıqları
+- Layihənin fəallığı (commit-lər, tərtibatçı sayı, idarəetmə)
+- Qərar: davam / alternativə keçid — ADR statusu uyğun yenilənir
+
+Hər baxış aşağıda tarixlə qeyd olunur.
+
+### Baxış 2026-12-07 (E20-T04) — qərar: **davam**
+
+**Versiya.** GA buraxılışları: 1.0.0 (2026-09-16), 1.0.1, 1.0.2, 1.0.3, 1.0.4, 1.0.5 (2026-11-10,
+əvvəlki pin), 1.0.6 (2026-11-15), **1.0.7 (2026-11-26)**. Buraxılış tezliyi ~1–2 həftədir. Pin
+`rustfs/rustfs:1.0.7`-yə qaldırıldı (`deploy/docker-compose.yml`, `deploy/backup/drill.sh`,
+`RustFsFixture`). Digest: `sha256:69bd3c4d8d79b74723bfd68c9fbd9085155d4d4b44a5a136d87502f3075cc68c`.
+
+**Təhlükəsizlik.** GitHub Security Advisories, NVD və GitLab advisory bazası yoxlanıldı:
+
+| Advisory | Nə | Bizə təsiri |
+|---|---|---|
+| GHSA-pq29-69jg-9mxc / CVE-2025-68705 (yüksək) | RPC `read_file_stream` path traversal | alpha.79-da düzəldilib; GA-da yoxdur |
+| CVE-2026-55189 (yüksək) | FTP RETR/SIZE/CWD IAM yoxlamasız | beta.9-da düzəldilib; FTP-ni açmırıq |
+| GHSA-rhg6-jrf2-29c4 (yüksək) | WebDAV/FTP/SFTP bucket policy bypass | 1.0.2-də düzəldilib; bu listener-ləri açmırıq |
+| GHSA-28w4-rp2p-636w, GHSA-j548-9grx-fh4f (yüksək) | Object Lock/WORM bypass | 1.0.1–1.0.2-də düzəldilib; Object Lock işlətmirik (versioning + "silmə yoxdur" kodda) |
+| GHSA-xm99-m3gq-83g8 (yüksək) | upload URL bütün bucket-ı oxuyur (rc.5) | GA-dan əvvəl; presigned URL vermirik |
+| GHSA-gjph-…, GHSA-g7fq-…, GHSA-wqmc-…, GHSA-q23w-…, GHSA-9wgh-…, GHSA-g8w9-… (orta) | IAM/policy kənar halları, SSE-C ETag, policy dəyişəni dövrəsi | 1.0.2+ düzəlişləri; tək access key, policy/SSE-C/presigned işlətmirik |
+| CVE-2026-39360 (orta) | UploadPartCopy icazəsiz | multi-tenant ssenari; bizdə tək açar, tək tətbiq |
+
+1.0.5–1.0.7 üçün açıq (düzəldilməmiş) yüksək advisory tapılmadı. Bizim istifadə səthi dar
+olduğu üçün (tək node, tək access key, yalnız S3 API, port yalnız daxili şəbəkədə, FTP/SFTP/WebDAV
+söndürülüb, presigned URL yoxdur) advisory-lərin əksəriyyəti bizə tətbiq olunmur.
+
+**Fəallıq.** Layihə çox fəaldır: hər 1–2 həftədən bir buraxılış, advisory-lər açıq dərc olunur
+və GA-dan sonra tez düzəldilir. Advisory sayının çox olması həm gənclik riskini, həm də aktiv
+təhlükəsizlik prosesini göstərir.
+
+**Yoxlama.** 1.0.7 ilə: compose stack eyni data volume üzərində yeniləndi (bucket və versioning
+qorunur), `S3FileStorageTests` + `FilesApiTests` (12 test) yaşıl, restore
+drill (`deploy/backup/drill.sh`) `ok: true`.
+
+**Qərar.** RustFS ilə **davam**. Alternativə keçid indi lazım deyil. Keçid planı hazırdır və
+konfiqurasiya dəyişikliyidir:
+
+1. Ceph RGW və ya idarə olunan S3-də bucket yaradılır, versioning açılır.
+2. `aws s3 sync` ilə köhnə bucket-dan yeni bucket-a köçürülür (obyekt açarları dəyişmir, `files`
+   sənədləri toxunulmur).
+3. `Storage__ServiceUrl`, `Storage__AccessKey`, `Storage__SecretKey` (və lazımsa `Storage__Bucket`)
+   env dəyərləri dəyişdirilir, API/Worker yenidən başladılır.
+4. Backup skripti (`deploy/backup/backup.sh`) eyni S3 env-ləri ilə işləyir.
+
+**Növbəti baxışda xüsusi baxılacaq:** 1.1 xəttinin çıxması və onun miqrasiya qeydləri; Object Lock/
+IAM sahəsində yeni advisory-lər; layihənin idarəetmə modeli (fond / şirkət).
