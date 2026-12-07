@@ -45,15 +45,34 @@ export function pickEncoding(acceptEncoding) {
 }
 
 /**
+ * index.html-in daxili (src-siz) skriptlərinin məzmunu. index.html bizim build-imizdir, istifadəçi girişi deyil; HTML-i
+ * regex ilə "təmizləmirik", sadəcə build-in yazdığı `<script>…</script>` bloklarını kiçik hərfə salınmış mətndə axtarırıq.
+ */
+export function inlineScripts(html) {
+  const lower = html.toLowerCase();
+  const bodies = [];
+  let at = 0;
+  for (;;) {
+    const start = lower.indexOf('<script', at);
+    if (start === -1) break;
+    const openEnd = lower.indexOf('>', start);
+    const close = openEnd === -1 ? -1 : lower.indexOf('</script', openEnd);
+    if (close === -1) break;
+    const tag = lower.slice(start, openEnd);
+    const body = html.slice(openEnd + 1, close);
+    if (!/\ssrc\s*=/.test(tag) && body.trim().length > 0) bodies.push(body);
+    at = close + '</script'.length;
+  }
+  return bodies;
+}
+
+/**
  * Content-Security-Policy (E20-T01): skriptlər yalnız öz origin-dən və index.html-in daxili skriptlərinin SHA-256
  * hash-ləri ilə (build-in stil yükləyicisi) — XSS olsa belə yad skript işləmir, localStorage-dakı sessiya oxunmur.
  * Stillər `unsafe-inline`-dır: komponentlər və echarts `style` atributu yazır (skript icrası vermir).
  */
 export function contentSecurityPolicy(indexHtml) {
-  // index.html bizim build-imizdir (istifadəçi girişi deyil); regex yalnız onun daxili skriptlərini tapır.
-  const hashes = [...indexHtml.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script\s*>/gi)]
-    .filter((m) => !/\ssrc\s*=/i.test(m[0].slice(0, m[0].indexOf('>'))) && m[1].trim().length > 0)
-    .map((m) => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`);
+  const hashes = inlineScripts(indexHtml).map((body) => `'sha256-${createHash('sha256').update(body).digest('base64')}'`);
   return [
     "default-src 'self'",
     ['script-src', "'self'", ...hashes].join(' '),

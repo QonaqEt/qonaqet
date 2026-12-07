@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { contentSecurityPolicy, createPortalServer, forwardedHeaders, pickEncoding } from './portal-server.mjs';
+import { contentSecurityPolicy, createPortalServer, forwardedHeaders, inlineScripts, pickEncoding } from './portal-server.mjs';
 
 let base;
 let servers = [];
@@ -88,4 +88,9 @@ test('CSP: daxili skript hash-i, xarici skript yalnız self, frame və obyekt qa
   assert.match(csp, /object-src 'none'/);
   assert.doesNotMatch(csp, /script-src[^;]*unsafe-inline/);
   assert.equal(contentSecurityPolicy('<script src="a.js"></script>').includes('sha256'), false);
+});
+
+test('inlineScripts: yalnız src-siz, boş olmayan skriptlər; böyük hərf və bağlanış variantları', () => {
+  assert.deepEqual(inlineScripts('<SCRIPT>a()</SCRIPT ><script src="x.js"></script><Script type="module">b()</script\n>'), ['a()', 'b()']);
+  assert.deepEqual(inlineScripts('<script SRC="y.js"></script><script> </script>'), []);
 });
