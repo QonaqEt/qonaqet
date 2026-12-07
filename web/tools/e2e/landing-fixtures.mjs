@@ -1,6 +1,26 @@
 // Saxta backend cavabları (landing SSR e2e). Açar: "METHOD /path".
 // Yalnız SSR-in özünün etdiyi sorğular buradadır; brauzerin sorğularını testlər `page.route` ilə verir.
+const verification = { requiresFin: false, minFiles: 0, maxFiles: 0, subtypes: [], fields: [], validity: { type: 'None' } };
+const limits = { perDay: 1, perMonth: 15, poolAccess: false, poolSpendPerDayQepik: 0 };
+const category = (id, code, name, description, privacyLevel, sortOrder, isActive = true) => ({
+  id, code, name, description, color: 'mint', sortOrder, isActive, isOpen: code === 'everyone', privacyLevel, verification, limits, isDeleted: false,
+});
+
 export const fixtures = {
+  'GET /api/v1/campaigns/active': () => ({
+    json: [
+      { id: 'c1', title: 'Ramazan süfrəsi', slug: 'ramazan', description: 'İftar süfrəsini paylaşaq.', bannerFileId: null, categoryId: 'k3',
+        endsAt: '2027-03-20T20:00:00Z', goalQepik: 500000, raisedQepik: 325000, progressPercent: 65 },
+    ],
+  }),
+  'GET /api/v1/categories': () => ({
+    json: [
+      category('k2', 'student', 'Tələbələr', 'Təsdiqlənmiş tələbələr', 'Public', 2),
+      category('k1', 'everyone', 'Hamı', 'Hər kəs üçün açıq təkliflər', 'Public', 1),
+      category('k3', 'veteran-family', 'Qazi və şəhid ailələri', 'Vətən üçün fədakarlıq edənlərin ailələri', 'Sensitive', 3),
+      category('k9', 'old', 'Köhnə kateqoriya', null, 'Public', 9, false),
+    ],
+  }),
   'GET /api/v1/public/stats': () => ({ json: { treatsToday: 128, peopleTreated: 15342, partnerBusinesses: 57 } }),
   // Hədiyyə önizləməsi (tema + göndərən): SSR-də OG şəkli və başlıq üçün. Hədiyyəni "açılmış" etmir.
   'GET /api/v1/public/gifts/demo-token/preview': () => ({ json: { theme: 'Birthday', senderName: 'Leyla' } }),

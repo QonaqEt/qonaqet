@@ -4,10 +4,13 @@ import {
   DestroyRef,
   ElementRef,
   afterNextRender,
+  computed,
+  effect,
   inject,
   signal,
 } from '@angular/core';
-import { PublicSiteApi, type PublicStatsDto } from '@qonaqet/api-client';
+import { type PublicStatsDto } from '@qonaqet/api-client';
+import { HomeStore } from './home.store';
 import { prefersReducedMotion } from './hero/kindness-chain';
 
 /** Count-up müddəti (ms). */
@@ -38,7 +41,7 @@ export const COUNTERS: readonly Counter[] = [
 ];
 
 /**
- * Canlı təsir sayğacları (`GET public/stats`, backend-də 60 s keş). SSR son rəqəmləri yazır (JS olmadan da oxunur);
+ * Canlı təsir sayğacları (`GET public/stats` — `HomeStore`, backend-də 60 s keş). SSR son rəqəmləri yazır (JS olmadan da oxunur);
  * brauzerdə bölmə görünəndə 0-dan count-up olur. Rəqəmlərin yeri əvvəlcədən ayrılıb: layout shift yoxdur.
  */
 @Component({
@@ -63,9 +66,12 @@ export const COUNTERS: readonly Counter[] = [
   styleUrl: './impact-counters.css',
 })
 export class ImpactCounters {
-  private readonly api = inject(PublicSiteApi);
+  private readonly store = inject(HomeStore);
   protected readonly counters = COUNTERS;
-  private readonly stats = signal<PublicStatsDto | null>(null);
+  private readonly stats = computed(() => {
+    const stats = this.store.stats();
+    return stats.state === 'content' ? stats.value : null;
+  });
   /** Ekranda görünən dəyərlər (count-up zamanı dəyişir). */
   protected readonly shown = signal<Record<keyof PublicStatsDto, string>>(this.texts(null));
   /** Ekran oxuyucusu üçün son dəyərlər. */
@@ -75,13 +81,11 @@ export class ImpactCounters {
   constructor() {
     const host = inject<ElementRef<HTMLElement>>(ElementRef);
     const destroyRef = inject(DestroyRef);
-    this.api.stats().subscribe({
-      next: (stats) => {
-        this.stats.set(stats);
-        this.final.set(this.texts(stats));
-        if (!this.animating()) this.shown.set(this.texts(stats));
-      },
-      error: () => undefined, // yer tutucu "—" qalır
+    // Xətada yer tutucu "—" qalır.
+    effect(() => {
+      const stats = this.stats();
+      this.final.set(this.texts(stats));
+      if (!this.animating()) this.shown.set(this.texts(stats));
     });
 
     afterNextRender(() => {

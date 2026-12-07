@@ -1,0 +1,78 @@
+<section class="social" id="yardimlasma" aria-labelledby="social-title">
+  <div class="inner">
+    <h2 id="social-title" i18n>Yardımlaşma: tanımadığın birini qonaq et</h2>
+    <p class="lead" i18n>QONAQET-də hədiyyə təkcə tanıdığına deyil. Tələbəyə, qazi ailəsinə, ehtiyacı olana ısmarla — kim olduğunu bilmədən, ləyaqətlə.</p>
+
+    <article class="story" aria-labelledby="askida-title">
+      <div>
+        <h3 id="askida-title" i18n>Askıda çay</h3>
+        <p i18n>Kafeyə girirsən, öz çayını alırsan, bir dənəsini də "askıya" qoyursan. Sonra gələn tələbə və ya ehtiyacı olan biri onu pulsuz götürür. Nə sən onu görürsən, nə də o səni — sadəcə xeyirxahlıq zənciri bir halqa uzanır.</p>
+        <p class="note" i18n>Donorlar alıcıları heç vaxt görmür, bizneslər də kimin qonaq olduğunu bilmir.</p>
+      </div>
+      <svg class="story-art" viewBox="0 0 160 120" aria-hidden="true">
+        <path d="M20 30 h120" class="hook" />
+        <path d="M58 30 v14 M102 30 v14" class="hook" />
+        <path d="M46 50 C46 60 54 62 50 72 C46 82 50 92 58 94 C66 92 70 82 66 72 C62 62 70 60 70 50 Z" class="cup" />
+        <path d="M90 50 C90 60 98 62 94 72 C90 82 94 92 102 94 C110 92 114 82 110 72 C106 62 114 60 114 50 Z" class="cup filled" />
+        <path d="M52 76 C50 84 52 90 58 91 C64 90 66 84 64 76 Z" class="tea" />
+      </svg>
+    </article>
+
+    <div class="block" aria-labelledby="campaigns-title">
+      <h3 id="campaigns-title" i18n>Aktiv kampaniyalar</h3>
+      @switch (campaigns().state) {
+        @case ('loading') {
+          <div class="placeholder" aria-busy="true"></div>
+        }
+        @case ('error') {
+          <p class="muted" i18n>Kampaniyaları indi göstərə bilmədik.</p>
+        }
+        @default {
+          @if (campaignList().length === 0) {
+            <p class="muted" i18n>Hazırda aktiv kampaniya yoxdur. Növbəti kampaniya başlayanda burada görəcəksən.</p>
+          } @else {
+            <ul class="campaigns">
+              @for (campaign of campaignList(); track campaign.id) {
+                <li>
+                  <a class="campaign" [routerLink]="['/kampaniya', campaign.slug]">
+                    <span class="campaign-title">{{ campaign.title }}</span>
+                    <span class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="campaign.progressPercent"
+                      [attr.aria-label]="campaign.title + ': ' + campaign.progressPercent + '%'">
+                      <span class="fill" [style.--progress]="fraction(campaign.progressPercent)"></span>
+                    </span>
+                    <span class="numbers">
+                      <span><strong>{{ money(campaign.raisedQepik) }}</strong> / {{ money(campaign.goalQepik) }}</span>
+                      <span class="muted"><span i18n>Bitir:</span> {{ day(campaign.endsAt) }}</span>
+                    </span>
+                  </a>
+                </li>
+              }
+            </ul>
+          }
+        }
+      }
+    </div>
+
+    <div class="block" aria-labelledby="categories-title">
+      <h3 id="categories-title" i18n>Kimləri qonaq edə bilərsən</h3>
+      @if (categories().state === 'content') {
+        <ul class="categories">
+          @for (category of categoryList(); track category.id) {
+            <li class="category">
+              <span class="swatch" aria-hidden="true"></span>
+              <strong>{{ category.name }}</strong>
+              @if (category.description) {
+                <span class="muted">{{ category.description }}</span>
+              }
+            </li>
+          }
+        </ul>
+        @if (hasSensitive()) {
+          <p class="note" i18n>Bəzi qruplar üçün status sənədlə təsdiqlənir və heç yerdə açıqlanmır: qonaq olan insan kassada sadəcə "Qonaq"dır.</p>
+        }
+      } @else if (categories().state === 'loading') {
+        <div class="placeholder small" aria-busy="true"></div>
+      }
+    </div>
+  </div>
+</section>

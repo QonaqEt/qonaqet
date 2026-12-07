@@ -91,3 +91,18 @@ test('sayğaclar: SSR rəqəmləri yazır, görünəndə count-up edir, yer dəy
   const after = await counters.boundingBox();
   expect(after?.height).toBe(before?.height);
 });
+
+test('bölmələr: necə işləyir, ssenarilər, kampaniya tərəqqisi və kateqoriyalar SSR-də', async ({ page, request }) => {
+  const html = await (await request.get('/')).text();
+  for (const text of ['Kafedə dadını çıxar', 'Tələbəyə ısmarla', 'Askıda çay', 'Ramazan süfrəsi', 'Qazi və şəhid ailələri']) {
+    expect(html).toContain(text);
+  }
+
+  await page.goto('/');
+  await expect(page.locator('.categories')).not.toContainText('Köhnə kateqoriya');
+  await expect(page.locator('#nece-isleyir .steps li')).toHaveCount(3);
+  await expect(page.locator('qn-use-cases .case')).toHaveCount(5);
+  const campaign = page.getByRole('link', { name: /Ramazan süfrəsi/ });
+  await expect(campaign).toHaveAttribute('href', '/kampaniya/ramazan');
+  await expect(page.getByRole('progressbar', { name: 'Ramazan süfrəsi: 65%' })).toHaveAttribute('aria-valuenow', '65');
+});
