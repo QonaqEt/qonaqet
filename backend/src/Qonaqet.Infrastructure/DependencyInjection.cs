@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 using Qonaqet.Application;
 using Qonaqet.Application.Abstractions.Persistence;
 using Qonaqet.Application.Abstractions.Services;
@@ -60,6 +61,9 @@ public static class DependencyInjection
         services.AddIntegration();
         services.AddPayments(configuration);
         services.AddLeaderboard(configuration);
+
+        // Staging/prod-da sirlər yoxlanmadan heç bir hosted service (miqrasiya, seed, job) başlamır (E20-T01).
+        services.Insert(0, ServiceDescriptor.Singleton<IHostedService, Security.ProductionSecretsGuard>());
 
         // HTTP host-ları (AddQonaqetWeb) öz aktorlarını əvvəlcədən qeyd edir; Worker anonim aktor alır.
         services.TryAddSingleton<AnonymousActor>();

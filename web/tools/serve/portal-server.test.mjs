@@ -4,18 +4,18 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { createPortalServer, pickEncoding } from './portal-server.mjs';
+import { contentSecurityPolicy, createPortalServer, forwardedHeaders, pickEncoding } from './portal-server.mjs';
 
 let base;
 let servers = [];
 
 before(async () => {
   const root = mkdtempSync(join(tmpdir(), 'qn-portal-'));
-  writeFileSync(join(root, 'index.html'), '<!doctype html><title>portal</title>' + 'x'.repeat(2000));
+  writeFileSync(join(root, 'index.html'), '<!doctype html><title>portal</title><script>window.a=1</script><script src="main-ABCDEFGH12.js" type="module"></script>' + 'x'.repeat(2000));
   writeFileSync(join(root, 'main-ABCDEFGH12.js'), 'console.log(1);'.repeat(200));
   mkdirSync(join(root, 'media'));
   writeFileSync(join(root, 'media', 'logo.png'), Buffer.from([137, 80, 78, 71]));
-  const api = createServer((req, res) => res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ path: req.url, host: req.headers.host })));
+  const api = createServer((req, res) => res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ path: req.url, host: req.headers.host, xff: req.headers['x-forwarded-for'], proto: req.headers['x-forwarded-proto'] })));
   await new Promise((r) => api.listen(0, '127.0.0.1', r));
   const portal = createPortalServer({ root, apiOrigin: `http://127.0.0.1:${api.address().port}/ignored-path` });
   await new Promise((r) => portal.listen(0, '127.0.0.1', r));
@@ -66,4 +66,26 @@ test('/api sabit origin-ə ötürülür (yol və sorğu saxlanılır, host backe
   const body = await res.json();
   assert.equal(body.path, '/api/v1/me?x=1');
   assert.match(body.host, /^127\.0\.0\.1:\d+$/);
+});
+
+test('/api klientin IP-sini X-Forwarded-For zəncirinə əlavə edir', async () => {
+  const res = await fetch(`${base}/api/v1/me`, { headers: { 'x-forwarded-for': '203.0.113.7' } });
+  const body = await res.json();
+  assert.equal(body.xff, '203.0.113.7, 127.0.0.1');
+  assert.equal(body.proto, 'http');
+});
+
+test('forwardedHeaders: zəncir, IPv4-mapped ünvan və proto', () => {
+  assert.deepEqual(forwardedHeaders({ 'x-forwarded-proto': 'https' }, '::ffff:10.0.0.2'), { 'x-forwarded-for': '10.0.0.2', 'x-forwarded-proto': 'https' });
+  assert.deepEqual(forwardedHeaders({}, undefined), { 'x-forwarded-proto': 'http' });
+});
+
+test('CSP: daxili skript hash-i, xarici skript yalnız self, frame və obyekt qadağan', async () => {
+  const csp = (await fetch(`${base}/redeem`)).headers.get('content-security-policy');
+  // sha256("window.a=1")
+  assert.match(csp, /script-src 'self' 'sha256-[A-Za-z0-9+/=]{44}'/);
+  assert.match(csp, /frame-ancestors 'none'/);
+  assert.match(csp, /object-src 'none'/);
+  assert.doesNotMatch(csp, /script-src[^;]*unsafe-inline/);
+  assert.equal(contentSecurityPolicy('<script src="a.js"></script>').includes('sha256'), false);
 });

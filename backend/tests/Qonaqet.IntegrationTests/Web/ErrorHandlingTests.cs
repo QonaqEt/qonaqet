@@ -100,6 +100,7 @@ public sealed class ErrorHandlingTests
         new WebApplicationFactory<TEntry>().WithWebHostBuilder(b =>
         {
             b.UseEnvironment(environment);
+            b.UseTestSecrets();
             b.ConfigureServices(s => s.AddControllers().AddApplicationPart(typeof(TestController).Assembly));
         });
 }

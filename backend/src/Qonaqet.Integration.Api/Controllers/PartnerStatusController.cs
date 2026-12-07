@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using Qonaqet.Infrastructure.Web;
 
 namespace Qonaqet.Integration.Api.Controllers;
 
@@ -8,6 +10,7 @@ namespace Qonaqet.Integration.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route(PartnerRoutes.Prefix + "/status")]
+[EnableRateLimiting(RateLimitPolicies.Partner)]
 public sealed class PartnerStatusController : ControllerBase
 {
     [HttpGet]
