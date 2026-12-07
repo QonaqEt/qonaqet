@@ -5,7 +5,7 @@
 // - `/api/**` → API_BASE_URL (portallar API-yə eyni origin-dən müraciət edir, `provideApiBaseUrl('')`);
 // - `/healthz` — konteyner sağlamlıq yoxlaması.
 // İstifadə: PORT=8080 API_BASE_URL=http://api:8080 node portal-server.mjs /app/browser
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { createServer, request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
 import { extname, join, normalize, resolve, sep } from 'node:path';
@@ -59,7 +59,21 @@ export function createPortalServer({ root, apiOrigin }) {
   const api = new URL(apiOrigin).origin;
   const cache = new Map();
 
-  function sendFile(req, res, file, status = 200) {
+  /** Faylı bir dəfə oxuyur (yoxdursa və ya qovluqdursa `null`): yoxlama ilə oxuma arasında yarış (TOCTOU) yoxdur. */
+  function load(file) {
+    const cached = cache.get(`identity:${file}`);
+    if (cached) return cached;
+    try {
+      const raw = readFileSync(file);
+      cache.set(`identity:${file}`, raw);
+      return raw;
+    } catch {
+      return null;
+    }
+  }
+
+  /** `dist` işləyən serverdə dəyişmir: xam və sıxılmış məzmun bir dəfə hazırlanıb yaddaşda saxlanılır. */
+  function sendFile(req, res, file, raw) {
     const type = TYPES[extname(file)] ?? 'application/octet-stream';
     const isIndex = file === join(base, 'index.html');
     const headers = {
@@ -67,24 +81,22 @@ export function createPortalServer({ root, apiOrigin }) {
       'Cache-Control': isIndex ? 'no-cache' : HASHED.test(file) ? 'public, max-age=31536000, immutable' : 'public, max-age=3600',
     };
     const encoding = COMPRESSIBLE.test(type) ? pickEncoding(req.headers['accept-encoding']) : null;
-    const key = `${encoding ?? 'identity'}:${file}`;
-    let body = cache.get(key);
-    if (!body) {
-      const raw = readFileSync(file);
-      body =
-        encoding === 'br'
-          ? brotliCompressSync(raw, { params: { [zlib.BROTLI_PARAM_QUALITY]: 11, [zlib.BROTLI_PARAM_SIZE_HINT]: raw.length } })
-          : encoding === 'gzip'
-            ? gzipSync(raw, { level: 9 })
-            : raw;
-      cache.set(key, body);
-    }
+    let body = raw;
     if (encoding) {
+      const key = `${encoding}:${file}`;
+      body = cache.get(key);
+      if (!body) {
+        body =
+          encoding === 'br'
+            ? brotliCompressSync(raw, { params: { [zlib.BROTLI_PARAM_QUALITY]: 11, [zlib.BROTLI_PARAM_SIZE_HINT]: raw.length } })
+            : gzipSync(raw, { level: 9 });
+        cache.set(key, body);
+      }
       headers['Content-Encoding'] = encoding;
       headers['Vary'] = 'Accept-Encoding';
     }
     headers['Content-Length'] = String(body.length);
-    res.writeHead(status, headers);
+    res.writeHead(200, headers);
     res.end(req.method === 'HEAD' ? undefined : body);
   }
 
@@ -132,8 +144,9 @@ export function createPortalServer({ root, apiOrigin }) {
       res.writeHead(403).end();
       return;
     }
-    if (existsSync(file) && statSync(file).isFile()) {
-      sendFile(req, res, file);
+    const raw = load(file);
+    if (raw) {
+      sendFile(req, res, file, raw);
       return;
     }
     // Uzantılı, amma olmayan fayl: 404 (index.html qaytarmaq səhv MIME ilə "uğurlu" cavab olardı).
@@ -142,13 +155,21 @@ export function createPortalServer({ root, apiOrigin }) {
       return;
     }
     // SPA marşrutu: Angular router özü həll edir.
-    sendFile(req, res, join(base, 'index.html'));
+    const index = join(base, 'index.html');
+    const page = load(index);
+    if (!page) {
+      res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' }).end('index.html yoxdur');
+      return;
+    }
+    sendFile(req, res, index, page);
   });
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   const root = process.argv[2] ?? '/app/browser';
-  if (!existsSync(join(root, 'index.html'))) {
+  try {
+    readFileSync(join(root, 'index.html'));
+  } catch {
     console.error(`${root}/index.html yoxdur`);
     process.exit(1);
   }
