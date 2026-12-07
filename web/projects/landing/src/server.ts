@@ -1,5 +1,5 @@
 import { AngularNodeAppEngine, createNodeRequestHandler, isMainModule, writeResponseToNodeResponse } from '@angular/ssr/node';
-import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { type IncomingMessage, type ServerResponse, createServer, request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
 import { extname, join, normalize, resolve, sep } from 'node:path';
@@ -83,30 +83,44 @@ function securityHeaders(res: ServerResponse, path: string): void {
   }
 }
 
-/** Statik fayl: yalnız `browserDist` daxilində və uzantılı yollar üçün. */
+/** Faylı bir dəfə oxuyur (yoxdursa və ya qovluqdursa `null`): yoxlama ilə oxuma arasında yarış (TOCTOU) yoxdur. */
+function readStatic(file: string): Buffer | null {
+  try {
+    return readFileSync(file);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Statik fayl: yalnız `browserDist` daxilində və uzantılı yollar üçün. `dist` işləyən serverdə dəyişmir, ona görə həm xam,
+ * həm sıxılmış məzmun bir dəfə oxunub yaddaşda saxlanılır.
+ */
 function serveStatic(path: string, req: IncomingMessage, res: ServerResponse): boolean {
   if (!extname(path) || path.endsWith('.html')) return false;
   const file = normalize(join(browserDist, path));
-  if (!file.startsWith(browserDist + sep) || !existsSync(file) || !statSync(file).isFile()) return false;
+  if (!file.startsWith(browserDist + sep)) return false;
   const type = TYPES[extname(file)] ?? 'application/octet-stream';
+  const encoding = COMPRESSIBLE.test(type) ? pickEncoding(req.headers['accept-encoding']) : null;
+  const key = `${encoding ?? 'identity'}:${file}`;
+  let body = staticCache.get(key);
+  if (!body) {
+    const raw = staticCache.get(`identity:${file}`) ?? readStatic(file);
+    if (!raw) return false;
+    staticCache.set(`identity:${file}`, raw);
+    body = encoding ? compress(raw, encoding, false) : raw;
+    staticCache.set(key, body);
+  }
   const headers: Record<string, string> = {
     'Content-Type': type,
     'Cache-Control': HASHED.test(file) ? 'public, max-age=31536000, immutable' : 'public, max-age=3600',
+    'Content-Length': String(body.length),
   };
-  const encoding = COMPRESSIBLE.test(type) ? pickEncoding(req.headers['accept-encoding']) : null;
-  if (!encoding) {
-    res.writeHead(200, headers);
-    if (req.method === 'HEAD') res.end();
-    else createReadStream(file).pipe(res);
-    return true;
+  if (encoding) {
+    headers['Content-Encoding'] = encoding;
+    headers['Vary'] = 'Accept-Encoding';
   }
-  const key = `${encoding}:${file}`;
-  let body = staticCache.get(key);
-  if (!body) {
-    body = compress(readFileSync(file), encoding, false);
-    staticCache.set(key, body);
-  }
-  res.writeHead(200, { ...headers, 'Content-Encoding': encoding, 'Content-Length': String(body.length), Vary: 'Accept-Encoding' });
+  res.writeHead(200, headers);
   res.end(req.method === 'HEAD' ? undefined : body);
   return true;
 }
