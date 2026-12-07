@@ -7,7 +7,7 @@ After=network-online.target docker.service
 [Service]
 Type=oneshot
 # Sirlər (PGPASSWORD, S3_SECRET_KEY, OFFSITE_*) yalnız bu faylda, root:root 0600; repo-da deyil.
-EnvironmentFile=/etc/qonaqet/backup.env
+EnvironmentFile=/etc/qonaqet/production/backup.env
 WorkingDirectory=/opt/qonaqet
 ExecStart=/opt/qonaqet/deploy/backup/backup.sh
 Nice=10

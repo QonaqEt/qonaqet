@@ -1,0 +1,239 @@
+# QONAQET — staging və production (E20-T06). Eyni fayl, fərqli env faylları və layihə adı:
+#
+#   deploy/release/deploy.sh staging <versiya>      # -p qonaqet-staging,    /etc/qonaqet/staging/*.env
+#   deploy/release/deploy.sh production <versiya>   # -p qonaqet-production, /etc/qonaqet/production/*.env
+#
+# Dev compose-dan fərqləri (deploy/tests/test_compose_prod.py yoxlayır):
+#   - tətbiqlər build olunmur: GHCR image-ləri ${QONAQET_VERSION} (git SHA) ilə; infrastruktur image-ləri dev ilə eyni pin
+#   - heç bir sirr bu faylda deyil və default-u yoxdur: hamısı env_file-dan (secret store-dan yazılır, 0600)
+#       infra.env → yalnız infrastruktur konteynerləri; app.env → yalnız backend host-ları
+#   - Mongo auth + keyFile, Valkey parolu; infrastruktur portları host-a açılmır
+#   - miqrasiyalar app-lardan əvvəl ayrıca `migrate` konteynerində (worker --migrate); app-lar özləri miqrasiya etmir
+#   - Mailpit və Aspire Dashboard yoxdur; SMTP və OTLP env-dən
+#   - veb portları yalnız 127.0.0.1-də: TLS, HSTS və domenlər host-dakı ingress-dədir (deploy/prod/nginx.conf.example)
+
+name: qonaqet-production
+
+x-app-env-file: &app-env-file
+  - ${QONAQET_CONFIG_DIR:?QONAQET_CONFIG_DIR verilməyib}/app.env
+
+x-infra-env-file: &infra-env-file
+  - ${QONAQET_CONFIG_DIR:?QONAQET_CONFIG_DIR verilməyib}/infra.env
+
+x-backend-env: &backend-env
+  ASPNETCORE_ENVIRONMENT: ${QONAQET_ENVIRONMENT:?QONAQET_ENVIRONMENT verilməyib (Staging | Production)}
+  DOTNET_ENVIRONMENT: ${QONAQET_ENVIRONMENT:?QONAQET_ENVIRONMENT verilməyib (Staging | Production)}
+  # Miqrasiyanı yalnız `migrate` servisi edir (deploy-dan əvvəl, bir dəfə).
+  Mongo__ApplyMigrationsOnStartup: "false"
+  Postgres__ApplyMigrationsOnStartup: "false"
+  Mongo__SeedDemoData: "false"
+  Storage__ServiceUrl: http://rustfs:9000
+  Storage__ForcePathStyle: "true"
+  # Yalnız compose şəbəkəsindəki web konteynerləri (landing/portallar /api-ni ötürür) X-Forwarded-For göndərə bilər.
+  ReverseProxy__KnownNetworks__0: ${QONAQET_SUBNET:-10.231.0.0/24}
+
+x-backend-depends: &backend-depends
+  mongo:
+    condition: service_healthy
+  postgres:
+    condition: service_healthy
+  valkey:
+    condition: service_healthy
+  rabbitmq:
+    condition: service_healthy
+  rustfs-init:
+    condition: service_completed_successfully
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 50m
+    max-file: "5"
+
+networks:
+  default:
+    ipam:
+      config:
+        # Bir host-da staging və prod birlikdədirsə, hər birinə ayrı alt şəbəkə (QONAQET_SUBNET).
+        - subnet: ${QONAQET_SUBNET:-10.231.0.0/24}
+
+services:
+  # ------------------------------------------------------------ infrastruktur (portlar host-a açılmır)
+  mongo:
+    image: mongo:8.0.38-noble
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all", "--keyFile", "/etc/qonaqet/mongo-keyfile"]
+    env_file: *infra-env-file
+    volumes:
+      - mongo-data:/data/db
+      - mongo-config:/data/configdb
+      - ${QONAQET_CONFIG_DIR:?}/mongo-keyfile:/etc/qonaqet/mongo-keyfile:ro
+      - ./prod/mongo-init-app-user.js:/docker-entrypoint-initdb.d/10-app-user.js:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          mongosh --quiet -u "$$MONGO_INITDB_ROOT_USERNAME" -p "$$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --eval '
+          try { rs.status(); } catch (e) { rs.initiate({ _id: "rs0", members: [{ _id: 0, host: "mongo:27017" }] }); }
+          if (!db.hello().isWritablePrimary) { quit(1); }'
+      interval: 5s
+      timeout: 10s
+      retries: 30
+      start_period: 20s
+    restart: unless-stopped
+    logging: *logging
+
+  postgres:
+    image: postgres:18.6-alpine
+    env_file: *infra-env-file
+    volumes:
+      - postgres-data-18:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+    logging: *logging
+
+  valkey:
+    image: valkey/valkey:8.1.11-alpine
+    env_file: *infra-env-file
+    command: ["sh", "-c", "exec valkey-server --save '' --appendonly no --requirepass \"$$VALKEY_PASSWORD\""]
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$VALKEY_PASSWORD\" valkey-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+    logging: *logging
+
+  rabbitmq:
+    image: rabbitmq:4.4.0-management-alpine
+    env_file: *infra-env-file
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 20s
+    restart: unless-stopped
+    logging: *logging
+
+  rustfs:
+    # ADR 0002: yalnız GA 1.0.x.
+    image: rustfs/rustfs:1.0.7
+    env_file: *infra-env-file
+    environment:
+      RUSTFS_OBS_ENVIRONMENT: production
+    volumes:
+      - rustfs-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+    logging: *logging
+
+  rustfs-init:
+    image: amazon/aws-cli:2.40.3
+    depends_on:
+      rustfs:
+        condition: service_healthy
+    env_file: *infra-env-file
+    environment:
+      AWS_DEFAULT_REGION: us-east-1
+      AWS_ENDPOINT_URL: http://rustfs:9000
+    volumes:
+      - ./rustfs/init-buckets.sh:/init-buckets.sh:ro
+    entrypoint: ["sh", "-c", "AWS_ACCESS_KEY_ID=\"$$RUSTFS_ACCESS_KEY\" AWS_SECRET_ACCESS_KEY=\"$$RUSTFS_SECRET_KEY\" exec sh /init-buckets.sh"]
+    restart: "no"
+    logging: *logging
+
+  # ------------------------------------------------------------ miqrasiya (deploy.sh işlədir: `run --rm migrate`)
+  migrate:
+    profiles: ["migrate"]
+    image: ghcr.io/${QONAQET_IMAGE_OWNER:-qonaqet}/qonaqet-worker:${QONAQET_VERSION:?QONAQET_VERSION verilməyib}
+    command: ["--migrate"]
+    env_file: *app-env-file
+    environment: *backend-env
+    depends_on: *backend-depends
+    restart: "no"
+    logging: *logging
+
+  # ------------------------------------------------------------ tətbiqlər
+  api:
+    image: ghcr.io/${QONAQET_IMAGE_OWNER:-qonaqet}/qonaqet-api:${QONAQET_VERSION:?QONAQET_VERSION verilməyib}
+    env_file: *app-env-file
+    environment: *backend-env
+    depends_on: *backend-depends
+    restart: unless-stopped
+    logging: *logging
+
+  integration-api:
+    image: ghcr.io/${QONAQET_IMAGE_OWNER:-qonaqet}/qonaqet-integration-api:${QONAQET_VERSION:?QONAQET_VERSION verilməyib}
+    env_file: *app-env-file
+    environment: *backend-env
+    depends_on: *backend-depends
+    ports:
+      - "127.0.0.1:${INTEGRATION_API_PORT:-5081}:8080"
+    restart: unless-stopped
+    logging: *logging
+
+  worker:
+    image: ghcr.io/${QONAQET_IMAGE_OWNER:-qonaqet}/qonaqet-worker:${QONAQET_VERSION:?QONAQET_VERSION verilməyib}
+    env_file: *app-env-file
+    environment:
+      <<: *backend-env
+      Monitoring__BackupStatusPath: /var/lib/qonaqet/backup-status
+      Monitoring__DiskPaths__0: /tmp
+      Monitoring__DiskPaths__1: /var/lib/qonaqet/backup-status
+    volumes:
+      - ${BACKUP_ROOT:?BACKUP_ROOT verilməyib}/status:/var/lib/qonaqet/backup-status:ro
+    depends_on: *backend-depends
+    restart: unless-stopped
+    logging: *logging
+
+  landing:
+    image: ghcr.io/${QONAQET_IMAGE_OWNER:-qonaqet}/qonaqet-landing:${QONAQET_VERSION:?QONAQET_VERSION verilməyib}
+    env_file:
+      - ${QONAQET_CONFIG_DIR:?}/web.env
+    environment:
+      API_BASE_URL: http://api:8080
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:${LANDING_PORT:-4200}:4000"
+    restart: unless-stopped
+    logging: *logging
+
+  business-portal:
+    image: ghcr.io/${QONAQET_IMAGE_OWNER:-qonaqet}/qonaqet-business-portal:${QONAQET_VERSION:?QONAQET_VERSION verilməyib}
+    environment:
+      API_BASE_URL: http://api:8080
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:${BUSINESS_PORTAL_PORT:-4201}:8080"
+    restart: unless-stopped
+    logging: *logging
+
+  admin:
+    image: ghcr.io/${QONAQET_IMAGE_OWNER:-qonaqet}/qonaqet-admin:${QONAQET_VERSION:?QONAQET_VERSION verilməyib}
+    environment:
+      API_BASE_URL: http://api:8080
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:${ADMIN_PORT:-4202}:8080"
+    restart: unless-stopped
+    logging: *logging
+
+volumes:
+  mongo-data:
+  mongo-config:
+  postgres-data-18:
+  rabbitmq-data:
+  rustfs-data:

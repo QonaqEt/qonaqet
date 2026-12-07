@@ -78,6 +78,9 @@ jobs:
       - name: Smoke — stack qalxır, tranzaksiya və bucket versioning-i işləyir
         run: deploy/tests/smoke.sh
 
+      - name: Smoke (prod compose) — Mongo auth + keyFile, Valkey parolu, portlar bağlı (E20-T06)
+        run: deploy/tests/smoke-prod.sh
+
   scripts:
     needs: changes
     if: needs.changes.outputs.scripts == 'true'

@@ -31,8 +31,8 @@ davamlı arxivi və Postgres WAL arxivi (PITR) ayrıca task-dır.
 ## Gündəlik backup (quraşdırma)
 
 ```bash
-sudo install -d -m 0700 /etc/qonaqet /srv/qonaqet-backups
-sudo install -m 0600 deploy/backup/backup.env.example /etc/qonaqet/backup.env   # sirləri secret store-dan doldurun
+sudo install -d -m 0700 /etc/qonaqet/production /srv/qonaqet-backups/production
+sudo install -m 0600 deploy/backup/backup.env.example /etc/qonaqet/production/backup.env   # sirləri secret store-dan doldurun
 sudo cp deploy/backup/qonaqet-backup.{service,timer} /etc/systemd/system/
 sudo systemctl daemon-reload && sudo systemctl enable --now qonaqet-backup.timer
 systemctl list-timers qonaqet-backup.timer        # növbəti işə salınma
@@ -43,7 +43,7 @@ sudo systemctl start qonaqet-backup.service       # indi bir dəfə (yoxlama)
   object lock (governance, 35 gün) açıq olmalıdır: serverə giriş əldə edən biri backup-ları poza bilməsin.
 - **RustFS ikinci nüsxə:** CLAUDE.md "bucket replication to a second disk/host, or a nightly sync to off-site S3" tələb edir;
   bizim seçim gecəlik off-site sinxrondur (yuxarıdakı addım, `objects/` daxil).
-- **Saxlanma:** skript heç nə silmir. Lokal `/srv/qonaqet-backups` 7 gündən köhnə qovluqlar üçün disk monitorinqi
+- **Saxlanma:** skript heç nə silmir. Lokal `/srv/qonaqet-backups/production` 7 gündən köhnə qovluqlar üçün disk monitorinqi
   xəbərdarlığı (E20-T05) var; off-site bucket-də lifecycle qaydası 35 gündən köhnə backup-ları arxiv sinfinə keçirir və
   1 ildən sonra bitirir. Backup faylları biznes qeydi deyil, nüsxədir; mənbə qeydlər store-larda heç vaxt silinmir.
 - Uğursuz backup `systemd` vahidini `failed` edir; E20-T05 xəbərdarlığı (`qonaqet-backup.service` failed və ya 26 saatdan

@@ -31,6 +31,16 @@ public static class Program
 
         var builder = Host.CreateApplicationBuilder(args);
 
+        // Deploy-dan əvvəl miqrasiyalar (E20-T06): `worker --migrate` işləyir və çıxır; scheduler, consumer-lər başlamır.
+        if (Infrastructure.Persistence.MigrationRunner.IsRequested(args))
+        {
+            Infrastructure.Persistence.MigrationRunner.Configure(builder.Configuration);
+            builder.AddQonaqetObservability("qonaqet-migrate");
+            builder.Services.AddInfrastructure(builder.Configuration);
+            using var migrationHost = builder.Build();
+            return Infrastructure.Persistence.MigrationRunner.RunAsync(migrationHost.Services, CancellationToken.None).GetAwaiter().GetResult();
+        }
+
         builder.AddQonaqetObservability("qonaqet-worker");
         builder.Services.AddInfrastructure(builder.Configuration);
         builder.Services.AddMessagingHost(builder.Configuration);
