@@ -12,7 +12,7 @@ import { extname, join, normalize, resolve, sep } from 'node:path';
  * Hədiyyə linkləri (`/g/:token`) daşıyıcı açardır: heç vaxt loglanmır, `no-store` və `no-referrer` ilə verilir.
  */
 const browserDist = resolve(import.meta.dirname, '../browser');
-const apiBase = (process.env['API_BASE_URL'] ?? 'http://localhost:5080').replace(/\/+$/, '');
+const apiOrigin = new URL(process.env['API_BASE_URL'] ?? 'http://localhost:5080').origin;
 const allowedHosts = (process.env['NG_ALLOWED_HOSTS'] ?? 'localhost,127.0.0.1,qonaqet.az,*.qonaqet.az')
   .split(',')
   .map((h) => h.trim())
@@ -64,7 +64,12 @@ function serveStatic(path: string, res: ServerResponse): boolean {
 
 /** `/api/**` backend-ə ötürülür (başlıqlar olduğu kimi, `host` backend-in özününkü). */
 function proxyApi(req: IncomingMessage, res: ServerResponse): void {
-  const target = new URL(req.url ?? '/', apiBase);
+  // Hədəf həmişə sabit backend origin-idir: istəkdən yalnız yol və sorğu götürülür
+  // (`//başqa-host/api` kimi URL-lər başqa hosta yönəldə bilməz).
+  const incoming = new URL(req.url ?? '/', 'http://localhost');
+  const target = new URL(apiOrigin);
+  target.pathname = incoming.pathname;
+  target.search = incoming.search;
   const send = target.protocol === 'https:' ? httpsRequest : httpRequest;
   const headers = { ...req.headers, host: target.host };
   const upstream = send(target, { method: req.method, headers }, (answer) => {
