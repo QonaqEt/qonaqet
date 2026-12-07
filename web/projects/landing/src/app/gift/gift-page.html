@@ -1,0 +1,91 @@
+<section class="page gift" [style.--theme-accent]="'var(--qn-color-theme-' + theme().slug + ')'" aria-labelledby="gift-title">
+  @if (store.state() === 'not-found') {
+    <h1 id="gift-title" i18n>Hədiyyə tapılmadı</h1>
+    <p class="lead" i18n>Link yanlışdır və ya göndərən onu yeniləyib. Göndərəndən yeni link istəyin.</p>
+  } @else {
+    <header class="card">
+      <p class="theme">{{ theme().label }}</p>
+      <h1 id="gift-title" i18n>Sizə hədiyyə var</h1>
+      @if (store.preview(); as preview) {
+        <p class="from"><span i18n>Kimdən:</span> <strong>{{ preview.senderName }}</strong></p>
+      }
+      @if (gift(); as gift) {
+        <p class="to"><span i18n>Kimə:</span> <strong>{{ gift.recipientName }}</strong></p>
+        @if (gift.message) {
+          <blockquote class="message">{{ gift.message }}</blockquote>
+        }
+      }
+    </header>
+
+    @switch (store.state()) {
+      @case ('loading') {
+        <div class="skeleton" aria-busy="true" role="status"><span class="visually-hidden" i18n>Hədiyyə yüklənir…</span></div>
+      }
+      @case ('error') {
+        <div class="panel" role="alert">
+          <p>{{ store.error() }}</p>
+          <button qnButton type="button" (click)="retry()" i18n>Yenidən yoxla</button>
+        </div>
+      }
+      @case ('content') {
+        @if (gift(); as gift) {
+          <div class="grid">
+            <section class="panel" aria-labelledby="contents-title">
+              <h2 id="contents-title" i18n>Hədiyyənin içində</h2>
+              @if (isVoucher()) {
+                <p class="voucher">
+                  @if (gift.scope === 'Network') {
+                    <span i18n>Şəbəkə vauçeri — iştirak edən istənilən biznesdə keçərlidir</span>
+                  } @else {
+                    <span i18n>Hədiyyə vauçeri</span>
+                  }
+                </p>
+                <dl class="amounts">
+                  <div><dt i18n>Məbləğ</dt><dd>{{ money(gift.amountQepik) }}</dd></div>
+                  <div><dt i18n>Qalıq</dt><dd class="remaining">{{ money(gift.remainingQepik) }}</dd></div>
+                </dl>
+              } @else {
+                <ul class="items">
+                  @for (item of gift.items; track item.catalogItemId) {
+                    <li>
+                      <span class="title">{{ item.title }}</span>
+                      <span class="qty"><span i18n>{{ item.remainingQty }} / {{ item.qty }} qalıb</span></span>
+                    </li>
+                  }
+                </ul>
+              }
+              <p class="expiry"><span i18n>Son istifadə tarixi:</span> <strong>{{ day(gift.expiresAt) }}</strong></p>
+            </section>
+
+            <section class="panel code" aria-labelledby="code-title">
+              <h2 id="code-title" i18n>Kassada göstərin</h2>
+              @if (gift.codes; as codes) {
+                <qn-qr-code [matrix]="codes.qr" label="Hədiyyənin QR kodu" i18n-label />
+                <p class="short-label" i18n>və ya qısa kod:</p>
+                <p class="short-code">{{ codes.shortCode }}</p>
+                <p class="hint" i18n>İşçi kodu oxudur və nə götürdüyünüzü seçir. Hissə-hissə istifadə edə bilərsiniz.</p>
+              } @else {
+                <p class="closed" role="status">{{ closedText() }}</p>
+              }
+            </section>
+          </div>
+
+          @if (gift.businesses.length > 0) {
+            <section class="panel" aria-labelledby="where-title">
+              <h2 id="where-title" i18n>Harada istifadə etmək olar</h2>
+              <qn-business-map [businesses]="gift.businesses" />
+            </section>
+          }
+
+          @if (canClaim()) {
+            <div class="panel">
+              <qn-claim-to-account [token]="token()" (claimed)="onClaimed()" />
+            </div>
+          } @else if (gift.isClaimedToAccount) {
+            <p class="claimed" i18n>Bu hədiyyə QONAQET hesabına əlavə olunub: tətbiqdə "Hədiyyələrim" bölməsində də görünür.</p>
+          }
+        }
+      }
+    }
+  }
+</section>
