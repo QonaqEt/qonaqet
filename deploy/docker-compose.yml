@@ -64,7 +64,7 @@ services:
   # ------------------------------------------------------------ infrastruktur
   mongo:
     # MongoDB 8.0 LTS xətti. 8.1+ "rapid release"-dir (qısaömürlü); 8.3.x kernel 6.19+ üzərində başlamır.
-    image: mongo:8.0.38-noble
+    image: mongo:8.0.40-noble
     # Tranzaksiyalar replica set tələb edir; tək node-lu rs0 healthcheck-in içində initialize olunur.
     command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
     ports:
@@ -87,7 +87,7 @@ services:
       start_period: 10s
 
   postgres:
-    image: postgres:18.6-alpine
+    image: postgres:19.0-alpine
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-qonaqet}
       POSTGRES_USER: ${POSTGRES_USER:-qonaqet}
@@ -105,7 +105,7 @@ services:
       retries: 30
 
   valkey:
-    image: valkey/valkey:8.1.11-alpine
+    image: valkey/valkey:8.1.13-alpine
     # Valkey heç vaxt həqiqət mənbəyi deyil — disk yoxdur, restart-da boşalır.
     command: ["valkey-server", "--save", "", "--appendonly", "no"]
     ports:
@@ -154,7 +154,7 @@ services:
   rustfs-init:
     # Bucket-i yaradır və versioning-i açır. İdempotentdir; heç nə silmir.
     # MinIO `mc` əvəzinə Amazon-un rəsmi CLI-ı (asılılıq siyasəti).
-    image: amazon/aws-cli:2.40.3
+    image: amazon/aws-cli:2.43.7
     depends_on:
       rustfs:
         condition: service_healthy
@@ -170,7 +170,7 @@ services:
     restart: "no"
 
   mailpit:
-    image: axllent/mailpit:v1.33.1
+    image: axllent/mailpit:v1.35.0
     ports:
       - "127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025"
       - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"
