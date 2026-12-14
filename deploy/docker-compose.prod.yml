@@ -60,7 +60,7 @@ networks:
 services:
   # ------------------------------------------------------------ infrastruktur (portlar host-a açılmır)
   mongo:
-    image: mongo:8.0.38-noble
+    image: mongo:8.0.40-noble
     command: ["mongod", "--replSet", "rs0", "--bind_ip_all", "--keyFile", "/etc/qonaqet/mongo-keyfile"]
     env_file: *infra-env-file
     volumes:
@@ -83,7 +83,7 @@ services:
     logging: *logging
 
   postgres:
-    image: postgres:18.6-alpine
+    image: postgres:19.0-alpine
     env_file: *infra-env-file
     volumes:
       - postgres-data-18:/var/lib/postgresql
@@ -96,7 +96,7 @@ services:
     logging: *logging
 
   valkey:
-    image: valkey/valkey:8.1.11-alpine
+    image: valkey/valkey:8.1.13-alpine
     env_file: *infra-env-file
     command: ["sh", "-c", "exec valkey-server --save '' --appendonly no --requirepass \"$$VALKEY_PASSWORD\""]
     healthcheck:
@@ -138,7 +138,7 @@ services:
     logging: *logging
 
   rustfs-init:
-    image: amazon/aws-cli:2.40.3
+    image: amazon/aws-cli:2.43.7
     depends_on:
       rustfs:
         condition: service_healthy
